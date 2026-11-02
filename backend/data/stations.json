@@ -1,0 +1,34 @@
+{
+  "version": "0.1.0-demo",
+  "updatedAt": "2026-11-02",
+  "stations": [
+    {
+      "id": "build-bench",
+      "name": "建造台",
+      "icon": "🔨",
+      "unlock": "家园等级 1",
+      "description": "所有建造类配方的母台。"
+    },
+    {
+      "id": "grinder",
+      "name": "研磨台",
+      "icon": "🪔",
+      "unlock": "家园等级 2",
+      "description": "把晶砂之类的矿物研磨成粉。"
+    },
+    {
+      "id": "aroma-table",
+      "name": "调香台",
+      "icon": "⚗️",
+      "unlock": "家园等级 3",
+      "description": "基础调香工作台。"
+    },
+    {
+      "id": "gramophone-table",
+      "name": "留声调香台",
+      "icon": "🎛️",
+      "unlock": "家园等级 5 + 完成「香气的回声」",
+      "description": "高级香品专用的调香台。"
+    }
+  ]
+}

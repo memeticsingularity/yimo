@@ -1,0 +1,29 @@
+# Java / Maven
+backend/target/
+.m2repo/
+*.class
+*.jar
+
+# Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/node_modules/.tmp/
+.npm-cache/
+
+# 探针临时目录
+.probe/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log

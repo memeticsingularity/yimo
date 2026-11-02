@@ -1,0 +1,229 @@
+{
+  "version": "0.1.0-demo",
+  "updatedAt": "2026-11-02",
+  "recipes": [
+    {
+      "id": "recipe:plank",
+      "name": "原木加工",
+      "output": { "itemId": "plank", "qty": 1 },
+      "ingredients": [{ "itemId": "log", "qty": 2 }],
+      "seconds": 5,
+      "unlock": "家园等级 1",
+      "notes": "徒手就能做，所以建造台链条不会出现自我依赖。"
+    },
+    {
+      "id": "recipe:cotton-thread",
+      "name": "纺线",
+      "output": { "itemId": "cotton-thread", "qty": 1 },
+      "ingredients": [{ "itemId": "cotton", "qty": 2 }],
+      "seconds": 5,
+      "unlock": "家园等级 1"
+    },
+    {
+      "id": "recipe:fiber-rope",
+      "name": "编绳",
+      "output": { "itemId": "fiber-rope", "qty": 1 },
+      "ingredients": [{ "itemId": "fiber", "qty": 2 }],
+      "seconds": 5,
+      "unlock": "家园等级 1"
+    },
+    {
+      "id": "recipe:stone-brick",
+      "name": "制砖",
+      "output": { "itemId": "stone-brick", "qty": 1 },
+      "ingredients": [
+        { "itemId": "stone", "qty": 2 },
+        { "itemId": "clay", "qty": 1 }
+      ],
+      "station": "build-bench",
+      "seconds": 20,
+      "unlock": "家园等级 1"
+    },
+    {
+      "id": "recipe:crystal-powder",
+      "name": "研磨晶砂",
+      "output": { "itemId": "crystal-powder", "qty": 2 },
+      "ingredients": [{ "itemId": "crystal-sand", "qty": 2 }],
+      "station": "grinder",
+      "seconds": 30,
+      "unlock": "家园等级 2"
+    },
+    {
+      "id": "recipe:aromathyst-base",
+      "name": "香晶·基础配方",
+      "output": { "itemId": "aromathyst", "qty": 2 },
+      "ingredients": [
+        { "itemId": "honey", "qty": 2 },
+        { "itemId": "amber-resin", "qty": 1 }
+      ],
+      "station": "aroma-table",
+      "seconds": 60,
+      "priority": 10,
+      "unlock": "家园等级 3",
+      "notes": "不需要晶砂粉，适合初期；默认优先级低于高速配方。"
+    },
+    {
+      "id": "recipe:aromathyst-quick",
+      "name": "高速配方·香晶",
+      "output": { "itemId": "aromathyst", "qty": 2 },
+      "ingredients": [
+        { "itemId": "honey", "qty": 1 },
+        { "itemId": "crystal-powder", "qty": 1 }
+      ],
+      "station": "aroma-table",
+      "seconds": 30,
+      "priority": 20,
+      "unlock": "家园等级 3",
+      "notes": "同产出的第二条配方，优先级更高，默认计划会选中它。"
+    },
+    {
+      "id": "recipe:lemon-incense",
+      "name": "调柠檬香底",
+      "output": { "itemId": "lemon-incense", "qty": 1 },
+      "ingredients": [
+        { "itemId": "lemon", "qty": 2 },
+        { "itemId": "mint", "qty": 1 }
+      ],
+      "station": "aroma-table",
+      "seconds": 45,
+      "unlock": "家园等级 3"
+    },
+    {
+      "id": "recipe:advanced-lemon-incense",
+      "name": "高级柠檬香",
+      "output": { "itemId": "advanced-lemon-incense", "qty": 1 },
+      "ingredients": [
+        { "itemId": "lemon-incense", "qty": 1 },
+        { "itemId": "aromathyst", "qty": 1 },
+        { "itemId": "crystal-powder", "qty": 1 }
+      ],
+      "station": "gramophone-table",
+      "seconds": 120,
+      "unlock": "完成「香气的回声」"
+    },
+    {
+      "id": "recipe:aroma-lamp",
+      "name": "制作香氛灯",
+      "output": { "itemId": "aroma-lamp", "qty": 1 },
+      "ingredients": [
+        { "itemId": "aromathyst", "qty": 2 },
+        { "itemId": "stone-brick", "qty": 1 },
+        { "itemId": "crystal-powder", "qty": 2 }
+      ],
+      "station": "gramophone-table",
+      "seconds": 150,
+      "unlock": "完成「香气的回声」"
+    },
+    {
+      "id": "recipe:soft-nest",
+      "name": "缝制柔羽巢",
+      "output": { "itemId": "soft-nest", "qty": 1 },
+      "ingredients": [
+        { "itemId": "soft-feather", "qty": 3 },
+        { "itemId": "cotton-thread", "qty": 2 }
+      ],
+      "seconds": 40,
+      "unlock": "家园等级 2"
+    },
+    {
+      "id": "recipe:glow-lantern",
+      "name": "扎荧光灯笼",
+      "output": { "itemId": "glow-lantern", "qty": 1 },
+      "ingredients": [
+        { "itemId": "glow-spore", "qty": 2 },
+        { "itemId": "crystal-powder", "qty": 1 },
+        { "itemId": "fiber-rope", "qty": 1 }
+      ],
+      "seconds": 60,
+      "unlock": "家园等级 3"
+    },
+    {
+      "id": "recipe:birdhouse",
+      "name": "搭建采蜜鸟屋",
+      "output": { "itemId": "birdhouse", "qty": 1 },
+      "ingredients": [
+        { "itemId": "plank", "qty": 3 },
+        { "itemId": "cotton-thread", "qty": 2 },
+        { "itemId": "fiber-rope", "qty": 1 }
+      ],
+      "station": "build-bench",
+      "seconds": 90,
+      "unlock": "家园等级 3"
+    },
+    {
+      "id": "recipe:build-bench",
+      "name": "搭建建造台",
+      "output": { "itemId": "build-bench", "qty": 1 },
+      "ingredients": [
+        { "itemId": "plank", "qty": 2 },
+        { "itemId": "fiber-rope", "qty": 1 }
+      ],
+      "seconds": 30,
+      "unlock": "家园等级 1"
+    },
+    {
+      "id": "recipe:grinder",
+      "name": "搭建研磨台",
+      "output": { "itemId": "grinder", "qty": 1 },
+      "ingredients": [
+        { "itemId": "stone-brick", "qty": 2 },
+        { "itemId": "plank", "qty": 1 }
+      ],
+      "station": "build-bench",
+      "seconds": 60,
+      "unlock": "家园等级 2"
+    },
+    {
+      "id": "recipe:aroma-table",
+      "name": "搭建调香台",
+      "output": { "itemId": "aroma-table", "qty": 1 },
+      "ingredients": [
+        { "itemId": "plank", "qty": 3 },
+        { "itemId": "stone-brick", "qty": 1 }
+      ],
+      "station": "build-bench",
+      "seconds": 60,
+      "unlock": "家园等级 3"
+    },
+    {
+      "id": "recipe:gramophone-table",
+      "name": "搭建留声调香台",
+      "output": { "itemId": "gramophone-table", "qty": 1 },
+      "ingredients": [
+        { "itemId": "plank", "qty": 4 },
+        { "itemId": "crystal-powder", "qty": 2 },
+        { "itemId": "stone-brick", "qty": 2 }
+      ],
+      "station": "build-bench",
+      "seconds": 180,
+      "unlock": "家园等级 5"
+    },
+    {
+      "id": "recipe:harmonic-aroma",
+      "name": "调制谐音香氛",
+      "output": { "itemId": "harmonic-aroma", "qty": 1 },
+      "ingredients": [
+        { "itemId": "advanced-lemon-incense", "qty": 2 },
+        { "itemId": "aroma-lamp", "qty": 1 },
+        { "itemId": "soft-nest", "qty": 1 }
+      ],
+      "station": "gramophone-table",
+      "seconds": 300,
+      "unlock": "家园等级 6"
+    },
+    {
+      "id": "recipe:grand-aviary",
+      "name": "兴建百鸟鸣台",
+      "output": { "itemId": "grand-aviary", "qty": 1 },
+      "ingredients": [
+        { "itemId": "birdhouse", "qty": 2 },
+        { "itemId": "harmonic-aroma", "qty": 1 },
+        { "itemId": "plank", "qty": 6 }
+      ],
+      "station": "build-bench",
+      "seconds": 600,
+      "unlock": "家园等级 8",
+      "notes": "示例数据的终局目标，用来验证多层展开。"
+    }
+  ]
+}

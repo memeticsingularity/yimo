@@ -1,0 +1,22 @@
+server:
+  port: 8080
+  # 前后端分离：前端 dev server 通过 proxy 访问 /api，无需 CORS；这里也为直连场景放行本地前端
+spring:
+  application:
+    name: yimo-wiki-api
+  jackson:
+    default-property-inclusion: non_null
+
+yimo:
+  # 数据目录：存在则优先读取（可热重载），不存在时回落到 jar 内 classpath:/data
+  data-dir: ./data
+  # 是否开放 POST /api/v1/admin/reload（仅建议在本地/开发环境开启）
+  allow-reload: true
+  # 允许跨域访问的前端地址
+  cors-allowed-origins:
+    - http://localhost:5173
+    - http://127.0.0.1:5173
+
+logging:
+  level:
+    com.yimo.wiki: INFO

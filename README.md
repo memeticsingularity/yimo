@@ -1,0 +1,191 @@
+# 伊莫 · 产物依赖图鉴（yimo-wiki）
+
+给《伊莫》（Aniimo）的家园玩法做的一个**产物依赖查询器**：输入一个产物，它只保留与这个产物相关的东西，
+告诉你**还需要哪些材料、每种要多少、按什么顺序做、在哪个工作站做、一共多少合成次数与耗时**。
+
+它不是「数据库里存一堆表然后 join」，而是把 JSON 编排成一张有向图，在内存里做切片与展开——
+所以想要的那种 neo4j 效果（只显示相关子图）是接口层面的天然结果，而不是前端 hack。
+
+```
+后端 Spring Boot 4.1.2 (Java 21 / Jackson 3)   ← REST /api/v1/**  →   前端 Vue 3.5 + Vite 8 + Element Plus + ECharts
+                        ↑                                                    ↑
+             backend/data/*.json（唯一数据源）                        依赖树 / 材料清单 / 合成步骤 / 关系图
+```
+
+## 目录结构
+
+```
+yimo/
+├─ backend/                     Spring Boot 后端（前后端分离，无数据库）
+│  ├─ data/                     ★ 游戏数据，唯一数据源，按主题拆成多个 JSON
+│  │  ├─ items.json             产物 / 材料 / 工作站条目
+│  │  ├─ recipes.json           配方（产物 ← 材料）
+│  │  └─ stations.json          工作站元信息
+│  └─ src/main/java/com/yimo/wiki/
+│     ├─ domain/                域模型 + GameData（不可变数据快照与索引）
+│     ├─ data/                  DataLoader（文件系统热重载 / classpath 兜底）、GameDataService
+│     ├─ graph/                 CraftPlanner（依赖展开）、GraphService（子图切片）
+│     └─ api/                   REST 控制器、DTO、统一错误处理
+├─ frontend/                    Vue 3 + TS 前端
+│  └─ src/
+│     ├─ api/                   fetch 封装与 DTO 类型
+│     ├─ components/            依赖树 / 材料表格 / 步骤时间线 / 工作站面板 / ECharts 关系图 / 库存编辑器
+│     └─ App.vue                搜索 + 计划 + 关系图的主界面
+└─ scripts/                     启动与冒烟测试脚本
+```
+
+## 技术栈与版本
+
+| 层 | 选型 | 说明 |
+| --- | --- | --- |
+| 后端框架 | Spring Boot **4.1.2**（Spring Framework 7） | 4.1.2 是撰写时的最新正式版；`spring-boot-starter-web` 已废弃，用 `spring-boot-starter-webmvc` |
+| JSON | Jackson **3**（`tools.jackson.*`） | Boot 4 已切换到 Jackson 3，包名从 `com.fasterxml.jackson.databind` 变成 `tools.jackson.databind` |
+| 运行环境 | Java 21+（本机用 JDK 25 验证） | Boot 4 基线为 Java 17 |
+| 存储 | **无数据库**，JSON 文件 | 数据是可手改、可 diff、可版本管理的纯文本 |
+| 前端 | Vue 3.5.44 + TypeScript + Vite 8 | `vue-tsc` 做类型校验 |
+| 组件库 | Element Plus 2.14.7 | 表格、标签、时间线、输入、弹层等 |
+| 可视化 | ECharts 6.1.0（`graph` 力导向图） | 只按需引入 graph 图表，控制包体 |
+
+> TypeScript 固定在 5.9.3：npm 上最新的 7.x 是 Go 原生重写版，`vue-tsc` 依赖 TS 的编译器 API，尚不兼容。
+
+## 快速开始
+
+### 1. 后端
+
+```powershell
+cd backend
+mvn spring-boot:run          # 没装 Maven 就用 .\mvnw.cmd spring-boot:run，或直接在 IDEA 里运行 YimoWikiApplication
+# 启动后 http://localhost:8080/api/v1/meta
+```
+
+仓库里带 Maven Wrapper（`backend/mvnw.cmd`），不装 Maven 也能构建；
+`scripts/dev-backend.ps1` 会自动在 PATH、IDEA 自带 Maven、mvnw 之间挑一个。
+
+### 2. 前端
+
+```powershell
+cd frontend
+npm install
+npm run dev                  # http://localhost:5173
+```
+
+Vite 已把 `/api` 代理到 `http://localhost:8080`，所以前端不需要配 CORS。
+若前后端分开部署，构建前设置 `VITE_API_BASE=https://your-api-host`，并同步 `yimo.cors-allowed-origins`。
+
+### 3. 测试
+
+```powershell
+cd backend
+mvn test                     # 单元测试：展开 / 取整 / 库存抵扣 / 环 / 拓扑序 / 子图切片 / 数据装载
+
+# 后端启动后，另开一个窗口做接口级冒烟测试（Windows PowerShell 5.1 与 PowerShell 7 均可）
+powershell -ExecutionPolicy Bypass -File scripts\smoke-test.ps1
+```
+
+脚本都是 **UTF-8 with BOM** 保存的：Windows PowerShell 5.1 会按系统编码读无 BOM 文件，
+中文注释会让它语法报错。用别的编辑器改脚本时请保留 BOM。
+
+顺带一提：PS 5.1 的 `Invoke-RestMethod` 会把没有 `charset` 的 JSON 当成 Latin-1 解码，
+所以直接 `Invoke-RestMethod` 看到的中文是乱码——接口本身返回的是正确的 UTF-8 字节，浏览器与 curl 都正常。
+
+## 数据怎么加
+
+改 `backend/data/*.json` → 调一次 `POST /api/v1/admin/reload`（页面上有「重载数据」按钮），**不用重启**。
+JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按主题慢慢补：`items-materials.json`、`recipes-incense.json`……
+
+```jsonc
+// items.json —— 一个物品 / 材料 / 工作站条目
+{
+  "id": "aromathyst",          // 稳定标识，配方都引用它
+  "name": "香晶",
+  "englishName": "Aromathyst",
+  "category": "incense",       // material / incense / furniture / building / station / misc
+  "tier": 2,                   // 层级，用于排序与视觉分级
+  "icon": "🕯️",
+  "source": "craft",           // craft / gather / drop / shop / quest
+  "tags": ["调香", "家园"],
+  "description": "调香台产出的基础香晶"
+}
+```
+
+```jsonc
+// recipes.json —— 一条配方
+{
+  "id": "recipe:aromathyst-quick",
+  "name": "高速配方·香晶",
+  "output": { "itemId": "aromathyst", "qty": 2 },
+  "ingredients": [
+    { "itemId": "honey", "qty": 1 },
+    { "itemId": "crystal-powder", "qty": 1 }
+  ],
+  "station": "aroma-table",    // 工作站 id，省略表示徒手
+  "seconds": 30,
+  "priority": 20,              // 同一产出有多条配方时，数值大的优先
+  "unlock": "家园等级 3",
+  "notes": "同产出的第二条配方"
+}
+```
+
+字段的完整含义见 [docs/data-format.md](docs/data-format.md)。
+几个约定，写数据时值得知道：
+
+- **`source: "craft"` 却没有配方** → 会被当作基础材料，并在 `/api/v1/meta` 的 `warnings` 里提示；
+- **配方引用了不存在的 item** → 只告警不报错，该材料按基础材料处理（方便先写配方后补条目）；
+- **配方成环** → 装载时就检测出来，展开时截断，不会把后端转死；
+- **站台也是物品**：工作站的 cost 要能被算出来，就得在 `items.json` 里也有同 id 的条目，并在 `stations.json` 里登记。
+
+## 接口
+
+| 方法 | 路径 | 作用 |
+| --- | --- | --- |
+| GET | `/api/v1/meta` | 数据版本、物品/配方/工作站数量、分类、数据来源文件、数据告警 |
+| GET | `/api/v1/items?keyword=&category=&source=&limit=` | 搜索 / 浏览（前端输入框的远程数据源） |
+| GET | `/api/v1/items/{id}` | 详情：怎么造出来（producedBy）+ 能用来做什么（usedBy） |
+| GET | `/api/v1/items/{id}/tree?qty=&recipeId=` | 只要依赖树 |
+| POST | `/api/v1/craft/plan` | **核心**：依赖树 + 材料清单 + 有序合成步骤 + 工作站成本 |
+| GET | `/api/v1/graph?rootId=&depth=&direction=down\|up\|both&limit=` | 关系图切片，不带 `rootId` 给全量图 |
+| POST | `/api/v1/admin/reload` | 重新装载 `backend/data`（`yimo.allow-reload=true` 时可用） |
+
+合成计划请求体：
+
+```jsonc
+{
+  "targetId": "grand-aviary",   // 必填
+  "quantity": 1,                // 目标数量
+  "owned": { "log": 4 },        // 已有库存，从上层开始逐级抵扣
+  "maxDepth": 16,               // 展开深度上限
+  "recipeOverrides": { "aromathyst": "recipe:aromathyst-base" },  // 指定某物品用哪条配方
+  "includeStations": true       // 额外算出工作站本身的建造需求
+}
+```
+
+错误一律是 RFC 9457 `ProblemDetail`（`title` / `detail` / `status`，参数校验失败还带 `fields`）。
+
+## 图算法的约定
+
+1. **边的方向**：`消费方 → 被消费方`。顺着边是「做它需要什么」，逆着边是「它能用来做什么」。
+2. **展开**：只要有配方就继续往下，直到没有配方，那些叶子就是基础材料。
+3. **取整**：合成次数 = ⌈需求 ÷ 单次产量⌉，多出来的产出在树的节点上用 `surplus` 标出。
+4. **库存抵扣**：`owned` 从上往下消耗，抵掉的子树不再展开，也不会出现在材料清单里。
+5. **截断**：超深度、遇环、未知物品都会截断并写进 `warnings`，绝不静默死循环。
+6. **步骤排序**：对「用到的配方」做拓扑排序（先做底层材料），步骤里的 `runs` 与该配方总需求一致。
+7. **子图切片**：从目标节点做定向 BFS，只返回可达节点与它们的边——这就是「过滤掉不相关内容」。
+
+## 验证记录（搭建时实际跑过的）
+
+| 项目 | 结果 |
+| --- | --- |
+| `mvn test` | 20 个测试全绿（CraftPlanner 8 / GraphService 6 / DataLoader 5 / 上下文 1） |
+| `scripts/smoke-test.ps1` | 14 项接口断言全绿，含 404 与库存抵扣 |
+| `npm run build`（`vue-tsc -b` + `vite build`） | 通过，产出 `frontend/dist` |
+| `npm run dev` + `/api` 代理 | `http://localhost:5173` 正常返回页面，`/api/v1/meta` 经代理可达 |
+| 真实计划（`grand-aviary` ×1） | 37 次合成 / 13 步 / 10 种基础材料 / 约 31.7 分钟，拓扑序正确 |
+
+## 已知边界
+
+- 数据是示例性质（`version: 0.1.0-demo`，约 30 个物品 / 19 条配方），按伊莫家园的玩法结构手写，真实数值以后续补充为准；
+- 目前一个配方只有一个产出物，`output` 单值；多种产出需要扩展 `OutputSpec`；
+- 工作站成本只展开一层（避免「造台需要台」的无意义递归）；
+- 未做鉴权与写入接口（数据走 git，不通过 API 改）；
+- 前端首包约 1.5 MB（gzip 487 kB），因为 Element Plus 是**全量引入**；后续要瘦身可以换
+  `unplugin-vue-components` 按需引入，或把 ECharts 关系图做成异步分包。

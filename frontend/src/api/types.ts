@@ -1,0 +1,199 @@
+/**
+ * 与后端 DTO 一一对应的类型（后端是 record，字段名即 JSON 键名）。
+ */
+
+export interface ItemSummary {
+  id: string
+  name: string
+  englishName: string | null
+  icon: string
+  category: string
+  source: string
+  tier: number
+  craftable: boolean
+  tags: string[]
+}
+
+export interface ItemList {
+  total: number
+  items: ItemSummary[]
+}
+
+export interface IngredientView {
+  itemId: string
+  name: string
+  icon: string
+  qty: number
+}
+
+export interface RecipeView {
+  id: string
+  name: string
+  outputItemId: string
+  outputName: string
+  outputIcon: string
+  outputQty: number
+  stationId: string | null
+  stationName: string | null
+  seconds: number | null
+  unlock: string | null
+  notes: string | null
+  tags: string[]
+  ingredients: IngredientView[]
+}
+
+export interface ItemDetail {
+  id: string
+  name: string
+  englishName: string | null
+  icon: string
+  category: string
+  source: string
+  tier: number
+  description: string | null
+  tags: string[]
+  craftable: boolean
+  producedBy: RecipeView[]
+  usedBy: RecipeView[]
+}
+
+export interface TreeNode {
+  itemId: string
+  name: string
+  englishName: string | null
+  icon: string
+  category: string
+  source: string
+  tier: number
+  qty: number
+  ownedUsed: number
+  raw: boolean
+  truncated: boolean
+  cycle: boolean
+  recipeId: string | null
+  recipeName: string | null
+  stationId: string | null
+  stationName: string | null
+  craftRuns: number
+  producedQty: number
+  surplus: number
+  children: TreeNode[]
+}
+
+export interface MaterialLine {
+  itemId: string
+  name: string
+  icon: string
+  category: string
+  source: string
+  qty: number
+  description: string | null
+  tags: string[]
+}
+
+export interface IngredientLine {
+  itemId: string
+  name: string
+  icon: string
+  qtyPerRun: number
+  qtyTotal: number
+}
+
+export interface CraftStep {
+  step: number
+  recipeId: string
+  recipeName: string
+  outputItemId: string
+  outputName: string
+  outputIcon: string
+  stationId: string | null
+  stationName: string | null
+  runs: number
+  outputQtyPerRun: number
+  totalOutput: number
+  secondsPerRun: number | null
+  totalSeconds: number | null
+  ingredients: IngredientLine[]
+}
+
+export interface StationUsage {
+  id: string
+  name: string
+  icon: string
+  unlock: string | null
+  recipeCount: number
+}
+
+export interface PlanResult {
+  targetId: string
+  targetName: string
+  targetIcon: string
+  quantity: number
+  maxDepth: number
+  tree: TreeNode
+  rawMaterials: MaterialLine[]
+  steps: CraftStep[]
+  stations: StationUsage[]
+  stationRequirements: TreeNode[]
+  totalCraftRuns: number
+  totalSeconds: number | null
+  warnings: string[]
+}
+
+export interface PlanRequest {
+  targetId: string
+  quantity: number
+  owned: Record<string, number>
+  maxDepth: number
+  recipeOverrides?: Record<string, string>
+  includeStations: boolean
+}
+
+export interface GraphNode {
+  id: string
+  name: string
+  icon: string
+  category: string
+  source: string
+  tier: number
+  craftable: boolean
+  level: number
+}
+
+export interface GraphEdge {
+  from: string
+  to: string
+  kind: string
+  recipeId: string
+  recipeName: string
+  qty: number
+}
+
+export interface GraphPayload {
+  nodes: GraphNode[]
+  edges: GraphEdge[]
+  truncated: boolean
+}
+
+export interface StationView {
+  id: string
+  name: string
+  icon: string
+  description: string | null
+  unlock: string | null
+  craftable: boolean
+}
+
+export interface Meta {
+  version: string
+  updatedAt: string | null
+  loadedAt: string
+  itemCount: number
+  recipeCount: number
+  stationCount: number
+  categories: string[]
+  sourceKinds: string[]
+  stations: StationView[]
+  dataSources: string[]
+  warnings: string[]
+}
