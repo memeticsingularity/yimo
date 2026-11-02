@@ -45,9 +45,15 @@ public class MetaController {
 
     private MetaDto toMeta(GameData data) {
         var stations = data.stations().stream()
-                .map(station -> new MetaDto.StationViewDto(
-                        station.id(), station.name(), station.icon(), station.description(), station.unlock(),
-                        data.isCraftable(station.id())))
+                .map(station -> {
+                    String unlock = station.levels().stream()
+                            .reduce((a, b) -> b)
+                            .map(l -> l.unlockText())
+                            .orElse(null);
+                    return new MetaDto.StationViewDto(
+                            station.id(), station.name(), station.icon(), station.description(), unlock,
+                            data.isCraftable(station.id()));
+                })
                 .toList();
         return new MetaDto(
                 data.version(),

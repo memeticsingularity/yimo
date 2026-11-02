@@ -31,6 +31,7 @@ public final class GameData {
     private final Map<String, Station> stations;
     private final Map<String, List<Recipe>> producers;
     private final Map<String, List<Recipe>> consumers;
+    private final List<HomeLevel> homeLevels;
     private final List<String> warnings;
 
     private GameData(String version,
@@ -41,6 +42,7 @@ public final class GameData {
                      Map<String, Station> stations,
                      Map<String, List<Recipe>> producers,
                      Map<String, List<Recipe>> consumers,
+                     List<HomeLevel> homeLevels,
                      List<String> warnings) {
         this.version = version;
         this.updatedAt = updatedAt;
@@ -52,6 +54,7 @@ public final class GameData {
         this.stations = Collections.unmodifiableMap(new LinkedHashMap<>(stations));
         this.producers = Collections.unmodifiableMap(new LinkedHashMap<>(producers));
         this.consumers = Collections.unmodifiableMap(new LinkedHashMap<>(consumers));
+        this.homeLevels = homeLevels == null ? List.of() : List.copyOf(homeLevels);
         this.warnings = List.copyOf(warnings);
     }
 
@@ -63,7 +66,8 @@ public final class GameData {
                                     List<String> dataSources,
                                     List<Item> rawItems,
                                     List<Recipe> rawRecipes,
-                                    List<Station> rawStations) {
+                                    List<Station> rawStations,
+                                    List<HomeLevel> rawLevels) {
         List<String> warnings = new ArrayList<>();
         Map<String, Item> items = new LinkedHashMap<>();
         for (Item raw : rawItems) {
@@ -153,12 +157,15 @@ public final class GameData {
                 stations,
                 producers,
                 consumers,
+                rawLevels == null ? List.of() : rawLevels,
                 List.of()
         );
         warnings.addAll(data.detectCycles());
         return new GameData(
                 data.version, data.updatedAt, dataSources, sortedItems, sortedRecipes,
-                stations, producers, consumers, List.copyOf(warnings)
+                stations, producers, consumers,
+                rawLevels == null ? List.of() : rawLevels,
+                List.copyOf(warnings)
         );
     }
 
@@ -241,7 +248,7 @@ public final class GameData {
     /** 未知 id 也返回一个占位 item，保证接口不会因为脏数据 500。 */
     public Item itemOrPlaceholder(String id) {
         Item item = id == null ? null : items.get(id);
-        return item != null ? item : new Item(id, id, null, "unknown", 99, "❔", "unknown", List.of(), null);
+        return item != null ? item : new Item(id, id, null, "unknown", 99, "❔", "unknown", List.of(), null, null, null, null);
     }
 
     public List<Recipe> producersOf(String itemId) {
@@ -284,6 +291,47 @@ public final class GameData {
         Set<String> result = new LinkedHashSet<>();
         items.values().forEach(i -> result.add(i.category()));
         return result;
+    }
+
+    public List<HomeLevel> homeLevels() {
+        return homeLevels;
+    }
+
+    public java.util.Optional<HomeLevel> homeLevel(int level) {
+        return homeLevels.stream().filter(l -> l.level() != null && l.level() == level).findFirst();
+    }
+
+    /**
+     * 追溯链辅助：某设施某级需要的房车等级。
+     */
+    public java.util.OptionalInt requiredHomeLevelFor(String stationId, int stationLevel) {
+        Station station = stationId == null ? null : stations.get(stationId);
+        if (station == null) {
+            return java.util.OptionalInt.empty();
+        }
+        return station.level(stationLevel)
+                .map(l -> l.requiredHomeLevel() == null
+                        ? java.util.OptionalInt.empty()
+                        : java.util.OptionalInt.of(l.requiredHomeLevel()))
+                .orElse(java.util.OptionalInt.empty());
+    }
+
+    /**
+     * 组件解锁查询：某组件解锁了哪些配方。
+     */
+    public List<Recipe> recipesUnlockedBy(String componentId) {
+        return recipes.stream()
+                .filter(r -> componentId.equals(r.unlockByComponent()))
+                .toList();
+    }
+
+    /**
+     * 设施产出查询：该设施（某级）能产出哪些配方。
+     */
+    public List<Recipe> recipesOfStation(String stationId) {
+        return recipes.stream()
+                .filter(r -> stationId.equals(r.station()))
+                .toList();
     }
 
     public Set<String> sourceKinds() {

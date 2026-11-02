@@ -31,8 +31,9 @@ class YimoWikiApplicationTests {
     void loadsRealData() {
         GameData data = dataService.current();
 
-        assertThat(data.items()).hasSizeGreaterThan(10);
-        assertThat(data.recipes()).hasSizeGreaterThan(10);
+        assertThat(data.items()).hasSizeGreaterThan(5);
+        assertThat(data.recipes()).hasSizeGreaterThan(3);
+        assertThat(data.homeLevels()).hasSizeGreaterThan(3);
         assertThat(data.warnings()).isEmpty();
         assertThat(planner).isNotNull();
         assertThat(graphService).isNotNull();

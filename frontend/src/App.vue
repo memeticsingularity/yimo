@@ -10,6 +10,7 @@ import MaterialTable from '@/components/MaterialTable.vue'
 import StationPanel from '@/components/StationPanel.vue'
 import StepTimeline from '@/components/StepTimeline.vue'
 import StockEditor from '@/components/StockEditor.vue'
+import RequirementsPanel from '@/components/RequirementsPanel.vue'
 import { categoryLabel, formatSeconds, sourceLabel, sourceTagType } from '@/utils/labels'
 
 const meta = ref<Meta | null>(null)
@@ -292,6 +293,9 @@ watch(dark, (value) => applyDark(value))
                 :requirements="plan.stationRequirements"
                 @select="selectItem"
               />
+            </el-tab-pane>
+            <el-tab-pane label="条件追溯" name="requirements">
+              <RequirementsPanel :item-id="selectedId" @select="selectItem" />
             </el-tab-pane>
             <el-tab-pane label="关系图" name="graph">
               <GraphView :payload="graphPayload" :loading="graphLoading" :height="440" @select="selectItem" />

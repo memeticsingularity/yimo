@@ -1,105 +1,147 @@
-# 数据格式说明
+# 数据格式（v0.2）
 
-数据目录：`backend/data/`（配置项 `yimo.data-dir`，默认 `./data`，相对后端工作目录）。
+游戏内容全部来自 `backend/data/*.json`。可以多文件、任意拆，加载时合并成一份。
+字段都可选，**未知字段会被忽略**，方便你从旧版本逐步迁移。
 
-- 目录内**所有** `*.json` 文件都会被递归扫描、合并；
-- 目录不存在或没有 JSON 时，回落到 jar 内的 `classpath:/data/**/*.json`；
-- 每个文件是下面这个结构的**子集**，字段都可以省略：
+## 文件清单
 
-```json
-{
-  "version": "0.1.0-demo",
-  "updatedAt": "2026-11-02",
-  "items": [],
-  "recipes": [],
-  "stations": []
-}
-```
-
-合并规则：`items` / `recipes` / `stations` 取并集；`version` / `updatedAt` 以扫描顺序靠后的文件为准。
-未知字段会被忽略（宽松反序列化），所以你可以自行加注释性字段而不影响加载。
-
-## items[]
-
-| 字段 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `id` | string | ✅ | 稳定标识（kebab-case），配方通过它引用物品 |
-| `name` | string | ✅ | 中文名，缺省回落为 `id` |
-| `englishName` | string | | 英文名，便于对照 wiki |
-| `category` | string | | `material` / `incense` / `furniture` / `building` / `station` / `misc`，缺省 `misc` |
-| `tier` | int | | 层级，缺省 1；影响排序与筛选 |
-| `icon` | string | | emoji 或前端约定的图标 key，缺省 `❔` |
-| `source` | string | | `craft` / `gather` / `drop` / `shop` / `quest`，缺省 `craft` |
-| `tags` | string[] | | 自由标签，参与搜索 |
-| `description` | string | | 说明 |
-
-## recipes[]
-
-| 字段 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `id` | string | ✅ | 配方标识，建议 `recipe:<产物>` 前缀 |
-| `name` | string | | 配方名，缺省回落为 `id` |
-| `output.itemId` | string | ✅ | 产出物品 id |
-| `output.qty` | int | | 单次产出数量，缺省 1，必须 ≥ 1 |
-| `ingredients[]` | object[] | | 每项 `{ "itemId": string, "qty": int }`，`qty` 缺省 1 |
-| `station` | string | | 工作站 id（对应 `stations[].id`），省略表示徒手 |
-| `seconds` | int | | 单次耗时（秒），用于估算总时长 |
-| `priority` | int | | 同一产出多条配方时的默认优先级，**数值越大越优先**，缺省 0；相同则按 `id` 升序 |
-| `unlock` | string | | 解锁条件（自由文本，前端原样展示） |
-| `notes` | string | | 备注 |
-| `tags` | string[] | | 标签 |
-
-## stations[]
-
-| 字段 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `id` | string | ✅ | 工作站标识，与 `recipes[].station` 对应 |
-| `name` | string | ✅ | 名称 |
-| `icon` | string | | 图标，缺省 `🛠` |
-| `unlock` | string | | 解锁条件 |
-| `description` | string | | 说明 |
-
-> 想让「工作站本身的建造需求」也被算出来，需要在 `items[]` 里放一个 **相同 id** 的条目，
-> 并给它一条产出配方。否则它只会作为「需要用到的工作站」出现，不会展开成本。
-
-## 校验与告警
-
-装载时会把下列问题写进 `/api/v1/meta` 的 `warnings`（并打日志），**不会**让服务起不来：
-
-| 情况 | 处理 |
+| 文件 | 内容 |
 | --- | --- |
-| 缺少 `id` 的条目 | 跳过该条 |
-| `item.id` / `station.id` / `recipe.id` 重复 | 保留先出现的，跳过后来的 |
-| 配方没有 `output.itemId` | 跳过该配方 |
-| 配方产出不在 `items[]` 中 | 保留配方，告警 |
-| 配方引用了不存在的材料 | 保留，该材料按基础材料处理，告警 |
-| 配方引用了不存在的工作站 | 保留，告警 |
-| 配方向依赖成环 | 装载时告警；展开时截断该分支并在计划 `warnings` 里说明 |
-| JSON 语法错误 | 直接报错（`DataLoadingException`），不会半加载 |
+| `items.json` | 物品（含种子 / 原材料 / 加工品 / 升级材料） |
+| `recipes.json` | 配方（含设施等级要求、组件解锁） |
+| `stations.json` | 功能设施与组件（等级制） |
+| `levels.json` | 房车（家园）等级：升级条件与解锁内容 |
 
-## 一个最小编剧
-
-目录里只有一个 `demo.json` 也能跑起来：
+## items.json
 
 ```json
 {
+  "version": "0.2.0",
+  "updatedAt": "2026-11-02",
   "items": [
-    { "id": "log", "name": "原木", "source": "gather" },
-    { "id": "plank", "name": "木板", "source": "craft", "tier": 2 }
-  ],
-  "recipes": [
-    { "id": "recipe:plank", "output": { "itemId": "plank", "qty": 1 },
-      "ingredients": [{ "itemId": "log", "qty": 2 }], "seconds": 5 }
+    {
+      "id": "maple-syrup",
+      "name": "枫糖汁",
+      "category": "ingredient",
+      "subcategory": "加工品",
+      "tier": 2,
+      "icon": "🍯",
+      "source": "plant",
+      "tags": ["家园材料"],
+      "description": "……",
+      "environment": "冰冻",
+      "workload": 2400,
+      "energy": 45570
+    }
   ]
 }
 ```
 
-然后：
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | string | 唯一标识，配方引用它。**改名会让配方失联** |
+| `name` | string | 中文名 |
+| `category` | string | 大类：资源产物四大类建议 `seed` / `raw` / `processed` / `upgrade`，其余自由 |
+| `subcategory` | string | 小类：农作物/水果/花卉/树木/奇幻作物；研磨/烹饪/纺织……；木工/熔炉 |
+| `source` | string | 获取方式：`plant` 种植 / `gather` 采集 / `craft` 加工 / `shop` 商店 |
+| `environment` | string | 推荐环境（如 冰冻） |
+| `workload` | int | 单次工作量（秒） |
+| `energy` | int | 提供的能量值 |
 
-```powershell
-curl.exe -X POST http://localhost:8080/api/v1/craft/plan `
-  -H "Content-Type: application/json" `
-  -d '{"targetId":"plank","quantity":3}'
+## recipes.json
+
+```json
+{
+  "recipes": [
+    {
+      "id": "recipe:caramel-nut-slice",
+      "name": "抓夹烹饪炉·焦糖坚果片",
+      "output": { "itemId": "caramel-nut-slice", "qty": 1 },
+      "ingredients": [
+        { "itemId": "nuts", "qty": 1 },
+        { "itemId": "maple-syrup", "qty": 9 }
+      ],
+      "station": "claw-cooking-stove",
+      "stationLevel": 5,
+      "unlockByComponent": "eco-module",
+      "seconds": 243,
+      "priority": 0
+    }
+  ]
+}
 ```
 
-会得到「做 3 个木板 → 3 次合成 → 需要 6 个原木」的完整结果。
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `station` | string | 设施 id，对应 stations.json |
+| `stationLevel` | int | 需要的设施等级（抓夹烹饪炉 **5 级**） |
+| `unlockByComponent` | string | 解锁此配方的组件 id（生态模块 Lv.8 解锁林地高速配方） |
+| `seconds` | int | 单次耗时（秒） |
+| `priority` | int | 同一产出多条配方时，数值大者优先作为默认配方 |
+
+## stations.json（等级制）
+
+```json
+{
+  "stations": [
+    {
+      "id": "woodland",
+      "name": "林地",
+      "icon": "🌲",
+      "category": "原材料生产",
+      "subcategory": "种植",
+      "levels": [
+        {
+          "level": 3,
+          "requiredHomeLevel": 15,
+          "unlockText": "房车达到 15 级",
+          "environment": "冰冻",
+          "outputs": ["枫树种子"],
+          "unlocks": [
+            { "type": "recipe", "station": "woodland", "text": "高速配方·椰子" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+- `category`：三大类功能设施（原材料生产 / 功能设施 / 辅助设施），组件写 `组件`；
+- 每级 `requiredHomeLevel` 是**追溯链的关键**：做产物需要的设施等级 → 折算成房车等级；
+- 组件级的 `unlocks` 里 `type: "recipe"` 表示给某设施解锁新配方，和 recipes.json 的 `unlockByComponent` 互相对应（填一边即可，两边都填会互相印证）。
+
+## levels.json（房车等级）
+
+```json
+{
+  "levels": [
+    {
+      "level": 22,
+      "name": "房车 Lv.22",
+      "requirements": [
+        { "type": "score", "name": "宜居值", "value": 24000 },
+        { "type": "building", "name": "8级田地", "count": 40 },
+        { "type": "building", "name": "水井", "count": 4 }
+      ],
+      "unlocks": [
+        { "type": "feature", "text": "家园可放置 47 只伊莫" },
+        { "type": "station", "target": "handwork-module", "text": "手工作业模块可升至 Lv.8" }
+      ]
+    }
+  ]
+}
+```
+
+## 合并与告警规则
+
+- `id` 重复：后来者胜出并告警；
+- 配方产出不在 items 里：告警但仍参与计算；
+- 配方材料不在 items 里：告警并按**基础材料**处理（不会继续展开）；
+- 配方引用了未知设施 / 组件：告警；
+- `source: "craft"` 的物品没有任何配方：加载时告警，前端按基础材料展示；
+- 配方依赖图出现环路：加载时逐条列出，计算时自动截断。
+
+## 热重载
+
+改完任意 JSON 后 `POST /api/v1/admin/reload`（或前端「重载数据」按钮），不重启生效。

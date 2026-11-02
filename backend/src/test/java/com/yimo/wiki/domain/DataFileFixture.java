@@ -11,13 +11,13 @@ public final class DataFileFixture {
     }
 
     private static Item item(String id, String name, String source, int tier) {
-        return new Item(id, name, null, "material", tier, "📦", source, List.of(), null);
+        return new Item(id, name, null, "material", tier, "📦", source, List.of(), null, null, null, null);
     }
 
     private static Recipe recipe(String id, String outputItemId, int outputQty, String station, int priority,
                                  RecipeIngredient... ingredients) {
         return new Recipe(id, id, new OutputSpec(outputItemId, outputQty), List.of(ingredients),
-                station, 10, priority, null, null, List.of());
+                station, null, null, 10, priority, null, null, List.of());
     }
 
     private static RecipeIngredient ing(String itemId, int qty) {
@@ -25,7 +25,8 @@ public final class DataFileFixture {
     }
 
     private static Station bench() {
-        return new Station("bench", "建造台", "🔨", null, null);
+        StationLevel level1 = new StationLevel(1, 1, "初始解锁", null, null, null, null);
+        return new Station("bench", "建造台", "🔨", "功能设施", "建造", "测试建造台", List.of(level1));
     }
 
     /**
@@ -50,7 +51,8 @@ public final class DataFileFixture {
                 recipe("recipe:incense-slow", "incense", 1, null, 10, ing("honey", 2), ing("resin", 1)),
                 recipe("recipe:incense-fast", "incense", 1, null, 20, ing("sand", 1))
         );
-        return GameData.assemble("test", "2026-11-02", List.of("fixture"), items, recipes, List.of(bench()));
+        return GameData.assemble("test", "2026-11-02", List.of("fixture"), items, recipes,
+                List.of(bench()), List.of());
     }
 
     /**
@@ -62,7 +64,8 @@ public final class DataFileFixture {
                 item("powder", "晶砂粉", "craft", 2)
         );
         List<Recipe> recipes = List.of(recipe("recipe:powder", "powder", 2, null, 0, ing("sand", 3)));
-        return GameData.assemble("test", "2026-11-02", List.of("fixture"), items, recipes, List.of());
+        return GameData.assemble("test", "2026-11-02", List.of("fixture"), items, recipes,
+                List.of(), List.of());
     }
 
     /**
@@ -77,6 +80,7 @@ public final class DataFileFixture {
                 recipe("recipe:a", "a", 1, null, 0, ing("b", 1)),
                 recipe("recipe:b", "b", 1, null, 0, ing("a", 1))
         );
-        return GameData.assemble("test", "2026-11-02", List.of("fixture"), items, recipes, List.of());
+        return GameData.assemble("test", "2026-11-02", List.of("fixture"), items, recipes,
+                List.of(), List.of());
     }
 }

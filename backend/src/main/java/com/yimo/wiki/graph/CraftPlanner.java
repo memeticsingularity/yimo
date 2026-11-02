@@ -239,8 +239,12 @@ public class CraftPlanner {
             Item asItem = data.findItem(stationId).orElse(null);
             String name = station != null ? station.name() : asItem != null ? asItem.name() : stationId;
             String icon = station != null ? station.icon() : asItem != null ? asItem.icon() : "🛠";
-            result.add(new PlanResultDto.StationUsageDto(stationId, name, icon,
-                    station == null ? null : station.unlock(), count));
+            // 解锁条件取该设施最高一级的 unlockText
+            String unlock = station == null ? null : station.levels().stream()
+                    .reduce((a, b) -> b)
+                    .map(l -> l.unlockText())
+                    .orElse(null);
+            result.add(new PlanResultDto.StationUsageDto(stationId, name, icon, unlock, count));
         });
         return result;
     }

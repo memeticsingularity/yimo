@@ -62,6 +62,7 @@ public class DataLoader {
         List<Item> items = new ArrayList<>();
         List<Recipe> recipes = new ArrayList<>();
         List<Station> stations = new ArrayList<>();
+        List<com.yimo.wiki.domain.HomeLevel> levels = new ArrayList<>();
         List<String> sources = new ArrayList<>();
         String version = null;
         String updatedAt = null;
@@ -84,15 +85,20 @@ public class DataLoader {
             if (content.stations() != null) {
                 stations.addAll(content.stations());
             }
-            log.info("装载 {}：items={} recipes={} stations={}", file.name(),
+            if (content.levels() != null) {
+                levels.addAll(content.levels());
+            }
+            log.info("装载 {}：items={} recipes={} stations={} levels={}", file.name(),
                     content.items() == null ? 0 : content.items().size(),
                     content.recipes() == null ? 0 : content.recipes().size(),
-                    content.stations() == null ? 0 : content.stations().size());
+                    content.stations() == null ? 0 : content.stations().size(),
+                    content.levels() == null ? 0 : content.levels().size());
         }
 
-        GameData data = GameData.assemble(version, updatedAt, sources, items, recipes, stations);
-        log.info("数据装载完成：{} 个物品 / {} 条配方 / {} 个工作站，{} 条告警",
-                data.items().size(), data.recipes().size(), data.stations().size(), data.warnings().size());
+        GameData data = GameData.assemble(version, updatedAt, sources, items, recipes, stations, levels);
+        log.info("数据装载完成：{} 个物品 / {} 条配方 / {} 个工作站 / {} 个房车等级，{} 条告警",
+                data.items().size(), data.recipes().size(), data.stations().size(),
+                data.homeLevels().size(), data.warnings().size());
         data.warnings().forEach(w -> log.warn("数据告警：{}", w));
         return data;
     }

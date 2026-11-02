@@ -197,3 +197,66 @@ export interface Meta {
   dataSources: string[]
   warnings: string[]
 }
+
+export interface LevelNeed {
+  stationId: string
+  stationName: string
+  stationLevel: number | null
+  requiredHomeLevel: number | null
+  reason: string
+}
+
+export interface StationRef {
+  id: string
+  name: string
+  icon: string
+  level: number | null
+  requiredHomeLevel: number | null
+  category: string | null
+}
+
+export interface ComponentRef {
+  id: string
+  name: string
+  level: number
+  requiredHomeLevel: number | null
+  unlockText: string
+}
+
+export interface ItemRequirements {
+  itemId: string
+  name: string
+  icon: string
+  recipe: RecipeView | null
+  station: StationRef | null
+  requiredHomeLevel: number | null
+  unlockedByComponent: ComponentRef | null
+  environment: string | null
+  workloadSeconds: number | null
+  energy: number | null
+  levelNeeds: LevelNeed[]
+  maxRequiredHomeLevel: number
+  warnings: string[]
+}
+
+export interface StationLevelDetail {
+  level: number
+  requiredHomeLevel: number | null
+  unlockText: string | null
+  environment: string | null
+  outputs: string[] | null
+  unlocks: { type: string; station: string | null; text: string }[] | null
+  recipes: RecipeView[]
+  note: string | null
+}
+
+export interface StationDetail {
+  id: string
+  name: string
+  icon: string
+  category: string
+  subcategory: string | null
+  description: string | null
+  maxLevel: number
+  levels: StationLevelDetail[]
+}

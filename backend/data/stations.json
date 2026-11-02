@@ -1,34 +1,123 @@
 {
-  "version": "0.1.0-demo",
+  "version": "0.2.0",
   "updatedAt": "2026-11-02",
   "stations": [
     {
-      "id": "build-bench",
-      "name": "建造台",
+      "id": "woodland",
+      "name": "林地",
+      "icon": "🌲",
+      "category": "原材料生产",
+      "subcategory": "种植",
+      "description": "家园内种植作物、产出原材料的基础设施。",
+      "levels": [
+        {
+          "level": 1,
+          "requiredHomeLevel": 1,
+          "unlockText": "初始解锁",
+          "note": "可种植基础作物"
+        },
+        {
+          "level": 3,
+          "requiredHomeLevel": 15,
+          "unlockText": "房车达到 15 级",
+          "environment": "冰冻",
+          "outputs": ["枫树种子"],
+          "note": "解锁枫树种子种植，推荐冰冻环境"
+        }
+      ]
+    },
+    {
+      "id": "claw-cooking-stove",
+      "name": "抓夹烹饪炉",
+      "icon": "🍳",
+      "category": "功能设施",
+      "subcategory": "烹饪",
+      "description": "家园内烹饪加工食品的功能设施。",
+      "levels": [
+        {
+          "level": 5,
+          "requiredHomeLevel": 20,
+          "unlockText": "房车达到 20 级",
+          "note": "可加工焦糖坚果片等高级食品"
+        }
+      ]
+    },
+    {
+      "id": "carpentry-bench",
+      "name": "木工台",
       "icon": "🔨",
-      "unlock": "家园等级 1",
-      "description": "所有建造类配方的母台。"
+      "category": "功能设施",
+      "subcategory": "建造",
+      "description": "木料在台上褪去棱角与毛刺，在推刨与凿刻中成型。",
+      "levels": [
+        {
+          "level": 4,
+          "requiredHomeLevel": 18,
+          "unlockText": "房车达到 18 级",
+          "note": "解锁高级木作"
+        }
+      ]
     },
     {
-      "id": "grinder",
-      "name": "研磨台",
-      "icon": "🪔",
-      "unlock": "家园等级 2",
-      "description": "把晶砂之类的矿物研磨成粉。"
+      "id": "power-module",
+      "name": "供电模块",
+      "icon": "⚡",
+      "category": "辅助设施",
+      "subcategory": "能源",
+      "description": "为家园设施提供电力支持的辅助模块。",
+      "levels": [
+        {
+          "level": 4,
+          "requiredHomeLevel": 18,
+          "unlockText": "房车达到 18 级",
+          "note": "提升家园供电上限"
+        }
+      ]
     },
     {
-      "id": "aroma-table",
-      "name": "调香台",
-      "icon": "⚗️",
-      "unlock": "家园等级 3",
-      "description": "基础调香工作台。"
+      "id": "eco-module",
+      "name": "生态模块",
+      "icon": "🌿",
+      "category": "组件",
+      "subcategory": "车厢内部",
+      "description": "看似是一墙装点车厢的普通绿植，实则是检测家园作物生长状况的重要指示物。",
+      "levels": [
+        {
+          "level": 8,
+          "requiredHomeLevel": 18,
+          "unlockText": "房车等级达到 18 级",
+          "unlocks": [
+            {
+              "type": "recipe",
+              "station": "woodland",
+              "text": "林地解锁新配方：高速配方·椰子"
+            }
+          ],
+          "note": "解锁林地高速配方"
+        }
+      ]
     },
     {
-      "id": "gramophone-table",
-      "name": "留声调香台",
-      "icon": "🎛️",
-      "unlock": "家园等级 5 + 完成「香气的回声」",
-      "description": "高级香品专用的调香台。"
+      "id": "rest-module",
+      "name": "休憩模块",
+      "icon": "🛋️",
+      "category": "组件",
+      "subcategory": "车厢内部",
+      "description": "提供了更多样的沙发组合，自在随心解锁深度放松体验。",
+      "levels": [
+        {
+          "level": 3,
+          "requiredHomeLevel": 5,
+          "unlockText": "房车等级达到 5 级",
+          "unlocks": [
+            {
+              "type": "effect",
+              "text": "体力上限提升 10%"
+            }
+          ],
+          "note": "提升体力上限"
+        }
+      ]
     }
   ]
 }

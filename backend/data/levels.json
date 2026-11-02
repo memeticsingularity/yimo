@@ -1,0 +1,86 @@
+{
+  "version": "0.2.0",
+  "updatedAt": "2026-11-02",
+  "levels": [
+    {
+      "level": 5,
+      "name": "房车 Lv.5",
+      "requirements": [
+        { "type": "homeLevel", "text": "房车等级达到 5 级" }
+      ],
+      "unlocks": [
+        {
+          "type": "component",
+          "target": "rest-module",
+          "text": "休憩模块可升至 Lv.3"
+        }
+      ]
+    },
+    {
+      "level": 15,
+      "name": "房车 Lv.15",
+      "requirements": [
+        { "type": "homeLevel", "text": "房车等级达到 15 级" }
+      ],
+      "unlocks": [
+        {
+          "type": "station",
+          "target": "woodland",
+          "text": "林地可升至 Lv.3（解锁枫树种子）"
+        }
+      ]
+    },
+    {
+      "level": 18,
+      "name": "房车 Lv.18",
+      "requirements": [
+        { "type": "homeLevel", "text": "房车等级达到 18 级" }
+      ],
+      "unlocks": [
+        {
+          "type": "station",
+          "target": "carpentry-bench",
+          "text": "木工台可升至 Lv.4"
+        },
+        {
+          "type": "station",
+          "target": "power-module",
+          "text": "供电模块可升至 Lv.4"
+        },
+        {
+          "type": "component",
+          "target": "eco-module",
+          "text": "生态模块可升至 Lv.8（林地解锁高速配方·椰子）"
+        }
+      ]
+    },
+    {
+      "level": 20,
+      "name": "房车 Lv.20",
+      "requirements": [
+        { "type": "homeLevel", "text": "房车等级达到 20 级" }
+      ],
+      "unlocks": [
+        {
+          "type": "station",
+          "target": "claw-cooking-stove",
+          "text": "抓夹烹饪炉可升至 Lv.5（解锁焦糖坚果片）"
+        }
+      ]
+    },
+    {
+      "level": 22,
+      "name": "房车 Lv.22",
+      "requirements": [
+        { "type": "score", "name": "宜居值", "value": 24000 },
+        { "type": "building", "name": "8级田地", "count": 40 },
+        { "type": "building", "name": "水井", "count": 4 }
+      ],
+      "unlocks": [
+        { "type": "feature", "text": "家园空间内可以放置 47 只伊莫" },
+        { "type": "shop", "text": "家园商店和家具采购有新物品可购买，有更多高级的生产设施了！" },
+        { "type": "feature", "text": "家园内可放置的功能设施数量提升" }
+      ]
+    }
+  ]
+}

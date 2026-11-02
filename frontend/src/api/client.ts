@@ -2,9 +2,11 @@ import type {
   GraphPayload,
   ItemDetail,
   ItemList,
+  ItemRequirements,
   Meta,
   PlanRequest,
   PlanResult,
+  StationDetail,
 } from './types'
 
 /** 生产环境可以把 VITE_API_BASE 指向后端域名；开发期留空，走 vite proxy。 */
@@ -72,6 +74,18 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     })
+  },
+
+  requirements(id: string): Promise<ItemRequirements> {
+    return request<ItemRequirements>(`/api/v1/items/${encodeURIComponent(id)}/requirements`)
+  },
+
+  station(id: string): Promise<StationDetail> {
+    return request<StationDetail>(`/api/v1/stations/${encodeURIComponent(id)}`)
+  },
+
+  stations(): Promise<StationDetail[]> {
+    return request<StationDetail[]>('/api/v1/stations')
   },
 
   graph(params: { rootId?: string; depth?: number; direction?: 'down' | 'up' | 'both'; limit?: number }): Promise<GraphPayload> {

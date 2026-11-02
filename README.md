@@ -144,6 +144,8 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 | GET | `/api/v1/items/{id}/tree?qty=&recipeId=` | 只要依赖树 |
 | POST | `/api/v1/craft/plan` | **核心**：依赖树 + 材料清单 + 有序合成步骤 + 工作站成本 |
 | GET | `/api/v1/graph?rootId=&depth=&direction=down\|up\|both&limit=` | 关系图切片，不带 `rootId` 给全量图 |
+| GET | `/api/v1/items/{id}/requirements` | **反向追溯**：产物 → 设施等级 → 组件等级 → 折算房车等级，附环境 / 耗时 / 能量 |
+| GET | `/api/v1/stations` · `/api/v1/stations/{id}` | 设施与组件详情：每级解锁、所需房车等级、该级可产配方 |
 | POST | `/api/v1/admin/reload` | 重新装载 `backend/data`（`yimo.allow-reload=true` 时可用） |
 
 合成计划请求体：
@@ -175,11 +177,13 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 
 | 项目 | 结果 |
 | --- | --- |
-| `mvn test` | 20 个测试全绿（CraftPlanner 8 / GraphService 6 / DataLoader 5 / 上下文 1） |
+| `mvn test` | 23 个测试全绿（CraftPlanner 8 / GraphService 6 / DataLoader 5 / RequirementsService 3 / 上下文 1） |
 | `scripts/smoke-test.ps1` | 14 项接口断言全绿，含 404 与库存抵扣 |
 | `npm run build`（`vue-tsc -b` + `vite build`） | 通过，产出 `frontend/dist` |
 | `npm run dev` + `/api` 代理 | `http://localhost:5173` 正常返回页面，`/api/v1/meta` 经代理可达 |
 | 真实计划（`grand-aviary` ×1） | 37 次合成 / 13 步 / 10 种基础材料 / 约 31.7 分钟，拓扑序正确 |
+| 反向追溯（`caramel-nut-slice`） | 抓夹烹饪炉 5 级 → 房车 20 级；枫糖汁来自林地 3 级 → 房车 15 级；243 秒 / 45570 能量 |
+| 组件解锁（`coconut`） | 生态模块 Lv.8 → 房车 18 级；最高房车等级取全链 max = 18 |
 
 ## 已知边界
 

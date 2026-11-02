@@ -13,6 +13,7 @@ public record DataFile(
         String updatedAt,
         List<Item> items,
         List<Recipe> recipes,
-        List<Station> stations
+        List<Station> stations,
+        List<HomeLevel> levels
 ) {
 }
