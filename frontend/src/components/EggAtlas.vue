@@ -28,8 +28,6 @@ const page = ref(1)
 const lastViewed = ref('')
 const activeMap = ref<EggMap | null>(null)
 
-const currentLabel = computed(() => data.value?.difficultyOptions.filter((item) => item.value).map((item) => item.label) ?? [])
-
 const sourceMaps = computed(() => {
   const all = data.value
   if (!all) {
@@ -104,6 +102,8 @@ function openMap(map: EggMap) {
 }
 
 function resetFilters() {
+  scope.value = 'all'
+  gate.value = 'main'
   difficulty.value = ''
   direction.value = ''
 }
@@ -135,43 +135,6 @@ onMounted(() => {
 
 <template>
   <div class="egg-page">
-    <div class="egg-topbar">
-      <span class="egg-topbar-dot" aria-hidden="true"></span>
-      <span>抢蛋小抄</span>
-      <span class="egg-topbar-sep">/</span>
-      <span class="egg-topbar-muted">伊莫 · 小队摸蛋</span>
-    </div>
-
-    <header class="egg-hero">
-      <div class="egg-orbit egg-orbit-large" aria-hidden="true"></div>
-      <div class="egg-orbit egg-orbit-small" aria-hidden="true"></div>
-      <p class="egg-hero-kicker">伊莫 · 小队摸蛋</p>
-      <h2 class="egg-hero-title">抢蛋大作战</h2>
-      <p class="egg-hero-subtitle">先认地图，再找蛋和金宝箱。</p>
-      <div class="egg-hero-meta">
-        <span class="egg-pill egg-pill-gold">{{ data?.current.length ?? '—' }} 张当前轮换地图</span>
-        <span class="egg-pill">{{ currentLabel.join(' · ') }}</span>
-      </div>
-    </header>
-
-    <section class="egg-help">
-      <div class="egg-help-title">
-        <span class="egg-help-mark" aria-hidden="true"></span>
-        <span>进局后这样找</span>
-      </div>
-      <p>
-        先确认你看到的是正门还是副门，再按难度和另一扇门的相对方位筛选；缩略图中央的发光门标就是当前视角。
-      </p>
-    </section>
-
-    <div class="egg-section-heading">
-      <div>
-        <p class="egg-section-kicker">快速认图</p>
-        <h3 class="egg-section-title">找到自己在哪张图</h3>
-      </div>
-      <span class="egg-section-count">{{ filteredMaps.length }} / {{ sourceMaps.length }}</span>
-    </div>
-
     <section class="egg-filters" aria-label="抢蛋地图筛选">
       <div class="egg-filter-group">
         <button
@@ -244,6 +207,8 @@ onMounted(() => {
           {{ option.label }}
         </button>
       </div>
+
+      <span class="egg-filter-count">{{ filteredMaps.length }} / {{ sourceMaps.length }}</span>
     </section>
 
     <div v-if="loading" class="egg-state">
@@ -344,185 +309,6 @@ onMounted(() => {
   box-shadow: 0 10px 40px rgba(18, 49, 58, 0.08);
 }
 
-.egg-topbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  padding: 0 2px 12px;
-}
-
-.egg-topbar-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--egg-gold);
-  box-shadow: 0 0 0 3px rgba(232, 196, 107, 0.25);
-}
-
-.egg-topbar-sep,
-.egg-topbar-muted {
-  color: rgba(23, 63, 75, 0.55);
-  font-weight: 500;
-}
-
-.egg-hero {
-  position: relative;
-  overflow: hidden;
-  border-radius: 22px;
-  padding: 30px 34px 28px;
-  color: #eef6f4;
-  background:
-    linear-gradient(120deg, #123b47 0%, #1a4d59 58%, #164550 100%);
-  box-shadow: 0 14px 36px rgba(16, 43, 51, 0.28);
-}
-
-.egg-orbit {
-  position: absolute;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.egg-orbit-large {
-  width: 360px;
-  height: 360px;
-  right: -120px;
-  top: -150px;
-}
-
-.egg-orbit-small {
-  width: 190px;
-  height: 190px;
-  right: -10px;
-  top: -80px;
-}
-
-.egg-hero-kicker {
-  margin: 0 0 10px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: #f2d27d;
-}
-
-.egg-hero-title {
-  margin: 0;
-  font-size: clamp(32px, 4.4vw, 48px);
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1.08;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
-}
-
-.egg-hero-subtitle {
-  margin: 10px 0 0;
-  font-size: 16px;
-  color: rgba(238, 246, 244, 0.86);
-}
-
-.egg-hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-.egg-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 7px 15px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.06);
-  font-size: 13px;
-  font-weight: 600;
-  color: #eaf4f2;
-}
-
-.egg-pill-gold {
-  background: var(--egg-gold);
-  border-color: transparent;
-  color: var(--egg-gold-ink);
-}
-
-.egg-help {
-  margin-top: 16px;
-  background: #ffffff;
-  border: 1px solid var(--egg-line);
-  border-radius: 16px;
-  padding: 18px 22px 18px 26px;
-  position: relative;
-  box-shadow: 0 6px 18px rgba(20, 55, 64, 0.06);
-}
-
-.egg-help::before {
-  content: '';
-  position: absolute;
-  left: 14px;
-  top: 20px;
-  bottom: 20px;
-  width: 4px;
-  border-radius: 4px;
-  background: var(--egg-gold);
-}
-
-.egg-help-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 17px;
-  font-weight: 800;
-  color: #173f4b;
-}
-
-.egg-help-mark {
-  width: 18px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--egg-gold);
-}
-
-.egg-help p {
-  margin: 9px 0 0;
-  font-size: 14px;
-  line-height: 1.75;
-  color: #31535d;
-}
-
-.egg-section-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 24px 4px 12px;
-}
-
-.egg-section-kicker {
-  margin: 0 0 3px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  color: #b08a2f;
-}
-
-.egg-section-title {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: #143a45;
-}
-
-.egg-section-count {
-  font-size: 14px;
-  font-weight: 700;
-  color: rgba(23, 63, 75, 0.62);
-  white-space: nowrap;
-}
-
 .egg-filters {
   display: flex;
   flex-wrap: wrap;
@@ -585,6 +371,15 @@ onMounted(() => {
 .egg-scope-chip {
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+.egg-filter-count {
+  margin-left: auto;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(228, 241, 238, 0.72);
+  white-space: nowrap;
 }
 
 .egg-grid {
@@ -776,10 +571,6 @@ onMounted(() => {
   .egg-page {
     padding: 14px 12px 16px;
     border-radius: 16px;
-  }
-
-  .egg-hero {
-    padding: 24px 20px 22px;
   }
 
   .egg-grid {

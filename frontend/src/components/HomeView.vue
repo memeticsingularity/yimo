@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { ApiError, api } from '@/api/client'
 import type { EggMapData, Meta } from '@/api/types'
 
-const emit = defineEmits<{ navigate: [module: 'craft' | 'egg'] }>()
+const emit = defineEmits<{ navigate: [module: 'craft' | 'egg' | 'egg-map'] }>()
 
 const meta = ref<Meta | null>(null)
 const egg = ref<EggMapData | null>(null)
@@ -91,6 +91,19 @@ const stats = computed(() => [
         <p class="home-card-meta">
           {{ egg?.current.length ?? '—' }} 张当前轮换 · {{ egg?.historical.length ?? '—' }} 张历史 ·
           {{ eggPointCount ?? '—' }} 个点位
+        </p>
+        <span class="home-card-link">进入 →</span>
+      </button>
+
+      <button type="button" class="home-card" @click="emit('navigate', 'egg-map')">
+        <div class="home-card-head">
+          <span class="home-card-icon" aria-hidden="true">🗺️</span>
+          <span class="home-card-kicker">MAP ATLAS</span>
+        </div>
+        <h2>抢蛋大作战 · 地图</h2>
+        <p>不解释，直接查。只保留筛选与结果，点卡片看全屏大图和点位。</p>
+        <p class="home-card-meta">
+          {{ egg?.current.length ?? '—' }} 张当前轮换 · {{ egg?.historical.length ?? '—' }} 张历史
         </p>
         <span class="home-card-link">进入 →</span>
       </button>
@@ -189,7 +202,7 @@ const stats = computed(() => [
 
 .home-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 16px;
 }
 

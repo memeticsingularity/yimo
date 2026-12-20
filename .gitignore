@@ -15,6 +15,11 @@ frontend/node_modules/.tmp/
 .probe/
 work/
 
+# 本地演示 / 私人脚本 / DSH 预设
+demo/
+dsh-presets/
+redact_player_log.py
+
 # IDE
 .idea/
 *.iml

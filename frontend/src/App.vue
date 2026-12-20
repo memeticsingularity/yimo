@@ -6,6 +6,7 @@ import { ApiError, api } from '@/api/client'
 import type { GraphPayload, ItemSummary, Meta, PlanResult } from '@/api/types'
 import CraftTree from '@/components/CraftTree.vue'
 import EggAtlas from '@/components/EggAtlas.vue'
+import EggGuide from '@/components/EggGuide.vue'
 import GraphView from '@/components/GraphView.vue'
 import HomeView from '@/components/HomeView.vue'
 import MaterialTable from '@/components/MaterialTable.vue'
@@ -15,14 +16,15 @@ import StockEditor from '@/components/StockEditor.vue'
 import RequirementsPanel from '@/components/RequirementsPanel.vue'
 import { categoryLabel, formatSeconds, sourceLabel, sourceTagType } from '@/utils/labels'
 
-type ModuleKey = 'home' | 'craft' | 'egg'
+type ModuleKey = 'home' | 'craft' | 'egg' | 'egg-map'
 
 const MODULE_META: Record<ModuleKey, { label: string; icon: string; hash: string; title: string }> = {
   home: { label: '首页', icon: '🏠', hash: '#/home', title: '伊莫 · 资料库' },
   craft: { label: '产物依赖图鉴', icon: '🧪', hash: '#/craft', title: '伊莫 · 产物依赖图鉴' },
   egg: { label: '抢蛋大作战', icon: '🥚', hash: '#/egg', title: '伊莫 · 抢蛋大作战' },
+  'egg-map': { label: '抢蛋大作战 · 地图', icon: '🗺️', hash: '#/egg-map', title: '伊莫 · 抢蛋大作战 · 地图' },
 }
-const MODULE_ORDER: ModuleKey[] = ['home', 'craft', 'egg']
+const MODULE_ORDER: ModuleKey[] = ['home', 'craft', 'egg', 'egg-map']
 const navItems = MODULE_ORDER.map((key) => ({ key, ...MODULE_META[key] }))
 
 const OPEN_TABS_KEY = 'yimo:open-tabs'
@@ -32,7 +34,8 @@ function loadOpenTabs(): ModuleKey[] {
     const raw: unknown = JSON.parse(window.localStorage.getItem(OPEN_TABS_KEY) ?? '["home"]')
     if (Array.isArray(raw)) {
       const tabs = raw.filter(
-        (item): item is ModuleKey => item === 'home' || item === 'craft' || item === 'egg',
+        (item): item is ModuleKey =>
+          item === 'home' || item === 'craft' || item === 'egg' || item === 'egg-map',
       )
       if (!tabs.includes('home')) {
         tabs.unshift('home')
@@ -72,6 +75,9 @@ function moduleFromHash(): ModuleKey {
   const hash = window.location.hash.replace(/^#\/?/, '')
   if (hash === 'egg') {
     return 'egg'
+  }
+  if (hash === 'egg-map') {
+    return 'egg-map'
   }
   if (hash === 'craft') {
     return 'craft'
@@ -506,6 +512,8 @@ watch(dark, (value) => applyDark(value))
       <span v-if="meta && meta.warnings.length > 0" class="footer-warn">数据告警 {{ meta.warnings.length }} 条</span>
     </footer>
     </template>
+
+    <EggGuide v-else-if="activeModule === 'egg'" @navigate="switchModule" />
 
     <EggAtlas v-else />
     </main>
