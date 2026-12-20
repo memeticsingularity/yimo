@@ -118,12 +118,7 @@ const travMaxByName = computed(() => {
 
 function badgeIsMax(name: string, level: number | null): boolean {
   if (level === null) return false
-  if (selectedHomeDef.value) {
-    return name === selectedHomeDef.value.name && level >= (homeMaxByName.value[name] ?? 4)
-  }
-  if (selectedTraversalDef.value) {
-    return name === selectedTraversalDef.value.name && level >= (travMaxByName.value[name] ?? 3)
-  }
+  // 无论是否选中筛选技能，所有达到自身满级的家园/移动能力数字都标绿
   return level >= (homeMaxByName.value[name] ?? travMaxByName.value[name] ?? 4)
 }
 
@@ -740,7 +735,7 @@ function jumpToCreature(id: string) {
                   {{ item.creature.name }}
                   <small v-if="viewMode === 'forms' || item.form.key !== item.creature.defaultFormKey">{{ item.form.name }}</small>
                 </h3>
-                <span class="card-total" title="六维属性总和">⚡ {{ item.form.totalStats }}</span>
+                <span v-if="item.form.stage" class="card-stage">{{ item.form.stage }}</span>
               </div>
               <div class="card-badges merged-row">
                 <span
@@ -754,7 +749,6 @@ function jumpToCreature(id: string) {
                   </i>
                   <b v-if="b.level !== null" :class="{ 'is-max': b.isMax }">{{ b.level }}</b>
                 </span>
-                <span v-if="item.form.stage" class="mini-stage">{{ item.form.stage }}</span>
               </div>
               <p class="card-habitats" :title="`${item.creature.album} · ${item.form.habitats.join(' · ')}`">
                 <span class="card-album" :class="{ tidal: item.creature.album === '潮音群岛' }">{{ item.creature.album }}</span>
@@ -1113,7 +1107,15 @@ function jumpToCreature(id: string) {
   color: var(--el-text-color-primary);
 }
 .card-title-row h3 small { margin-left: 4px; font-size: 11px; font-weight: 600; color: var(--el-text-color-secondary); white-space: nowrap; }
-.card-total { font-size: 12px; font-weight: 700; color: #b48a2f; white-space: nowrap; }
+.card-total, .card-stage { font-size: 12px; font-weight: 700; color: #b48a2f; white-space: nowrap; }
+.card-stage {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--el-fill-color);
+  color: var(--el-text-color-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
 .card-badges.merged-row {
   display: flex;
   flex-wrap: nowrap;
