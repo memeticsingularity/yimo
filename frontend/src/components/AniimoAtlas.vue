@@ -619,14 +619,16 @@ function jumpToCreature(id: string) {
               {{ ta.name }}
             </button>
             <span class="chip-divider" aria-hidden="true" />
-            <button
-              v-for="ex in atlas.explorationSkillNames"
-              :key="ex"
-              type="button"
-              class="chip"
-              :class="{ active: selectedExplore === ex }"
-              @click="selectedExplore = selectedExplore === ex ? '' : ex"
-            >{{ ex }}</button>
+            <el-select
+              v-model="selectedExplore"
+              placeholder="大世界探索技能（全部）"
+              clearable
+              filterable
+              class="filter-select explore-select"
+              :class="{ 'has-value': !!selectedExplore }"
+            >
+              <el-option v-for="ex in atlas.explorationSkillNames" :key="ex" :label="ex" :value="ex" />
+            </el-select>
           </div>
         </div>
       </section>
@@ -880,13 +882,22 @@ function jumpToCreature(id: string) {
   color: var(--c);
 }
 .explore-strip {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  max-width: 100%;
   flex-wrap: nowrap;
-  overflow-x: auto;
-  padding-bottom: 2px;
+  overflow: visible;
 }
-.explore-strip .chip { flex: 0 0 auto; }
+.explore-select { width: 196px; }
+.explore-select.has-value :deep(.el-select__wrapper) {
+  border-color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+  box-shadow: 0 0 0 1px var(--el-color-primary) inset;
+}
+.explore-select.has-value :deep(.el-select__selected-item) {
+  color: var(--el-color-primary);
+  font-weight: 700;
+}
 
 .dex-results { display: flex; flex-direction: column; gap: 12px; }
 .result-bar {
