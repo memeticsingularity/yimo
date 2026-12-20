@@ -93,6 +93,38 @@ interface MergedBadge {
   color: string
   level: number | null
   kind: 'element' | 'home' | 'role'
+  isMax: boolean
+}
+
+/** 各家园技能 / 移动能力的实际满级（例如制香、光最高只有 3 级，攀爬最高也是 3 级）。 */
+const homeMaxByName = computed(() => {
+  const map: Record<string, number> = {}
+  for (const c of atlas.value?.creatures ?? []) {
+    for (const f of c.forms) {
+      for (const h of f.homes) map[h.name] = Math.max(map[h.name] ?? 0, h.level)
+    }
+  }
+  return map
+})
+const travMaxByName = computed(() => {
+  const map: Record<string, number> = {}
+  for (const c of atlas.value?.creatures ?? []) {
+    for (const f of c.forms) {
+      for (const t of f.traversalSkills ?? []) map[t.name] = Math.max(map[t.name] ?? 0, t.level)
+    }
+  }
+  return map
+})
+
+function badgeIsMax(name: string, level: number | null): boolean {
+  if (level === null) return false
+  if (selectedHomeDef.value) {
+    return name === selectedHomeDef.value.name && level >= (homeMaxByName.value[name] ?? 4)
+  }
+  if (selectedTraversalDef.value) {
+    return name === selectedTraversalDef.value.name && level >= (travMaxByName.value[name] ?? 3)
+  }
+  return level >= (homeMaxByName.value[name] ?? travMaxByName.value[name] ?? 4)
 }
 
 /** 把属性、家园等级与定位合并成一行：属性若自带家园等级则直接带上数字，再追加家园独占技能与定位图标。 */
@@ -100,13 +132,15 @@ function mergedBadges(form: AniimoForm): MergedBadge[] {
   const result: MergedBadge[] = []
   for (const el of form.elements) {
     const home = form.homes.find((h) => h.name === el)
+    const lv = home?.level ?? null
     result.push({
       key: `el-${el}`,
       name: el,
       icon: home?.icon ?? elementIcon(el),
       color: home?.color ?? elementColor(el, atlas.value?.elements),
-      level: home?.level ?? null,
+      level: lv,
       kind: 'element',
+      isMax: badgeIsMax(el, lv),
     })
   }
   for (const h of form.homes) {
@@ -118,13 +152,14 @@ function mergedBadges(form: AniimoForm): MergedBadge[] {
       color: h.color ?? '#7d8b99',
       level: h.level,
       kind: 'home',
+      isMax: badgeIsMax(h.name, h.level),
     })
   }
   for (const r of form.roles) {
-    result.push({ key: `role-${r}`, name: r, icon: roleIcon(r), color: '', level: null, kind: 'role' })
+    result.push({ key: `role-${r}`, name: r, icon: roleIcon(r), color: '', level: null, kind: 'role', isMax: false })
   }
   for (const t of form.traversalSkills ?? []) {
-    result.push({ key: `tr-${t.id}`, name: t.name, icon: t.icon, color: t.color, level: t.level, kind: 'home' })
+    result.push({ key: `tr-${t.id}`, name: t.name, icon: t.icon, color: t.color, level: t.level, kind: 'home', isMax: badgeIsMax(t.name, t.level) })
   }
   return result
 }
@@ -164,13 +199,23 @@ function hasExploreSkill(form: AniimoForm): boolean {
   return form.explorationSkills.some((e) => e.name === selectedExplore.value)
 }
 
-/** 拥有满级家园技能的形态：单满级用纯色描边，多满级用 conic-gradient 按比例均分描边。 */
+/** 满级描边：优先跟随当前选中的家园/移动技能（按该技能实际满级判定）；未选技能时按各家园技能满级均分。 */
+function solidBorder(color: string): string {
+  return `linear-gradient(${color}, ${color})`
+}
 function maxHomeBorder(form: AniimoForm): string | null {
-  if (!atlas.value || !form.homes.length) return null
-  const maxLv = atlas.value.maxHomeLevel || 4
-  const top = form.homes.filter((h) => h.level >= maxLv)
+  if (selectedHomeDef.value) {
+    const hit = form.homes.some((h) => h.id === activeHomeId.value && h.level >= (homeMaxByName.value[h.name] ?? 4))
+    return hit ? solidBorder(selectedHomeDef.value.color ?? '#7d8b99') : null
+  }
+  if (selectedTraversalDef.value) {
+    const hit = (form.traversalSkills ?? []).some((t) => t.id === selectedTraversal.value && t.level >= (travMaxByName.value[t.name] ?? 3))
+    return hit ? solidBorder(selectedTraversalDef.value.color) : null
+  }
+  if (!form.homes.length) return null
+  const top = form.homes.filter((h) => h.level >= (homeMaxByName.value[h.name] ?? 4))
   if (!top.length) return null
-  if (top.length === 1) return top[0]!.color ?? '#7d8b99'
+  if (top.length === 1) return solidBorder(top[0]!.color ?? '#7d8b99')
   const step = 100 / top.length
   const stops = top
     .map((h, i) => `${h.color ?? '#7d8b99'} ${(i * step).toFixed(2)}% ${((i + 1) * step).toFixed(2)}%`)
@@ -707,7 +752,7 @@ function jumpToCreature(id: string) {
                   <i :class="{ role: b.kind === 'role' }" :style="b.kind === 'role' ? undefined : { background: b.color }">
                     <img v-if="b.icon" :src="b.icon" :alt="b.name" />
                   </i>
-                  <b v-if="b.level !== null">{{ b.level }}</b>
+                  <b v-if="b.level !== null" :class="{ 'is-max': b.isMax }">{{ b.level }}</b>
                 </span>
                 <span v-if="item.form.stage" class="mini-stage">{{ item.form.stage }}</span>
               </div>
@@ -1090,6 +1135,13 @@ function jumpToCreature(id: string) {
 .home-lv i.role { background: var(--el-fill-color); border: 1px solid var(--el-border-color-lighter); }
 .home-lv i.role img { filter: none; opacity: 0.8; }
 .home-lv b { font-size: 12px; font-weight: 800; color: var(--el-text-color-regular); font-variant-numeric: tabular-nums; }
+.home-lv b.is-max {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(22, 163, 74, 0.13);
+  color: #16a34a;
+  font-weight: 900;
+}
 .card-album {
   display: inline-block;
   margin-right: 4px;
