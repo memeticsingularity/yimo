@@ -240,10 +240,35 @@ async function main() {
   const allHabitats = new Set()
   const stages = new Set()
 
+  /** 统一导出技能 / 特性 / 探索技能图标（支持 https CDN 与 client-asset:* 两种来源）。 */
+  function exportAbilityIcon(rawIcon, kind, preferredId) {
+    if (!rawIcon) return null
+    const target = rawIcon.startsWith('client-asset:') ? clientAssetUrl[rawIcon] : rawIcon
+    if (typeof target !== 'string') return null
+    const isRemote = /^https?:\/\//i.test(target)
+    const isLocal = !isRemote && fs.existsSync(target)
+    if (!isRemote && !isLocal) return null
+    const baseName = preferredId ?? crypto.createHash('md5').update(target).digest('hex').slice(0, 10)
+    const out = path.join(PUBLIC_DIR, 'icons', kind, `${baseName}.webp`)
+    if (!imageSeen.has(out)) {
+      imageSeen.add(out)
+      downloads.push(async () => {
+        if (isRemote) {
+          const cached = await downloadCached(target, `${kind}-${baseName}.${target.endsWith('.webp') ? 'webp' : 'png'}`)
+          if (cached) imageTasks.push({ src: cached, out, maxSide: 128 })
+        } else {
+          imageTasks.push({ src: target, out, maxSide: 128 })
+        }
+      })
+    }
+    return `/aniimo/icons/${kind}/${baseName}.webp`
+  }
+
   for (const c of O2) {
     const baseFormKey = c.formKey ?? c.forms?.[0]?.key ?? 'Basic Form'
     const defaultForm = c.forms?.find((f) => f.key === baseFormKey) ?? c.forms?.[0] ?? c
-    const evoMap = new Map((c.evolutions ?? []).map((e) => [e.id, e]))
+    // 照搬小程序 nu()：String(displayNumber || clientDexNumber || id).padStart(3, '0')
+    const dexNumber = String(c.displayNumber || c.clientDexNumber || c.id).padStart(3, '0')
     const forms = []
 
     for (const f of c.forms ?? []) {
@@ -281,53 +306,36 @@ async function main() {
 
       const stats = f.stats ?? {}
       const totalStats = Object.values(stats).reduce((sum, v) => sum + (Number(v) || 0), 0)
-      const skills = (f.skills ?? []).map((s) => {
-        let icon = null
-        if (s.icon?.startsWith('https://')) {
-          const out = path.join(PUBLIC_DIR, 'icons', 'skills', `${s.clientAbilityId ?? crypto.createHash('md5').update(s.icon).digest('hex').slice(0, 10)}.webp`)
-          if (!imageSeen.has(out)) {
-            imageSeen.add(out)
-            downloads.push(async () => {
-              const cached = await downloadCached(s.icon, path.basename(s.icon))
-              if (cached) imageTasks.push({ src: cached, out, maxSide: 128 })
-            })
-          }
-          icon = `/aniimo/${path.relative(PUBLIC_DIR, out).replace(/\\/g, '/')}`
-        } else if (s.icon?.startsWith('client-asset:')) {
-          const target = clientAssetUrl[s.icon]
-          if (target?.startsWith('https://')) {
-            const out = path.join(PUBLIC_DIR, 'icons', 'skills', `${s.clientAbilityId ?? slugify(s.icon)}.webp`)
-            if (!imageSeen.has(out)) {
-              imageSeen.add(out)
-              downloads.push(async () => {
-                const cached = await downloadCached(target, path.basename(target))
-                if (cached) imageTasks.push({ src: cached, out, maxSide: 128 })
-              })
-            }
-            icon = `/aniimo/${path.relative(PUBLIC_DIR, out).replace(/\\/g, '/')}`
-          } else if (typeof target === 'string' && fs.existsSync(target)) {
-            const out = path.join(PUBLIC_DIR, 'icons', 'skills', `${s.clientAbilityId ?? slugify(s.icon)}.webp`)
-            fs.mkdirSync(path.dirname(out), { recursive: true })
-            if (!fs.existsSync(out)) fs.copyFileSync(target, out)
-            icon = `/aniimo/${path.relative(PUBLIC_DIR, out).replace(/\\/g, '/')}`
-          }
-        }
-        return {
-          name: s.name,
-          icon,
-          category: s.category,
-          power: s.power,
-          description: s.description,
-          elements: s.elements ?? [],
-          types: s.types ?? [],
-          consume: s.consume,
-          cooldown: s.cooldown,
-        }
-      })
+      const skills = (f.skills ?? []).map((s) => ({
+        name: s.name,
+        icon: exportAbilityIcon(s.icon, 'skills', s.clientAbilityId),
+        category: s.category,
+        power: s.power,
+        description: s.description,
+        elements: s.elements ?? [],
+        types: s.types ?? [],
+        tags: s.tags ?? [],
+        consume: s.consume,
+        cooldown: s.cooldown,
+        breakPercent: s.breakPercent ?? null,
+        ultimateCost: s.ultimateCost ?? null,
+        unlocks: (s.unlocks ?? []).map((u) => (typeof u === 'string' ? u : (u.text ?? u.description ?? JSON.stringify(u)))),
+      }))
 
-      const recommendedEquipment = (equipEntry?.items ?? [])
-        .map((slug) => equipmentBySlug[slug])
-        .filter(Boolean)
+      // 新版官方 Wiki 条目把推荐装备 / 生态观察 / 升星 / 获取方式挂在 form 上，需要与顶层和 B1/T2 合并
+      const equipSlugs = [...new Set([...(equipEntry?.items ?? []), ...(f.recommendedEquipment ?? [])])]
+      const recommendedEquipment = equipSlugs.map((slug) => equipmentBySlug[slug]).filter(Boolean)
+      const ascensions = progEntry?.ascensions?.length ? progEntry.ascensions : (f.progression?.ascensions ?? [])
+      const acquisitionText = f.acquisitionText ?? c.acquisitionText ?? go.byCreature?.[c.id]?.acquisitionText ?? null
+      const ecologyObservations = f.ecologyObservations?.length ? f.ecologyObservations : (c.ecologyObservations ?? [])
+
+      const spawnRules =
+        f.spawnRules && (f.spawnRules.appearanceCondition || f.spawnRules.refreshRule)
+          ? {
+              appearanceCondition: f.spawnRules.appearanceCondition || null,
+              refreshRule: f.spawnRules.refreshRule || null,
+            }
+          : null
 
       forms.push({
         key: f.key,
@@ -342,9 +350,30 @@ async function main() {
         stats,
         totalStats,
         skills,
-        traits: (f.traits ?? []).map((t) => ({ name: t.name, description: t.description, icon: t.icon?.startsWith('https') ? t.icon : null })),
-        explorationSkills: (f.explorationSkills ?? []).map((e) => ({ name: e.name, description: e.description })),
+        traits: (f.traits ?? []).map((t) => ({
+          name: t.name,
+          description: t.description,
+          icon: exportAbilityIcon(t.icon, 'traits', t.clientFeatureId),
+        })),
+        explorationSkills: (f.explorationSkills ?? []).map((e) => ({
+          name: e.name,
+          description: e.description,
+          icon: exportAbilityIcon(e.icon, 'exploration'),
+        })),
         habitats: f.habitats ?? [],
+        acquisitionText,
+        acquisitionEvent: f.acquisitionEvent
+          ? { title: f.acquisitionEvent.title, startLabel: f.acquisitionEvent.startLabel ?? f.acquisitionEvent.startDate, endDate: f.acquisitionEvent.endDate }
+          : null,
+        spawnRules,
+        recommendedStats: f.recommendedStats ?? [],
+        elementLevels: f.elementLevels ?? null,
+        ecologyObservations: ecologyObservations.map((o) => ({
+          name: o.name,
+          clue: o.clue,
+          description: o.description,
+          action: o.action,
+        })),
         homes: (profile?.homes ?? []).map((h) => ({
           key: h.key,
           name: h.name,
@@ -352,7 +381,7 @@ async function main() {
           icon: registerPackedIcon(h.icon, `icons/homes/${h.key}.webp`, 64),
         })),
         recommendedEquipment,
-        ascensions: (progEntry?.ascensions ?? []).map((a) => ({
+        ascensions: ascensions.map((a) => ({
           tier: a.tier,
           level: a.level,
           bonus: a.bonus,
@@ -363,13 +392,22 @@ async function main() {
       })
     }
 
-    const acquisition = go.byCreature?.[c.id]?.acquisitionText ?? null
+    const acquisition = defaultForm.acquisitionText ?? c.acquisitionText ?? go.byCreature?.[c.id]?.acquisitionText ?? null
+    const ecologyMap = new Map()
+    for (const o of [...(c.ecologyObservations ?? []), ...forms.flatMap((f) => f.ecologyObservations)]) {
+      if (!ecologyMap.has(o.name)) ecologyMap.set(o.name, o)
+    }
     creatures.push({
       id: c.id,
+      // 与小程序一致的图鉴展示编号（如 10007291 火汽龟 -> NO.121）
+      dexNumber,
+      dexRegion: c.dexRegion ?? null,
+      isSeasonNew: Boolean(c.isSeasonNew || c.catalogWave === '2026-12-10'),
       number: Number(c.id),
-      // 三位编号（001-091）是官方图鉴顺序；clientDexNumber 对部分 S2 条目有错位，七位原型 ID 排在三位编号之后
-      sortOrder: /^\d{3}$/.test(c.id) ? Number(c.id) : 1_000_000 + Number(c.id),
+      // 默认按展示编号升序（与小程序 Number(nu(a))-Number(nu(b)) 一致），同号时主世界排在 S2 区域之前
+      sortOrder: Number(dexNumber) * 10 + (c.dexRegion ? 1 : 0),
       name: c.name,
+      aliases: c.aliases ?? [],
       stage: defaultForm.stage ?? null,
       elements: defaultForm.elements ?? [],
       roles: defaultForm.roles ?? [],
@@ -389,12 +427,7 @@ async function main() {
         condition: e.condition,
         conditions: (e.conditions ?? []).map((cond) => ({ kind: cond.kind, text: cond.text })),
       })),
-      ecologyObservations: (c.ecologyObservations ?? []).map((o) => ({
-        name: o.name,
-        clue: o.clue,
-        description: o.description,
-        action: o.action,
-      })),
+      ecologyObservations: [...ecologyMap.values()],
       forms,
     })
   }

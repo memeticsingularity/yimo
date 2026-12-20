@@ -36,6 +36,14 @@ class AniimoServiceTest {
                 .map(JsonNode::asText)
                 .toList();
         assertThat(strongAgainst).contains("草", "冰");
+
+        JsonNode steamTurtle = service.findById("10007291");
+        assertThat(steamTurtle).isNotNull();
+        assertThat(steamTurtle.path("name").asText()).isEqualTo("火汽龟");
+        assertThat(steamTurtle.path("dexNumber").asText()).isEqualTo("121");
+        assertThat(steamTurtle.path("ecologyObservations")).hasSize(3);
+        assertThat(steamTurtle.path("forms").path(0).path("recommendedEquipment").path(0).path("name").asText())
+                .isEqualTo("蕴灵之羽");
         assertThat(service.findById("999999")).isNull();
     }
 

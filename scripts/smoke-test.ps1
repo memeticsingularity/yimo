@@ -116,6 +116,13 @@ Assert-That '伊莫图鉴：001 小炭犬六维总和 382 且含 3 个形态与�
     $emberpup.forms.Count -eq 3 -and
     $emberpup.forms[0].recommendedEquipment.Count -ge 1
 }
+$steamTurtle = Invoke-ApiUtf8 '/api/v1/aniimo/10007291'
+Assert-That '伊莫图鉴：10007291 火汽龟展示编号为 121 且含 3 条生态观察' {
+    $steamTurtle.name -eq '火汽龟' -and
+    $steamTurtle.dexNumber -eq '121' -and
+    $steamTurtle.ecologyObservations.Count -eq 3 -and
+    $steamTurtle.forms[0].recommendedEquipment.Count -ge 1
+}
 
 $localConfig = Invoke-Api '/api/v1/local-config'
 Assert-That '本地私有配置接口返回 JSON 对象' { $null -ne $localConfig }

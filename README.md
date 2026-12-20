@@ -243,7 +243,7 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 | 项目 | 结果 |
 | --- | --- |
 | `mvn test` | 26 个测试全绿（CraftPlanner 8 / GraphService 6 / DataLoader 5 / RequirementsService 3 / AniimoService 2 / LocalConfigService 1 / 上下文 1） |
-| `scripts/smoke-test.ps1` | 21 项接口断言全绿（含抢蛋地图、伊莫图鉴与本地配置接口断言） |
+| `scripts/smoke-test.ps1` | 22 项接口断言全绿（含抢蛋地图、伊莫图鉴与本地配置接口断言） |
 | 伊莫图鉴导出与无头验收（`node scripts/extract-aniimo.mjs`） | 139 只伊莫 / 342 形态立绘；首页统计 139 伊莫；小炭犬六维 382、3 形态切换与 9×9 克制表通过 |
 | `npm run build`（`vue-tsc -b` + `vite build`） | 通过，产出 `frontend/dist` |
 | `scripts/start-all.ps1` | 后端 8080 / 前端 5173 均就绪，页面与 `/api` 代理可达 |

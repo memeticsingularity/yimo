@@ -15,14 +15,24 @@ const emit = defineEmits<{ close: []; selectCreature: [id: string] }>()
 const activeFormKey = ref(props.initialFormKey ?? props.creature.defaultFormKey)
 const showTypeChart = ref(false)
 const showAscensions = ref(false)
+const showEcology = ref(true)
 const expandedEquip = ref<string | null>(null)
+const collapsedEco = ref<string[]>([])
+
+function toggleEco(name: string) {
+  collapsedEco.value = collapsedEco.value.includes(name)
+    ? collapsedEco.value.filter((n) => n !== name)
+    : [...collapsedEco.value, name]
+}
 
 watch(
   () => props.creature.id,
   () => {
     activeFormKey.value = props.initialFormKey ?? props.creature.defaultFormKey
     showAscensions.value = false
+    showEcology.value = true
     expandedEquip.value = null
+    collapsedEco.value = []
     document.querySelector('.aniimo-detail-main')?.scrollTo({ top: 0 })
   },
 )
@@ -49,6 +59,11 @@ const statScaleMax = computed(() => {
 })
 
 const knownIds = computed(() => new Set(props.atlas.creatures.map((c) => c.id)))
+const dexById = computed(() => new Map(props.atlas.creatures.map((c) => [c.id, c.dexNumber])))
+function evoLabel(evo: AniimoEvolution): string {
+  const dex = dexById.value.get(evo.id)
+  return dex ? `NO.${dex} ${evo.name}` : `${evo.id} ${evo.name}`
+}
 
 const evoRoots = computed(() => props.creature.evolutions.filter((e) => !e.parentId))
 function evoChildren(parentId: string): AniimoEvolution[] {
@@ -93,7 +108,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <button type="button" class="back-btn" @click="emit('close')">← 返回图鉴</button>
           <div class="head-title">
             <span class="head-kicker">ANIIMO DEX</span>
-            <h2>NO.{{ creature.id }} · {{ creature.name }}</h2>
+            <h2>NO.{{ creature.dexNumber }} · {{ creature.name }} <small v-if="creature.dexRegion" class="s2-tag">S2</small></h2>
           </div>
           <div class="head-actions">
             <el-button size="small" plain @click="copyShare">复制名称</el-button>
@@ -109,7 +124,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                 class="art-stage"
                 :style="{ background: `radial-gradient(circle at 50% 42%, ${elementSoftBg(primaryColor, atlas.elements)} 0%, transparent 70%), linear-gradient(180deg, #f7fbff 0%, #edf3fb 100%)` }"
               >
-                <span class="art-watermark">NO.{{ creature.id }}</span>
+                <span class="art-watermark">NO.{{ creature.dexNumber }}</span>
                 <img :src="form.image" :alt="`${creature.name} ${form.name}`" class="art-img" />
               </div>
 
@@ -129,7 +144,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               </div>
 
               <div class="profile-body">
-                <div class="dex-line">NO.{{ creature.id }} <span v-if="form.stage" class="stage-chip">{{ form.stage }}</span></div>
+                <div class="dex-line">
+                  NO.{{ creature.dexNumber }}
+                  <span v-if="creature.dexRegion" class="s2-tag">S2</span>
+                  <span v-if="form.stage" class="stage-chip">{{ form.stage }}</span>
+                  <span class="proto-id">ID {{ creature.id }}</span>
+                </div>
                 <h1 class="pet-name">{{ creature.name }} <small v-if="form.key !== creature.defaultFormKey">{{ form.name }}</small></h1>
 
                 <div class="badge-row">
@@ -180,9 +200,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
                 <template v-if="form.explorationSkills.length">
                   <h3 class="section-title">探索技能</h3>
-                  <div v-for="ex in form.explorationSkills" :key="ex.name" class="simple-row">
-                    <strong>{{ ex.name }}</strong>
-                    <span>{{ ex.description }}</span>
+                  <div v-for="ex in form.explorationSkills" :key="ex.name" class="explore-item">
+                    <img v-if="ex.icon" :src="ex.icon" :alt="ex.name" />
+                    <div class="simple-row">
+                      <strong>{{ ex.name }}</strong>
+                      <span>{{ ex.description }}</span>
+                    </div>
                   </div>
                 </template>
 
@@ -197,7 +220,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                           :class="{ current: root.id === creature.id, clickable: knownIds.has(root.id) && root.id !== creature.id }"
                           @click="knownIds.has(root.id) && emit('selectCreature', root.id)"
                         >
-                          <span>{{ root.id }} {{ root.name }}</span>
+                          <span>{{ evoLabel(root) }}</span>
                         </button>
                       </div>
                       <div v-for="child in evoChildren(root.id)" :key="child.id" class="evo-branch">
@@ -208,7 +231,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                           :class="{ current: child.id === creature.id, clickable: knownIds.has(child.id) && child.id !== creature.id }"
                           @click="knownIds.has(child.id) && emit('selectCreature', child.id)"
                         >
-                          <span>{{ child.id }} {{ child.name }}</span>
+                          <span>{{ evoLabel(child) }}</span>
                         </button>
                         <div v-for="grand in evoChildren(child.id)" :key="grand.id" class="evo-grand">
                           <p v-if="grand.condition" class="evo-cond">└ {{ grand.condition }}</p>
@@ -218,7 +241,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                             :class="{ current: grand.id === creature.id, clickable: knownIds.has(grand.id) && grand.id !== creature.id }"
                             @click="knownIds.has(grand.id) && emit('selectCreature', grand.id)"
                           >
-                            <span>{{ grand.id }} {{ grand.name }}</span>
+                            <span>{{ evoLabel(grand) }}</span>
                           </button>
                         </div>
                       </div>
@@ -236,6 +259,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                 <div class="stats-head">
                   <h3>属性值</h3>
                   <span class="stats-total">{{ form.totalStats }}</span>
+                </div>
+                <div v-if="form.recommendedStats.length" class="rec-stats">
+                  推荐主属性：
+                  <span v-for="rs in form.recommendedStats" :key="rs" class="rec-stat-chip">{{ rs }}</span>
                 </div>
                 <div class="stat-bars">
                   <div v-for="s in STAT_DEFS" :key="s.key" class="stat-row">
@@ -312,13 +339,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                         <el-tag size="small" :type="sk.category === '固有技能' ? 'info' : 'primary'" effect="plain">{{ sk.category }}</el-tag>
                         <span v-for="el in sk.elements" :key="el" class="skill-el" :style="{ color: elementColor(el, atlas.elements) }">● {{ el }}</span>
                         <span class="skill-types">{{ sk.types.join(' / ') }}</span>
+                        <span v-for="tag in sk.tags" :key="tag" class="skill-tag">{{ tag }}</span>
                       </div>
                       <p class="skill-desc">{{ sk.description }}</p>
+                      <p v-for="u in sk.unlocks" :key="u" class="skill-unlock">解锁：{{ u }}</p>
                     </div>
                     <div class="skill-nums">
                       <span v-if="sk.power && sk.power !== '0'">威力 <b>{{ sk.power }}</b></span>
                       <span v-if="sk.cooldown !== null">冷却 {{ sk.cooldown }}s</span>
                       <span v-if="sk.consume && sk.consume !== '0'">耗能 {{ sk.consume }}</span>
+                      <span v-if="sk.breakPercent !== null">削韧 {{ sk.breakPercent }}%</span>
                     </div>
                   </div>
                 </div>
@@ -334,13 +364,27 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                 </div>
               </section>
 
-              <section v-if="form.habitats.length || creature.habitats.length" class="panel-block">
+              <section v-if="form.habitats.length || creature.habitats.length || form.spawnRules || form.acquisitionEvent || form.elementLevels" class="panel-block">
                 <h3 class="block-heading"><span class="heading-bar green" />分布区域</h3>
                 <div class="habitat-tags">
                   <el-tag v-for="h in (form.habitats.length ? form.habitats : creature.habitats)" :key="h" effect="plain" round>
                     📍 {{ h }}
                   </el-tag>
                 </div>
+                <div v-if="form.elementLevels" class="spawn-info">
+                  <strong>元素亲和：</strong>
+                  <span v-for="(lv, el) in form.elementLevels" :key="el" :style="{ color: elementColor(String(el), atlas.elements) }">
+                    {{ el }} Lv.{{ lv }}
+                  </span>
+                </div>
+                <div v-if="form.spawnRules" class="spawn-info">
+                  <p v-if="form.spawnRules.appearanceCondition"><strong>出现条件：</strong>{{ form.spawnRules.appearanceCondition }}</p>
+                  <p v-if="form.spawnRules.refreshRule"><strong>刷新规则：</strong>{{ form.spawnRules.refreshRule }}</p>
+                </div>
+                <div v-if="form.acquisitionEvent" class="event-info">
+                  🎉 {{ form.acquisitionEvent.title }}（{{ form.acquisitionEvent.startLabel }} ~ {{ form.acquisitionEvent.endDate }}）
+                </div>
+                <p v-if="form.acquisitionText" class="acquisition">获取方式：{{ form.acquisitionText }}</p>
               </section>
 
               <section v-if="form.ascensions.length" class="panel-block">
@@ -376,15 +420,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               </section>
 
               <section v-if="creature.ecologyObservations.length" class="panel-block">
-                <h3 class="block-heading"><span class="heading-bar teal" />生态观察</h3>
-                <div class="eco-list">
+                <div class="collapsible-head" @click="showEcology = !showEcology">
+                  <h3 class="block-heading"><span class="heading-bar teal" />生态观察（{{ creature.ecologyObservations.length }}）</h3>
+                  <span class="eco-chevron">{{ showEcology ? '⌃' : '⌄' }}</span>
+                </div>
+                <div v-if="showEcology" class="eco-list">
                   <div v-for="obs in creature.ecologyObservations" :key="obs.name" class="eco-item">
-                    <div class="eco-head">
-                      <strong>{{ obs.name }}</strong>
-                      <span>线索：{{ obs.clue }}</span>
-                    </div>
-                    <p>{{ obs.description }}</p>
-                    <div class="eco-action">完成条件：{{ obs.action }}</div>
+                    <h4>{{ obs.name }}</h4>
+                    <p class="eco-clue">{{ obs.clue }}</p>
+                    <p class="eco-trigger"><span>触发方式</span> {{ obs.action }}</p>
+                    <button type="button" class="eco-toggle" @click="toggleEco(obs.name)">
+                      {{ collapsedEco.includes(obs.name) ? '展开观察描述' : '收起观察描述' }}
+                    </button>
+                    <p v-if="!collapsedEco.includes(obs.name)" class="eco-desc">{{ obs.description }}</p>
                   </div>
                 </div>
               </section>
@@ -606,6 +654,37 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .home-skill img { width: 18px; height: 18px; }
 .home-skill strong { color: #c28a1e; }
 .simple-row { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #4f6070; }
+.explore-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f5f8fc;
+  margin-bottom: 6px;
+}
+:global(html.dark) .explore-item { background: #26303c; }
+.explore-item img { width: 34px; height: 34px; border-radius: 8px; flex: 0 0 auto; }
+.s2-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #e8f0fe;
+  color: #3b6cb7;
+  vertical-align: middle;
+}
+.proto-id { margin-left: auto; font-size: 11px; font-weight: 500; letter-spacing: 0; color: #9aa8b7; }
+.rec-stats { display: flex; align-items: center; gap: 6px; margin: -4px 0 14px; font-size: 12px; color: #aab4c0; }
+.rec-stat-chip { padding: 1px 8px; border-radius: 6px; background: #3a4150; color: #f0d48a; font-weight: 700; }
+.skill-tag { padding: 0 6px; border-radius: 5px; background: #fdf0e4; color: #b96b2a; font-size: 11px; font-weight: 600; }
+.skill-unlock { margin: 4px 0 0; font-size: 11px; color: #7a8b9c; }
+.spawn-info { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #f4f9f6; font-size: 13px; line-height: 1.7; color: #3f5b4d; }
+:global(html.dark) .spawn-info { background: #22302b; color: #b9d2c6; }
+.spawn-info p { margin: 0; }
+.event-info { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #fff8e8; color: #8f6a1f; font-size: 12px; font-weight: 600; }
+:global(html.dark) .event-info { background: #2e291d; color: #e2bd6b; }
+.eco-chevron { font-size: 18px; line-height: 1; }
 
 .evo-tree { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .evo-node {
@@ -795,14 +874,34 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .research-milestones { font-size: 12px; color: #a37832; font-weight: 700; }
 .research-task p { margin: 4px 0 0; font-size: 12px; color: #6e7a87; }
 
-.eco-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.eco-item { padding: 12px 14px; border-radius: 12px; background: #f3f9f9; }
-:global(html.dark) .eco-item { background: #223033; }
-.eco-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; font-size: 13px; }
-.eco-head span { font-size: 11px; color: #4d8f8c; }
-.eco-item p { margin: 6px 0; font-size: 12px; line-height: 1.6; color: #4c6068; }
-:global(html.dark) .eco-item p { color: #b3c4c7; }
-.eco-action { font-size: 11px; font-weight: 700; color: #347a77; }
+.eco-list { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.eco-item { padding: 16px 18px; border-radius: 14px; background: #f4f8fb; }
+:global(html.dark) .eco-item { background: #232e39; }
+.eco-item h4 { margin: 0 0 6px; font-size: 16px; font-weight: 800; color: #1c2b3a; }
+:global(html.dark) .eco-item h4 { color: #edf3f9; }
+.eco-item .eco-clue { margin: 0 0 12px; font-size: 13px; color: #5d6e7e; }
+.eco-trigger { display: flex; gap: 12px; margin: 0; font-size: 13px; color: #33475a; }
+.eco-trigger span { flex: 0 0 auto; font-weight: 700; color: #1f3040; }
+:global(html.dark) .eco-trigger, :global(html.dark) .eco-trigger span { color: #cbd6e1; }
+.eco-toggle {
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #4b8b89;
+  font-size: 12px;
+  cursor: pointer;
+}
+.eco-toggle:hover { text-decoration: underline; }
+.eco-item .eco-desc {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #dde5ee;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #4a5b6b;
+}
+:global(html.dark) .eco-item .eco-desc { border-color: #344251; color: #b7c5d2; }
 
 @media (max-width: 960px) {
   .detail-grid { grid-template-columns: 1fr; }

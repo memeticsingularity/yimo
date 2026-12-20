@@ -30,8 +30,29 @@ export interface AniimoSkill {
   description: string
   elements: string[]
   types: string[]
+  tags: string[]
   consume: string | null
   cooldown: number | null
+  breakPercent: number | null
+  ultimateCost: number | null
+  unlocks: string[]
+}
+
+export interface AniimoExplorationSkill {
+  name: string
+  description: string
+  icon: string | null
+}
+
+export interface AniimoSpawnRules {
+  appearanceCondition: string | null
+  refreshRule: string | null
+}
+
+export interface AniimoAcquisitionEvent {
+  title: string
+  startLabel: string | null
+  endDate: string | null
 }
 
 export interface AniimoTrait {
@@ -104,8 +125,14 @@ export interface AniimoForm {
   totalStats: number
   skills: AniimoSkill[]
   traits: AniimoTrait[]
-  explorationSkills: { name: string; description: string }[]
+  explorationSkills: AniimoExplorationSkill[]
   habitats: string[]
+  acquisitionText: string | null
+  acquisitionEvent: AniimoAcquisitionEvent | null
+  spawnRules: AniimoSpawnRules | null
+  recommendedStats: string[]
+  elementLevels: Record<string, number> | null
+  ecologyObservations: { name: string; clue: string; description: string; action: string }[]
   homes: AniimoHome[]
   recommendedEquipment: AniimoEquipment[]
   ascensions: AniimoAscension[]
@@ -130,7 +157,12 @@ export interface AniimoTypeMatchup {
 
 export interface AniimoCreature {
   id: string
+  /** 与小程序 nu() 一致的展示编号（如 10007291 火汽龟为 121） */
+  dexNumber: string
+  dexRegion: string | null
+  isSeasonNew: boolean
   number: number
+  aliases: string[]
   sortOrder: number
   name: string
   stage: string | null

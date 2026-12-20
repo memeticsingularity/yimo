@@ -48,13 +48,16 @@ const filtered = computed(() => {
     if (!kw) return true
     const haystack = [
       c.id,
+      c.dexNumber,
       c.name,
+      ...c.aliases,
       ...c.habitats,
       ...c.forms.flatMap((f) => [
         f.name,
         ...f.skills.map((s) => s.name),
         ...f.traits.map((t) => t.name),
         ...f.homes.map((h) => h.name),
+        ...f.recommendedStats,
       ]),
     ]
       .join(' ')
@@ -188,7 +191,10 @@ function jumpToCreature(id: string) {
             class="card-art"
             :style="{ background: `radial-gradient(circle at 50% 60%, ${elementSoftBg(c.elements[0] ?? '火', atlas.elements)} 0%, #f5f8fc 75%)` }"
           >
-            <span class="card-no" :class="{ long: c.id.length > 4 }">{{ c.id.length > 4 ? 'ID ' : 'NO.' }}{{ c.id }}</span>
+            <span class="card-no">
+              NO.{{ c.dexNumber }}
+              <em v-if="c.dexRegion || c.isSeasonNew" class="card-s2">S2</em>
+            </span>
             <span v-if="c.formCount > 1" class="card-forms">{{ c.formCount }} 形态</span>
             <img :src="c.image" :alt="c.name" loading="lazy" />
           </div>
@@ -376,6 +382,15 @@ function jumpToCreature(id: string) {
 }
 .card-no.long { font-size: 10px; letter-spacing: 0; }
 :global(html.dark) .card-no { background: rgba(20, 28, 38, 0.72); color: #a9b8c8; }
+.card-s2 {
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #e8f0fe;
+  color: #3b6cb7;
+  font-size: 10px;
+  font-style: normal;
+}
 .card-forms {
   position: absolute;
   top: 9px;

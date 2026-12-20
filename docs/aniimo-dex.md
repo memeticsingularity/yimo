@@ -12,12 +12,16 @@
 | --- | --- |
 | `O2` | 139 只伊莫主表（含 `forms` 多形态数组：立绘、简介、元素、定位、阶段、六维、技能、特性、探索技能、分布区域、进化条件、生态观察） |
 | `n0` | 形态档案（96×96 头像路径、家园工作适应性 `homes`、属性/定位元数据） |
-| `B1` | 各形态推荐装备 slug 列表 + `records` 装备详情（基础效果、每级成长、稀有/史诗/传说三档 CP 与伤害加深、耗能词条） |
-| `T2` | 各形态共鸣升星（1–5 阶所需等级、加成、晶露与元素石材料） |
+| `B1` + `form.recommendedEquipment` | 各形态推荐装备 slug 列表 + `records` 装备详情（基础效果、每级成长、稀有/史诗/传说三档 CP 与伤害加深、耗能词条；含新版挂在 form 上的推荐搭配） |
+| `T2` + `form.progression` | 各形态共鸣升星（1–6 阶所需等级、加成、晶露与元素石材料） |
 | `du` | 部分 S2 伊莫的研究手册任务、捕捉成功率、性格、作息与区域等级 |
-| `go` | 按图鉴 ID 匹配的获取方式文本 |
+| `go` + `form.acquisitionText` / `spawnRules` / `recommendedStats` | 获取方式、出没条件与刷新规则、推荐主属性；导出时与顶层字段合并 |
 | `a5` | 9×9 属性克制矩阵（火/水/草/电/冰/土/风/光/暗，克制 1.6× / 同系或抵抗 0.625× / 一般 1×） |
 | `Na` + `S0` | `packed-image:*` 到两张 2048×2048 WebP 雪碧图的帧坐标映射（`S0.frames` 含 `x/y/width/height/side/dx/dy`） |
+
+> **编号说明**：列表与详情展示统一使用小程序的 `nu()` 规则：`String(displayNumber || clientDexNumber || id).padStart(3, '0')`。
+> 例如 `10007291 火汽龟` 的展示编号为 **NO.121**；部分 S2 条目（如 `084 珊壳鱼`）与主世界存在同号，页面上会带 `S2` 角标区分，
+> 原始原型 ID 仅在详情副标题以小字 `ID xxxxx` 保留。
 
 ### 一键导出命令
 
@@ -73,9 +77,9 @@ node scripts/extract-aniimo.mjs
 
 | 检查 | 结果 |
 | --- | --- |
-| `node scripts/extract-aniimo.mjs` | 139 只 / 342 形态，342 张立绘、210 个头像、9 元素/5 定位图标全部落地，无回退告警 |
-| `mvn test` | 26 个测试全绿（新增 `AniimoServiceTest` 2 项：全量装载与 classpath 回退） |
-| `scripts/smoke-test.ps1` | 21 项断言全绿（新增 3 项伊莫图鉴接口断言） |
+| `node scripts/extract-aniimo.mjs` | 139 只 / 342 形态，342 张立绘、210 个头像、735 个技能/特性/探索图标全部落地，无回退告警 |
+| `mvn test` | 26 个测试全绿（新增 `AniimoServiceTest` 2 项：全量装载、classpath 回退、火汽龟 NO.121 与生态观察校验） |
+| `scripts/smoke-test.ps1` | 22 项断言全绿（含小炭犬与火汽龟 NO.121 / 3 条生态观察接口断言） |
 | `npm run build`（`vue-tsc -b` + `vite build`） | 通过 |
 | 无头 Edge 验收（`work/pw/verify-aniimo.mjs`） | 首页统计 139 伊莫；列表 139 张卡、火属性筛选 19 只；小炭犬详情六维 67/90/60/40/57/68 = 382，猛兽之牙 +3%/+5%/+10%，高地形态切换正常，克制表 81 格；控制台 0 报错 |
 
