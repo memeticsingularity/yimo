@@ -1,0 +1,499 @@
+#!/usr/bin/env node
+/**
+ * 从 MuMu 模拟器里的千岛「伊莫图鉴」小程序包抽取《伊莫》生物图鉴数据与美术资源。
+ *
+ * 前置：先拉取小程序包（与抢蛋地图同一个包）
+ *   adb -s 127.0.0.1:16384 root
+ *   adb -s 127.0.0.1:16384 pull /data/data/tech.echoing.kuril/kuril_mini_app/mini_app_run/echoKA6HmUQBF9ZbO38z work/qiandao_miniapp/echoKA6HmUQBF9ZbO38z
+ *
+ * 用法：
+ *   node scripts/extract-aniimo.mjs
+ *
+ * 输出：
+ *   backend/data/aniimo.json                     —— 139 只伊莫 / 342 个形态（属性、六维、技能、特性、
+ *                                                    进化、推荐装备、共鸣升星、研究手册、生态观察、9×9 克制表）
+ *   frontend/public/aniimo/creatures/*.webp      —— 各形态立绘（裁透明边 + 640px WebP）
+ *   frontend/public/aniimo/heads/*.webp          —— 96×96 图鉴头像（从 2048px 雪碧图切出）
+ *   frontend/public/aniimo/icons/{elements,roles,equipment,homes,skills}/*.webp
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import vm from 'node:vm'
+import crypto from 'node:crypto'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const repoRoot = path.resolve(__dirname, '..')
+const MINI_APP_ID = 'echoKA6HmUQBF9ZbO38z'
+const PUBLIC_DIR = path.join(repoRoot, 'frontend', 'public', 'aniimo')
+const WORK_DIR = path.join(repoRoot, 'work', 'aniimo_extract')
+const CACHE_DIR = path.join(WORK_DIR, 'cache')
+
+function argValue(name) {
+  const index = process.argv.indexOf(name)
+  return index >= 0 ? process.argv[index + 1] : undefined
+}
+
+function findMainDir() {
+  const explicit = argValue('--miniapp')
+  const candidates = []
+  if (explicit) {
+    const p = path.resolve(repoRoot, explicit)
+    candidates.push(p, path.join(p, 'main'))
+  } else {
+    const base = path.join(repoRoot, 'work', 'qiandao_miniapp', MINI_APP_ID)
+    if (fs.existsSync(base)) {
+      for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
+        if (entry.isDirectory()) candidates.push(path.join(base, entry.name, 'main'))
+      }
+      candidates.sort((a, b) => {
+        const av = Number(path.basename(path.dirname(a)))
+        const bv = Number(path.basename(path.dirname(b)))
+        return (Number.isFinite(bv) ? bv : 0) - (Number.isFinite(av) ? av : 0)
+      })
+    }
+  }
+  const main = candidates.find((dir) => fs.existsSync(path.join(dir, 'logic.js')))
+  if (!main) throw new Error('找不到小程序 logic.js，请先用 adb pull 拉取小程序包。')
+  return main
+}
+
+function extractJsonVar(source, varName) {
+  const key = varName + "=JSON.parse('"
+  const start = source.indexOf(key)
+  if (start < 0) throw new Error(`logic.js 里找不到 ${varName}=JSON.parse(...)`)
+  let i = start + key.length
+  let raw = ''
+  for (; i < source.length; i++) {
+    const ch = source[i]
+    if (ch === '\\') {
+      raw += ch + (source[i + 1] ?? '')
+      i++
+    } else if (ch === "'") {
+      break
+    } else {
+      raw += ch
+    }
+  }
+  return JSON.parse(vm.runInNewContext("'" + raw + "'"))
+}
+
+const slugify = (text) => String(text).replace(/\s+/g, '-').replace(/[^\w\u4e00-\u9fa5-]/g, '')
+const formSlug = (creatureId, formKey) => `${creatureId}-${slugify(formKey)}`
+
+async function downloadCached(url, cacheKey) {
+  if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) {
+    return null
+  }
+  const ext = cacheKey.endsWith('.webp') ? '.webp' : '.png'
+  const file = path.join(CACHE_DIR, crypto.createHash('sha1').update(cacheKey).digest('hex') + ext)
+  if (fs.existsSync(file) && fs.statSync(file).size > 100) return file
+  const res = await fetch(url, { signal: AbortSignal.timeout(30000) })
+  if (!res.ok) throw new Error(`下载失败 HTTP ${res.status}: ${url}`)
+  const buf = Buffer.from(await res.arrayBuffer())
+  fs.mkdirSync(CACHE_DIR, { recursive: true })
+  fs.writeFileSync(file, buf)
+  return file
+}
+
+async function pool(tasks, concurrency = 12) {
+  const queue = [...tasks]
+  let done = 0
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, queue.length) }, async () => {
+      while (queue.length) {
+        const task = queue.shift()
+        await task()
+        done++
+        if (done % 50 === 0 || done === tasks.length) {
+          process.stdout.write(`\r资源下载进度 ${done}/${tasks.length}   `)
+        }
+      }
+    }),
+  )
+  if (tasks.length) process.stdout.write('\n')
+}
+
+async function main() {
+  const mainDir = findMainDir()
+  const version = path.basename(path.dirname(mainDir))
+  const logic = fs.readFileSync(path.join(mainDir, 'logic.js'), 'utf8')
+  const staticDir = path.join(mainDir, 'static')
+  fs.mkdirSync(CACHE_DIR, { recursive: true })
+
+  const O2 = extractJsonVar(logic, 'O2')
+  const n0 = extractJsonVar(logic, 'n0')
+  const B1 = extractJsonVar(logic, 'B1')
+  const T2 = extractJsonVar(logic, 'T2')
+  const a5 = extractJsonVar(logic, 'a5')
+  const du = extractJsonVar(logic, 'du')
+  const go = extractJsonVar(logic, 'go')
+  const Na = extractJsonVar(logic, 'Na')
+  const S0 = extractJsonVar(logic, 'S0')
+  const Ba = extractJsonVar(logic, 'Ba')
+
+  // 1. 下载两张 2048×2048 原始雪碧图（用 sha256 校验，与 S0.pages 对齐）
+  const atlasUrls = [
+    'https://assets.qiandaocdn.com/admin-upload/734999763084431353bb2bf1c12208e1.webp',
+    'https://assets.qiandaocdn.com/admin-upload/82f1fd0cbc1e92265211cf0dc79d6062.webp',
+  ]
+  const atlases = []
+  for (let i = 0; i < S0.pages.length; i++) {
+    const file = await downloadCached(atlasUrls[i], `atlas-0${i}.webp`)
+    const sha = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+    if (sha !== S0.pages[i].sha256) throw new Error(`雪碧图 atlas-0${i} 校验和不匹配`)
+    atlases.push(file)
+  }
+
+  // 建立 packed-image 反查与 static 文件名索引
+  const frameByBasename = new Map()
+  for (const key of Object.keys(S0.frames)) {
+    const base = path.basename(key)
+    if (!frameByBasename.has(base) || key.includes('recommended-equipment/')) {
+      frameByBasename.set(base, key)
+    }
+  }
+  const packedFrame = (rawPath) => {
+    if (!rawPath) return null
+    const direct = Na[rawPath]
+    if (direct?.startsWith('packed-image:') && S0.frames[direct.slice(13)]) return direct.slice(13)
+    const guess = rawPath.replace(/^\/game\//, '').replace(/\.png$/i, '.webp')
+    const base = path.basename(guess)
+    return frameByBasename.get(base) ?? null
+  }
+
+  // client-asset: 技能图标映射（na 字典 + logic.js 里 static/s2skill_*.webp 的映射）
+  const clientAssetUrl = { ...extractJsonVar(logic, 'na') }
+  const staticByVar = {}
+  for (const m of logic.matchAll(/([A-Za-z0-9_$]+)="\/echoKA6HmUQBF9ZbO38z\/main\/static\/([^"]+)"/g)) {
+    staticByVar[m[1]] = m[2]
+  }
+  for (const m of logic.matchAll(/([A-Za-z0-9_$]+)="([^"]*(?:Wiki_Aniimo|s2skill)_\d+[^"]*)"/g)) {
+    if (staticByVar[m[1]]) {
+      const tag = m[2].match(/(?:Wiki_Aniimo|s2skill)_\d+/)?.[0]
+      if (tag) clientAssetUrl[`client-asset:${tag}`] = path.join(staticDir, staticByVar[m[1]])
+    }
+  }
+
+  const iconTasks = [] // { frame, out, size }
+  const imageTasks = [] // { src(cache file), out, maxSide }
+  const iconSeen = new Set()
+  const imageSeen = new Set()
+
+  function registerPackedIcon(rawPath, outRel, size = 96) {
+    const frame = packedFrame(rawPath)
+    if (!frame) return null
+    const out = path.join(PUBLIC_DIR, outRel)
+    if (!iconSeen.has(out)) {
+      iconSeen.add(out)
+      iconTasks.push({ frame, out, size })
+    }
+    return `/aniimo/${outRel.replace(/\\/g, '/')}`
+  }
+
+  // 元素与定位图标
+  const elements = n0.elements.map((el) => ({
+    name: el.name,
+    key: el.key,
+    color: el.color,
+    icon: registerPackedIcon(el.icon, `icons/elements/${el.name}.webp`, 64),
+  }))
+  const roles = n0.roles.map((role) => ({
+    name: role.name,
+    key: role.key,
+    icon: registerPackedIcon(role.icon, `icons/roles/${role.name}.webp`, 64),
+  }))
+
+  // 推荐装备：B1.records 全量导出，并从雪碧图切出高清图标
+  const equipment = Object.entries(B1.records).map(([slug, item]) => {
+    const iconFile = path.basename(item.icon ?? '').replace(/\.png$/i, '.webp')
+    const frame = frameByBasename.get(iconFile)
+    const icon = frame
+      ? (() => {
+          const out = path.join(PUBLIC_DIR, 'icons', 'equipment', `${slug}.webp`)
+          if (!iconSeen.has(out)) {
+            iconSeen.add(out)
+            iconTasks.push({ frame, out, size: 128 })
+          }
+          return `/aniimo/icons/equipment/${slug}.webp`
+        })()
+      : null
+    return {
+      slug,
+      name: item.name,
+      icon,
+      description: item.description,
+      perLevel: item.perLevel ?? [],
+      tiers: (item.tiers ?? []).map((tier) => ({
+        quality: tier.quality,
+        cp: tier.cp,
+        bonuses: tier.bonuses ?? [],
+      })),
+      energy: item.energy ?? [],
+    }
+  })
+  const equipmentBySlug = Object.fromEntries(equipment.map((item) => [item.slug, item]))
+
+  const downloads = []
+  const creatures = []
+  const allHabitats = new Set()
+  const stages = new Set()
+
+  for (const c of O2) {
+    const baseFormKey = c.formKey ?? c.forms?.[0]?.key ?? 'Basic Form'
+    const defaultForm = c.forms?.find((f) => f.key === baseFormKey) ?? c.forms?.[0] ?? c
+    const evoMap = new Map((c.evolutions ?? []).map((e) => [e.id, e]))
+    const forms = []
+
+    for (const f of c.forms ?? []) {
+      const key = `${c.id}:${f.key}`
+      const slug = formSlug(c.id, f.key)
+      const profile = n0.profiles[key]
+      const equipEntry = B1.byForm[key]
+      const progEntry = T2.byForm[key]
+      const researchEntry = du[key]
+      const stage = f.stage ?? c.stage ?? profile?.stage ?? null
+      if (stage) stages.add(stage)
+      for (const h of f.habitats ?? c.habitats ?? []) allHabitats.add(h)
+
+      // 立绘：优先 CDN 高清 PNG（裁透明边），其次解析 client-asset:Wiki_Aniimo_*，再退回 Ba 里的官方 webp
+      const clientArt = f.image?.startsWith('client-asset:') ? clientAssetUrl[f.image] : null
+      const artSource = /^https?:\/\//i.test(f.image ?? '')
+        ? f.image
+        : typeof clientArt === 'string' && (clientArt.startsWith('https://') || fs.existsSync(clientArt))
+          ? clientArt
+          : Ba[profile?.art]
+      const outImage = path.join(PUBLIC_DIR, 'creatures', `${slug}.webp`)
+      if (!imageSeen.has(outImage) && artSource) {
+        imageSeen.add(outImage)
+        downloads.push(async () => {
+          if (artSource.startsWith('https://')) {
+            const cached = await downloadCached(artSource, `${slug}.${artSource.endsWith('.webp') ? 'webp' : 'png'}`)
+            if (cached) imageTasks.push({ src: cached, out: outImage, maxSide: 640 })
+          } else if (fs.existsSync(artSource)) {
+            imageTasks.push({ src: artSource, out: outImage, maxSide: 640 })
+          }
+        })
+      }
+
+      const headIcon = profile?.head ? registerPackedIcon(profile.head, `heads/${slug}.webp`, 96) : null
+
+      const stats = f.stats ?? {}
+      const totalStats = Object.values(stats).reduce((sum, v) => sum + (Number(v) || 0), 0)
+      const skills = (f.skills ?? []).map((s) => {
+        let icon = null
+        if (s.icon?.startsWith('https://')) {
+          const out = path.join(PUBLIC_DIR, 'icons', 'skills', `${s.clientAbilityId ?? crypto.createHash('md5').update(s.icon).digest('hex').slice(0, 10)}.webp`)
+          if (!imageSeen.has(out)) {
+            imageSeen.add(out)
+            downloads.push(async () => {
+              const cached = await downloadCached(s.icon, path.basename(s.icon))
+              if (cached) imageTasks.push({ src: cached, out, maxSide: 128 })
+            })
+          }
+          icon = `/aniimo/${path.relative(PUBLIC_DIR, out).replace(/\\/g, '/')}`
+        } else if (s.icon?.startsWith('client-asset:')) {
+          const target = clientAssetUrl[s.icon]
+          if (target?.startsWith('https://')) {
+            const out = path.join(PUBLIC_DIR, 'icons', 'skills', `${s.clientAbilityId ?? slugify(s.icon)}.webp`)
+            if (!imageSeen.has(out)) {
+              imageSeen.add(out)
+              downloads.push(async () => {
+                const cached = await downloadCached(target, path.basename(target))
+                if (cached) imageTasks.push({ src: cached, out, maxSide: 128 })
+              })
+            }
+            icon = `/aniimo/${path.relative(PUBLIC_DIR, out).replace(/\\/g, '/')}`
+          } else if (typeof target === 'string' && fs.existsSync(target)) {
+            const out = path.join(PUBLIC_DIR, 'icons', 'skills', `${s.clientAbilityId ?? slugify(s.icon)}.webp`)
+            fs.mkdirSync(path.dirname(out), { recursive: true })
+            if (!fs.existsSync(out)) fs.copyFileSync(target, out)
+            icon = `/aniimo/${path.relative(PUBLIC_DIR, out).replace(/\\/g, '/')}`
+          }
+        }
+        return {
+          name: s.name,
+          icon,
+          category: s.category,
+          power: s.power,
+          description: s.description,
+          elements: s.elements ?? [],
+          types: s.types ?? [],
+          consume: s.consume,
+          cooldown: s.cooldown,
+        }
+      })
+
+      const recommendedEquipment = (equipEntry?.items ?? [])
+        .map((slug) => equipmentBySlug[slug])
+        .filter(Boolean)
+
+      forms.push({
+        key: f.key,
+        name: f.name,
+        prototypeId: f.clientPrototypeId ?? profile?.speciesId ?? null,
+        image: `/aniimo/creatures/${slug}.webp`,
+        head: headIcon,
+        description: f.description ?? '',
+        elements: f.elements ?? [],
+        roles: f.roles ?? [],
+        stage,
+        stats,
+        totalStats,
+        skills,
+        traits: (f.traits ?? []).map((t) => ({ name: t.name, description: t.description, icon: t.icon?.startsWith('https') ? t.icon : null })),
+        explorationSkills: (f.explorationSkills ?? []).map((e) => ({ name: e.name, description: e.description })),
+        habitats: f.habitats ?? [],
+        homes: (profile?.homes ?? []).map((h) => ({
+          key: h.key,
+          name: h.name,
+          level: h.level,
+          icon: registerPackedIcon(h.icon, `icons/homes/${h.key}.webp`, 64),
+        })),
+        recommendedEquipment,
+        ascensions: (progEntry?.ascensions ?? []).map((a) => ({
+          tier: a.tier,
+          level: a.level,
+          bonus: a.bonus,
+          materials: (a.materials ?? []).map((mat) => ({ id: mat.id, name: mat.name, amount: mat.amount })),
+        })),
+        evolutionConditions: f.evolutionConditions ?? null,
+        research: researchEntry ?? null,
+      })
+    }
+
+    const acquisition = go.byCreature?.[c.id]?.acquisitionText ?? null
+    creatures.push({
+      id: c.id,
+      number: Number(c.id),
+      // 三位编号（001-091）是官方图鉴顺序；clientDexNumber 对部分 S2 条目有错位，七位原型 ID 排在三位编号之后
+      sortOrder: /^\d{3}$/.test(c.id) ? Number(c.id) : 1_000_000 + Number(c.id),
+      name: c.name,
+      stage: defaultForm.stage ?? null,
+      elements: defaultForm.elements ?? [],
+      roles: defaultForm.roles ?? [],
+      defaultFormKey: baseFormKey,
+      formCount: forms.length,
+      baseStats: defaultForm.stats ?? {},
+      totalStats: Object.values(defaultForm.stats ?? {}).reduce((s, v) => s + (Number(v) || 0), 0),
+      image: `/aniimo/creatures/${formSlug(c.id, baseFormKey)}.webp`,
+      head: forms.find((f) => f.key === baseFormKey)?.head ?? null,
+      description: defaultForm.description ?? '',
+      habitats: [...new Set(forms.flatMap((f) => f.habitats))],
+      acquisitionText: acquisition,
+      evolutions: (c.evolutions ?? []).map((e) => ({
+        id: e.id,
+        name: e.name,
+        parentId: e.parentId,
+        condition: e.condition,
+        conditions: (e.conditions ?? []).map((cond) => ({ kind: cond.kind, text: cond.text })),
+      })),
+      ecologyObservations: (c.ecologyObservations ?? []).map((o) => ({
+        name: o.name,
+        clue: o.clue,
+        description: o.description,
+        action: o.action,
+      })),
+      forms,
+    })
+  }
+
+  // 计算每只伊莫的属性克制摘要（攻击端克制 / 被克制；防守端受克制 / 抵抗）
+  const matrix = a5.matrix
+  const elementNames = a5.elements
+  for (const c of creatures) {
+    const strong = new Set()
+    const weak = new Set()
+    const resist = new Set()
+    const vulnerable = new Set()
+    for (const el of c.elements) {
+      for (const target of elementNames) {
+        const atk = matrix[el]?.[target] ?? 1
+        const def = matrix[target]?.[el] ?? 1
+        if (atk > 1) strong.add(target)
+        else if (atk < 1) weak.add(target)
+        if (def > 1) vulnerable.add(target)
+        else if (def < 1) resist.add(target)
+      }
+    }
+    c.typeMatchup = {
+      strongAgainst: [...strong],
+      weakAgainst: [...weak],
+      vulnerableTo: [...vulnerable],
+      resistantTo: [...resist],
+    }
+  }
+
+  await pool(downloads, 12)
+  console.log(`已缓存下载 ${imageTasks.length} 个图片文件`)
+
+  const manifest = {
+    publicDir: PUBLIC_DIR,
+    edge: S0.edge,
+    atlases,
+    frames: S0.frames,
+    icons: iconTasks,
+    images: imageTasks,
+  }
+  fs.mkdirSync(WORK_DIR, { recursive: true })
+  const manifestPath = path.join(WORK_DIR, 'manifest.json')
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest), 'utf8')
+  const py = spawnSync('python', ['-X', 'utf8', path.join(repoRoot, 'scripts', 'slice-aniimo-assets.py'), manifestPath], {
+    stdio: 'inherit',
+  })
+  if (py.status !== 0) throw new Error('slice-aniimo-assets.py 执行失败')
+
+  // 兜底：个别形态没有独立立绘时沿用基础形态立绘，避免出现破图
+  for (const c of creatures) {
+    const fallback = `/aniimo/creatures/${formSlug(c.id, c.defaultFormKey)}.webp`
+    for (const f of c.forms) {
+      if (!fs.existsSync(path.join(PUBLIC_DIR, f.image.replace(/^\/aniimo\//, '')))) {
+        console.warn(`形态 ${c.id}:${f.key} 无独立立绘，回退到基础形态`)
+        f.image = fallback
+      }
+    }
+  }
+
+  const payload = {
+    schemaVersion: 1,
+    source: {
+      app: '千岛 App · 伊莫图鉴',
+      appId: MINI_APP_ID,
+      packageVersion: version,
+      clientConfigVersion: n0.snapshot ?? a5.clientConfigVersion ?? null,
+      typeChartVerifiedAt: a5.verifiedAt ?? null,
+      extractedAt: new Date().toISOString(),
+    },
+    stats: {
+      speciesCount: creatures.length,
+      formCount: formsCount(creatures),
+      equipmentCount: equipment.length,
+    },
+    stages: [...stages],
+    habitats: [...allHabitats].sort((a, b) => a.localeCompare(b, 'zh-CN')),
+    elements,
+    roles,
+    typeChart: { elements: elementNames, matrix },
+    equipment,
+    creatures,
+  }
+
+  const outFile = path.join(repoRoot, 'backend', 'data', 'aniimo.json')
+  fs.writeFileSync(outFile, JSON.stringify(payload, null, 2) + '\n', 'utf8')
+  const mb = (fs.statSync(outFile).size / 1024 / 1024).toFixed(2)
+  console.log(
+    `导出 ${creatures.length} 只伊莫 / ${payload.stats.formCount} 个形态，` +
+      `推荐装备 ${equipment.length} 件，克制矩阵 ${elementNames.length}×${elementNames.length}`,
+  )
+  console.log(`数据文件：${path.relative(repoRoot, outFile)}（${mb} MB）`)
+}
+
+function formsCount(creatures) {
+  return creatures.reduce((sum, c) => sum + c.forms.length, 0)
+}
+
+main().catch((err) => {
+  console.error(err)
+  process.exit(1)
+})

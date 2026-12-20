@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { ApiError, api } from '@/api/client'
+import type { AniimoAtlas } from '@/api/aniimo'
 import type { EggMapData, Meta } from '@/api/types'
 
-/** 首页：拉一次 meta + 抢蛋数据，展示站点统计和各模块入口卡片。 */
-const emit = defineEmits<{ navigate: [module: 'craft' | 'egg' | 'egg-map'] }>()
+/** 首页：拉一次 meta + 伊莫图鉴 + 抢蛋数据，展示站点统计和各模块入口卡片。 */
+const emit = defineEmits<{ navigate: [module: 'aniimo' | 'craft' | 'egg' | 'egg-map'] }>()
 
 const meta = ref<Meta | null>(null)
+const aniimo = ref<AniimoAtlas | null>(null)
 const egg = ref<EggMapData | null>(null)
 const loading = ref(true)
 const errorMessage = ref('')
@@ -20,8 +22,9 @@ function describeError(error: unknown): string {
 
 onMounted(async () => {
   try {
-    const [metaInfo, eggInfo] = await Promise.all([api.meta(), api.eggMaps()])
+    const [metaInfo, aniimoInfo, eggInfo] = await Promise.all([api.meta(), api.aniimo(), api.eggMaps()])
     meta.value = metaInfo
+    aniimo.value = aniimoInfo
     egg.value = eggInfo
   } catch (error) {
     errorMessage.value = describeError(error)
@@ -43,6 +46,7 @@ const eggPointCount = computed(() =>
 )
 
 const stats = computed(() => [
+  { label: '伊莫', value: aniimo.value?.stats.speciesCount ?? '—' },
   { label: '物品', value: meta.value?.itemCount ?? '—' },
   { label: '配方', value: meta.value?.recipeCount ?? '—' },
   { label: '工作站', value: meta.value?.stationCount ?? '—' },
@@ -68,6 +72,20 @@ const stats = computed(() => [
     </section>
 
     <section class="home-cards">
+      <button type="button" class="home-card featured" @click="emit('navigate', 'aniimo')">
+        <div class="home-card-head">
+          <span class="home-card-icon" aria-hidden="true">🐾</span>
+          <span class="home-card-kicker">ANIIMO DEX</span>
+        </div>
+        <h2>伊莫图鉴</h2>
+        <p>多形态立绘、六维属性、技能特性、进化链与推荐装备，内置 9×9 属性克制表。</p>
+        <p class="home-card-meta">
+          {{ aniimo?.stats.speciesCount ?? '—' }} 只伊莫 · {{ aniimo?.stats.formCount ?? '—' }} 个形态 ·
+          {{ aniimo?.stats.equipmentCount ?? '—' }} 件推荐装备
+        </p>
+        <span class="home-card-link">进入 →</span>
+      </button>
+
       <button type="button" class="home-card" @click="emit('navigate', 'craft')">
         <div class="home-card-head">
           <span class="home-card-icon" aria-hidden="true">🧪</span>
@@ -115,7 +133,7 @@ const stats = computed(() => [
           <span class="home-card-kicker">DATA SOURCE</span>
         </div>
         <h2>数据源</h2>
-        <p>合成数据来自本地维护的 JSON；抢蛋地图由千岛「伊莫图鉴」小程序导出，底图与图标随仓库保存。</p>
+        <p>伊莫图鉴与抢蛋地图由 MuMu 模拟器内的千岛「伊莫图鉴」小程序导出，立绘、头像与图标均已本地化；合成数据来自本地维护的 JSON。</p>
         <p class="home-card-meta">仅用于个人研究与学习，资源版权归原厂商。</p>
       </div>
     </section>

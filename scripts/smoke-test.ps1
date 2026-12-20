@@ -102,6 +102,21 @@ Assert-That '抢蛋地图：A31 有正/副门点位与门距 107' {
     $eggA31.doorDistance -eq 107
 }
 
+$aniimo = Invoke-ApiUtf8 '/api/v1/aniimo'
+Assert-That '伊莫图鉴：139 只伊莫 / 342 个形态' {
+    $aniimo.stats.speciesCount -eq 139 -and $aniimo.stats.formCount -eq 342
+}
+Assert-That '伊莫图鉴：内置 9×9 属性克制矩阵与 9 种元素' {
+    $aniimo.elements.Count -eq 9 -and $aniimo.typeChart.matrix.'火'.'草' -gt 1
+}
+$emberpup = Invoke-ApiUtf8 '/api/v1/aniimo/001'
+Assert-That '伊莫图鉴：001 小炭犬六维总和 382 且含 3 个形态与推荐装备' {
+    $emberpup.name -eq '小炭犬' -and
+    $emberpup.totalStats -eq 382 -and
+    $emberpup.forms.Count -eq 3 -and
+    $emberpup.forms[0].recommendedEquipment.Count -ge 1
+}
+
 $localConfig = Invoke-Api '/api/v1/local-config'
 Assert-That '本地私有配置接口返回 JSON 对象' { $null -ne $localConfig }
 

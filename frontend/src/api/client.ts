@@ -1,3 +1,4 @@
+import type { AniimoAtlas, AniimoCreature } from './aniimo'
 import type {
   EggMapData,
   GraphPayload,
@@ -92,6 +93,14 @@ export const api = {
 
   eggMaps(): Promise<EggMapData> {
     return request<EggMapData>('/api/v1/egg-maps')
+  },
+
+  aniimo(): Promise<AniimoAtlas> {
+    return request<AniimoAtlas>('/api/v1/aniimo')
+  },
+
+  aniimoCreature(id: string): Promise<AniimoCreature> {
+    return request<AniimoCreature>(`/api/v1/aniimo/${encodeURIComponent(id)}`)
   },
 
   localConfig(): Promise<LocalConfig> {

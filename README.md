@@ -122,6 +122,20 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke-test.ps1
 - 地图筛选条件通过 `PATCH /api/v1/local-config` 自动记到 `backend/local/settings.json`
   （gitignore 的本地私有目录），下次打开自动恢复；说明页和图例在 [`docs/egg-maps.md`](docs/egg-maps.md)。
 
+## 伊莫图鉴
+
+顶部导航「🐾 伊莫图鉴」或首页卡片直达 `http://localhost:5173/#/aniimo`：
+
+- 从 MuMu 模拟器的千岛「伊莫图鉴」小程序包导出 **139 只伊莫 / 342 个形态**（约 3.6 MB 数据 +
+  342 张裁边 WebP 立绘、210 个图鉴头像、九元素/定位/家园/装备图标），完整链路与字段说明见
+  [docs/aniimo-dex.md](docs/aniimo-dex.md)。
+- 重新导出：拉包后运行 `node scripts/extract-aniimo.mjs`（自动下载缓存、切雪碧图并生成
+  `backend/data/aniimo.json`）。
+- 支持按编号/名称/技能/特性/分布区域搜索，按九元素、定位、阶段、分布区域筛选；
+  详情页包含多形态切换、六维属性条、推荐装备（稀有/史诗/传说三档）、技能特性、分支进化链跳转、
+  共鸣升星、研究手册与生态观察，并内置可交互的 **9×9 属性克制表**。
+- 后端接口：`GET /api/v1/aniimo`（整包）、`GET /api/v1/aniimo/{id}`（单只详情）。
+
 ## 数据怎么加
 
 改 `backend/data/*.json` → 调一次 `POST /api/v1/admin/reload`（页面上有「重载数据」按钮），**不用重启**。
@@ -188,6 +202,7 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 | GET | `/api/v1/items/{id}/requirements` | **反向追溯**：产物 → 设施等级 → 组件等级 → 折算房车等级，附环境 / 耗时 / 能量 |
 | GET | `/api/v1/stations` · `/api/v1/stations/{id}` | 设施与组件详情：每级解锁、所需房车等级、该级可产配方 |
 | GET | `/api/v1/egg-maps` | 抢蛋大作战地图数据：当前轮换 / 历史地图 / 点位 / 类别 |
+| GET | `/api/v1/aniimo` · `/api/v1/aniimo/{id}` | 伊莫图鉴：139 只伊莫 / 342 形态、推荐装备与 9×9 属性克制矩阵；`{id}` 返回单只详情 |
 | GET | `/api/v1/local-config` | 读取本地私有配置；文件不存在时返回 `{}` |
 | PATCH | `/api/v1/local-config` | 递归合并后写回（前端优先用这个） |
 | PUT | `/api/v1/local-config` | 整份替换本地私有配置 |
@@ -222,8 +237,9 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 
 | 项目 | 结果 |
 | --- | --- |
-| `mvn test` | 24 个测试全绿（CraftPlanner 8 / GraphService 6 / DataLoader 5 / RequirementsService 3 / LocalConfigService 1 / 上下文 1） |
-| `scripts/smoke-test.ps1` | 18 项接口断言全绿（含抢蛋地图与本地配置接口断言） |
+| `mvn test` | 26 个测试全绿（CraftPlanner 8 / GraphService 6 / DataLoader 5 / RequirementsService 3 / AniimoService 2 / LocalConfigService 1 / 上下文 1） |
+| `scripts/smoke-test.ps1` | 21 项接口断言全绿（含抢蛋地图、伊莫图鉴与本地配置接口断言） |
+| 伊莫图鉴导出与无头验收（`node scripts/extract-aniimo.mjs`） | 139 只伊莫 / 342 形态立绘；首页统计 139 伊莫；小炭犬六维 382、3 形态切换与 9×9 克制表通过 |
 | `npm run build`（`vue-tsc -b` + `vite build`） | 通过，产出 `frontend/dist` |
 | `scripts/start-all.ps1` | 后端 8080 / 前端 5173 均就绪，页面与 `/api` 代理可达 |
 | `node scripts/extract-egg-maps.mjs` | 当前 35 张 / 7626 点位，历史 7 张 / 206 点位，底图 65 张，图标 9 个 |

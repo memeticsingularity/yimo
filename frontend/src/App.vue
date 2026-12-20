@@ -4,6 +4,7 @@ import { ElMessage } from 'element-plus'
 import { Refresh } from '@element-plus/icons-vue'
 import { ApiError, api } from '@/api/client'
 import type { GraphPayload, ItemSummary, Meta, PlanResult } from '@/api/types'
+import AniimoAtlas from '@/components/AniimoAtlas.vue'
 import CraftTree from '@/components/CraftTree.vue'
 import EggAtlas from '@/components/EggAtlas.vue'
 import EggGuide from '@/components/EggGuide.vue'
@@ -16,17 +17,18 @@ import StockEditor from '@/components/StockEditor.vue'
 import RequirementsPanel from '@/components/RequirementsPanel.vue'
 import { categoryLabel, formatSeconds, sourceLabel, sourceTagType } from '@/utils/labels'
 
-/** 顶层页面 key：首页 / 产物依赖图鉴 / 抢蛋说明 / 抢蛋地图。hash、顶部导航和 tab 条共用这份定义。 */
-type ModuleKey = 'home' | 'craft' | 'egg' | 'egg-map'
+/** 顶层页面 key：首页 / 伊莫图鉴 / 产物依赖图鉴 / 抢蛋说明 / 抢蛋地图。hash、顶部导航和 tab 条共用这份定义。 */
+type ModuleKey = 'home' | 'aniimo' | 'craft' | 'egg' | 'egg-map'
 
 /** key -> 显示名、图标、hash、document.title；改路由只需要改这里。 */
 const MODULE_META: Record<ModuleKey, { label: string; icon: string; hash: string; title: string }> = {
   home: { label: '首页', icon: '🏠', hash: '#/home', title: '伊莫 · 资料库' },
+  aniimo: { label: '伊莫图鉴', icon: '🐾', hash: '#/aniimo', title: '伊莫 · 伊莫图鉴' },
   craft: { label: '产物依赖图鉴', icon: '🧪', hash: '#/craft', title: '伊莫 · 产物依赖图鉴' },
   egg: { label: '抢蛋大作战', icon: '🥚', hash: '#/egg', title: '伊莫 · 抢蛋大作战' },
   'egg-map': { label: '抢蛋大作战 · 地图', icon: '🗺️', hash: '#/egg-map', title: '伊莫 · 抢蛋大作战 · 地图' },
 }
-const MODULE_ORDER: ModuleKey[] = ['home', 'craft', 'egg', 'egg-map']
+const MODULE_ORDER: ModuleKey[] = ['home', 'aniimo', 'craft', 'egg', 'egg-map']
 const navItems = MODULE_ORDER.map((key) => ({ key, ...MODULE_META[key] }))
 
 const OPEN_TABS_KEY = 'yimo:open-tabs'
@@ -38,7 +40,7 @@ function loadOpenTabs(): ModuleKey[] {
     if (Array.isArray(raw)) {
       const tabs = raw.filter(
         (item): item is ModuleKey =>
-          item === 'home' || item === 'craft' || item === 'egg' || item === 'egg-map',
+          item === 'home' || item === 'aniimo' || item === 'craft' || item === 'egg' || item === 'egg-map',
       )
       if (!tabs.includes('home')) {
         tabs.unshift('home')
@@ -85,6 +87,9 @@ function moduleFromHash(): ModuleKey {
   }
   if (hash === 'craft') {
     return 'craft'
+  }
+  if (hash === 'aniimo' || hash.startsWith('aniimo/')) {
+    return 'aniimo'
   }
   return 'home'
 }
@@ -521,6 +526,8 @@ watch(dark, (value) => applyDark(value))
       <span v-if="meta && meta.warnings.length > 0" class="footer-warn">数据告警 {{ meta.warnings.length }} 条</span>
     </footer>
     </template>
+
+    <AniimoAtlas v-else-if="activeModule === 'aniimo'" />
 
     <EggGuide v-else-if="activeModule === 'egg'" @navigate="switchModule" />
 
