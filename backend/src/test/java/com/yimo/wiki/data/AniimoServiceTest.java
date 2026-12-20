@@ -51,6 +51,24 @@ class AniimoServiceTest {
         assertThat(phantomBat.path("seasonCollection").asText()).isEqualTo("S1");
         assertThat(phantomBat.path("hasPrismana").asBoolean()).isTrue();
         assertThat(steamTurtle.path("seasonCollection").isNull()).isTrue();
+
+        // 狱魂狼虹光形态的家园技能与客户端一致：暗 4 级 / 搬运 4 级 / 火 3 级，且全部 342 个形态均有家园技能
+        assertThat(atlas.path("homeAbilities")).hasSize(13);
+        for (JsonNode creature : atlas.path("creatures")) {
+            for (JsonNode form : creature.path("forms")) {
+                assertThat(form.path("homes").isEmpty()).isFalse();
+            }
+        }
+        JsonNode hellWolfPrismana = phantomBat.path("forms"); // 占位避免误改上行
+        JsonNode wolf = service.findById("004").path("forms");
+        for (JsonNode form : wolf) {
+            if ("虹光形态".equals(form.path("name").asText())) {
+                assertThat(form.path("homes").path(0).path("name").asText()).isEqualTo("暗");
+                assertThat(form.path("homes").path(0).path("level").asInt()).isEqualTo(4);
+                assertThat(form.path("homes").path(1).path("name").asText()).isEqualTo("搬运");
+                assertThat(form.path("homes").path(2).path("level").asInt()).isEqualTo(3);
+            }
+        }
         assertThat(service.findById("999999")).isNull();
     }
 

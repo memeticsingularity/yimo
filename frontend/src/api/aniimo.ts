@@ -78,9 +78,12 @@ export interface AniimoEquipment {
 }
 
 export interface AniimoHome {
+  id?: number
   key: string
   name: string
   level: number
+  color?: string
+  description?: string
   icon: string | null
 }
 
@@ -208,6 +211,7 @@ export interface AniimoAtlas {
   habitats: string[]
   elements: AniimoElement[]
   roles: AniimoRole[]
+  homeAbilities: AniimoHome[]
   seasons: { key: 'S1' | 'S2'; name: string; range: string }[]
   typeChart: { elements: string[]; matrix: Record<string, Record<string, number>> }
   equipment: AniimoEquipment[]

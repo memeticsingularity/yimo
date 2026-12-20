@@ -201,12 +201,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                 <p class="pet-desc">{{ form.description || creature.description }}</p>
 
                 <template v-if="form.homes.length">
-                  <h3 class="section-title">家园工作适应性</h3>
+                  <h3 class="section-title">家园技能</h3>
                   <div class="home-skills">
-                    <div v-for="h in form.homes" :key="h.key" class="home-skill">
-                      <img v-if="h.icon" :src="h.icon" :alt="h.name" />
-                      <span>{{ h.name }}</span>
-                      <strong>Lv.{{ h.level }}</strong>
+                    <div v-for="h in form.homes" :key="h.id ?? h.key" class="home-skill-card">
+                      <div class="home-skill-head">
+                        <span class="home-skill-icon" :style="{ background: h.color ?? '#7d8b99' }">
+                          <img v-if="h.icon" :src="h.icon" :alt="h.name" />
+                          <i v-else>{{ h.name.slice(0, 1) }}</i>
+                        </span>
+                        <strong>{{ h.name }}</strong>
+                        <span class="home-skill-level">{{ h.level }}级</span>
+                      </div>
+                      <p v-if="h.description" class="home-skill-desc">{{ h.description }}</p>
                     </div>
                   </div>
                 </template>
@@ -654,18 +660,35 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .pet-desc { margin: 0; font-size: 14px; line-height: 1.85; color: #3f5061; text-align: justify; }
 :global(html.dark) .pet-desc { color: #b7c3d0; }
 
-.home-skills { display: flex; flex-wrap: wrap; gap: 8px; }
-.home-skill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 10px;
+.home-skills { display: flex; flex-direction: column; gap: 8px; }
+.home-skill-card {
+  padding: 11px 13px;
+  border-radius: 12px;
   background: #f3f7fb;
-  font-size: 13px;
 }
-.home-skill img { width: 18px; height: 18px; }
-.home-skill strong { color: #c28a1e; }
+:global(html.dark) .home-skill-card { background: #26303c; }
+.home-skill-head { display: flex; align-items: center; gap: 9px; }
+.home-skill-icon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+.home-skill-icon img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+.home-skill-icon i { color: #ffffff; font-size: 13px; font-style: normal; font-weight: 800; }
+.home-skill-head strong { flex: 1; font-size: 14px; font-weight: 800; color: #1e2e3e; }
+:global(html.dark) .home-skill-head strong { color: #e6eef6; }
+.home-skill-level { font-size: 13px; font-weight: 700; color: #6b7e91; }
+.home-skill-desc { margin: 7px 0 0; font-size: 12px; line-height: 1.7; color: #526475; }
+:global(html.dark) .home-skill-desc { color: #aebdcc; }
 .simple-row { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #4f6070; }
 .explore-item {
   display: flex;

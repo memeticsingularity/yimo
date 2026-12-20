@@ -133,6 +133,7 @@ async function main() {
   const S0 = extractJsonVar(logic, 'S0')
   const Ba = extractJsonVar(logic, 'Ba')
   const Z2 = extractJsonVar(logic, 'Z2')
+  const G2 = extractJsonVar(logic, 'G2')
 
   // 潮音群岛地图册的子区域（注意：地图册与 S1/S2 赛季是正交维度，地图可跨赛季）
   const S2_SUBREGIONS = new Set(['新月海湾', '绯虹湿地', '冰风海岸', '潮岚之屿', '激流峡谷', '垂天崖瀑', '夕阳海原', '凛寒霜境'])
@@ -212,6 +213,32 @@ async function main() {
     key: role.key,
     icon: registerPackedIcon(role.icon, `icons/roles/${role.name}.webp`, 64),
   }))
+
+  // 家园技能字典（与小程序 logic.js 内 e5 完全一致），图标统一用白色剪影放在对应主题色圆底上
+  const HOME_ABILITY_DEFS = [
+    { id: 1000, key: 'Fire', name: '火', color: '#e26161', sprite: '/game/aniimo/abilities/ui_bg_fire.png', description: '擅长火元素的伊莫可以在家园中进行烹饪、冶炼、供暖等行为。' },
+    { id: 1001, key: 'Grass', name: '草', color: '#51b17a', sprite: '/game/aniimo/abilities/ui_bg_grass.png', description: '擅长草元素的伊莫可以在家园中进行播种、采集等行为。' },
+    { id: 1002, key: 'Water', name: '水', color: '#529de7', sprite: '/game/aniimo/abilities/ui_bg_water.png', description: '擅长水元素的伊莫可以在家园中进行酿造、浇水、打水等行为。' },
+    { id: 1003, key: 'Earth', name: '土', color: '#bea77b', sprite: '/game/aniimo/abilities/ui_bg_earth.png', description: '擅长土元素的伊莫可以在家园中进行开垦、采矿等行为。' },
+    { id: 1004, key: 'Lightning', name: '电', color: '#e0c21a', sprite: '/game/aniimo/abilities/ui_bg_electricity.png', description: '擅长电元素的伊莫可以在家园中进行电力加工。' },
+    { id: 1005, key: 'Ice', name: '冰', color: '#45c1d6', sprite: '/game/aniimo/abilities/ui_bg_ice.png', description: '擅长冰元素的伊莫可以在家园中供冷。' },
+    { id: 1006, key: 'Wind', name: '风', color: '#2a52be', sprite: '/game/aniimo/abilities/ui_bg_wind.png', description: '擅长风元素的伊莫可以在家园中进行风力加工。' },
+    { id: 1007, key: 'Dark', name: '暗', color: '#a373d2', sprite: '/game/aniimo/abilities/ui_bg_shadow.png', description: '擅长暗元素的伊莫可以在家园中进行收割、砍伐、烘干、腌制行为。' },
+    { id: 1008, key: 'Light', name: '光', color: '#f6a93c', sprite: '/game/aniimo/abilities/ui_bg_light.png', description: '擅长光元素的伊莫可以在家园中进行发光等行为。' },
+    { id: 1100, key: 'Hauling', name: '搬运', color: '#6285cc', sprite: '/game/aniimo/abilities/ui_img_ability_transport.png', description: '擅长搬运的伊莫可以将设施中囤积的产物拾取并搬运至家园仓库。' },
+    { id: 1101, key: 'Artisanship', name: '手工', color: '#71b258', sprite: '/game/aniimo/abilities/ui_img_ability_cropping.png', description: '擅长手工的伊莫可以制造出一些手工制品。' },
+    { id: 1102, key: 'Play', name: '游玩', color: '#e77894', sprite: '/game/aniimo/abilities/ui_img_ability_play.png', description: '热爱游玩的伊莫会开心的留下一些产物。' },
+    { id: 1103, key: 'Perfumery', name: '制香', color: '#b579dc', sprite: '/game/aniimo/abilities/ui_img_ability_incense_making.png', description: '擅长制香的伊莫可以在制香台进行工作。' },
+  ]
+  const homeAbilities = HOME_ABILITY_DEFS.map((def) => ({
+    id: def.id,
+    key: def.key,
+    name: def.name,
+    color: def.color,
+    description: def.description,
+    icon: registerPackedIcon(def.sprite, `icons/home-abilities/${def.id}.webp`, 64),
+  }))
+  const homeAbilityById = Object.fromEntries(homeAbilities.map((a) => [a.id, a]))
 
   // 推荐装备：B1.records 全量导出，并从雪碧图切出高清图标
   const equipment = Object.entries(B1.records).map(([slug, item]) => {
@@ -414,12 +441,17 @@ async function main() {
           description: o.description,
           action: o.action,
         })),
-        homes: (profile?.homes ?? []).map((h) => ({
-          key: h.key,
-          name: h.name,
-          level: h.level,
-          icon: registerPackedIcon(h.icon, `icons/homes/${h.key}.webp`, 64),
-        })),
+        homes: (() => {
+          const raw = G2.byForm?.[c.id]?.[f.key]
+          // 未实装的黯虹形态（Umbrabow Form）在 G2 中暂无记录，沿用该伊莫基础形态的家园技能
+          const list = raw?.length ? raw : (G2.byForm?.[c.id]?.[baseFormKey] ?? [])
+          return list.map(({ id, level }) => {
+            const def = homeAbilityById[id]
+            return def
+              ? { id: def.id, key: def.key, name: def.name, level, color: def.color, description: def.description, icon: def.icon }
+              : null
+          }).filter(Boolean)
+        })(),
         recommendedEquipment,
         ascensions: ascensions.map((a) => ({
           tier: a.tier,
@@ -538,12 +570,15 @@ async function main() {
     }
   }
   // 完整性校验：所有形态立绘与头像必须存在且非 0 字节
+  const noHomeForms = []
   for (const c of creatures) {
     if (!validImage(c.image)) throw new Error(`导出后缺少有效立绘：${c.id} ${c.name} -> ${c.image}`)
     for (const f of c.forms) {
       if (!validImage(f.image)) throw new Error(`导出后缺少有效形态立绘：${c.id} ${f.key}`)
+      if (!f.homes.length) noHomeForms.push(`${c.id}:${f.key}`)
     }
   }
+  if (noHomeForms.length) console.warn(`以下 ${noHomeForms.length} 个形态未在家园技能表 G2 中找到记录：${noHomeForms.slice(0, 10).join('、')}`)
 
   const payload = {
     schemaVersion: 1,
@@ -564,6 +599,7 @@ async function main() {
     habitats: [...allHabitats].sort((a, b) => a.localeCompare(b, 'zh-CN')),
     elements,
     roles,
+    homeAbilities,
     seasons: [
       { key: 'S1', name: '逐风启程', range: '2026-09-16 ~ 2026-12-10' },
       { key: 'S2', name: '鸣海拾音', range: '2026-12-10 起' },
