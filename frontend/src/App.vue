@@ -16,8 +16,10 @@ import StockEditor from '@/components/StockEditor.vue'
 import RequirementsPanel from '@/components/RequirementsPanel.vue'
 import { categoryLabel, formatSeconds, sourceLabel, sourceTagType } from '@/utils/labels'
 
+/** 顶层页面 key：首页 / 产物依赖图鉴 / 抢蛋说明 / 抢蛋地图。hash、顶部导航和 tab 条共用这份定义。 */
 type ModuleKey = 'home' | 'craft' | 'egg' | 'egg-map'
 
+/** key -> 显示名、图标、hash、document.title；改路由只需要改这里。 */
 const MODULE_META: Record<ModuleKey, { label: string; icon: string; hash: string; title: string }> = {
   home: { label: '首页', icon: '🏠', hash: '#/home', title: '伊莫 · 资料库' },
   craft: { label: '产物依赖图鉴', icon: '🧪', hash: '#/craft', title: '伊莫 · 产物依赖图鉴' },
@@ -29,6 +31,7 @@ const navItems = MODULE_ORDER.map((key) => ({ key, ...MODULE_META[key] }))
 
 const OPEN_TABS_KEY = 'yimo:open-tabs'
 
+/** 已打开页面的 tab 存在 localStorage，首页永远保留；未知/损坏的值会被过滤掉。 */
 function loadOpenTabs(): ModuleKey[] {
   try {
     const raw: unknown = JSON.parse(window.localStorage.getItem(OPEN_TABS_KEY) ?? '["home"]')
@@ -71,6 +74,7 @@ const dark = ref(false)
 const errorMessage = ref('')
 const catalogueFilter = ref('')
 
+/** 把 location.hash 解析成页面 key，兼容旧链接 #egg / #craft 和带斜杠的 #/egg / #/egg-map。 */
 function moduleFromHash(): ModuleKey {
   const hash = window.location.hash.replace(/^#\/?/, '')
   if (hash === 'egg') {
@@ -93,6 +97,7 @@ function saveOpenTabs() {
   }
 }
 
+/** 浏览器前进/后退或手动改 hash 时，同步当前页面并补开 tab。 */
 function applyHash() {
   const module = moduleFromHash()
   activeModule.value = module
@@ -102,6 +107,7 @@ function applyHash() {
   document.title = MODULE_META[module].title
 }
 
+/** 顶部导航 / 首页卡片 / tab 点击统一走这里：开 tab、切页面、写 hash。 */
 function switchModule(module: ModuleKey) {
   if (!openTabs.value.includes(module)) {
     openTabs.value = [...openTabs.value, module]
@@ -115,6 +121,7 @@ function switchModule(module: ModuleKey) {
   }
 }
 
+/** 关闭 tab；关的是当前页时回退到最后一个 tab（首页不可关闭）。 */
 function closeTab(module: ModuleKey) {
   if (module === 'home') {
     return

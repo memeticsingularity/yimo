@@ -20,6 +20,9 @@ demo/
 dsh-presets/
 redact_player_log.py
 
+# 本地私有配置（backend/local/settings.json，由 /api/v1/local-config 读写）
+backend/local/
+
 # IDE
 .idea/
 *.iml

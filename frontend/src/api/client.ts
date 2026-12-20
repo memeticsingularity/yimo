@@ -4,6 +4,7 @@ import type {
   ItemDetail,
   ItemList,
   ItemRequirements,
+  LocalConfig,
   Meta,
   PlanRequest,
   PlanResult,
@@ -91,6 +92,17 @@ export const api = {
 
   eggMaps(): Promise<EggMapData> {
     return request<EggMapData>('/api/v1/egg-maps')
+  },
+
+  localConfig(): Promise<LocalConfig> {
+    return request<LocalConfig>('/api/v1/local-config')
+  },
+
+  patchLocalConfig(patch: LocalConfig): Promise<LocalConfig> {
+    return request<LocalConfig>('/api/v1/local-config', {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    })
   },
 
   graph(params: { rootId?: string; depth?: number; direction?: 'down' | 'up' | 'both'; limit?: number }): Promise<GraphPayload> {

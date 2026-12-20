@@ -90,13 +90,16 @@ node scripts/extract-egg-maps.mjs
 - `frontend/src/components/EggGuide.vue`：抢蛋说明页（hero、进局提示、9 个点位图例、4 步用法、
   失落地宫 S1/S2 说明、数据统计与「打开抢蛋地图」入口）。
 - `frontend/src/components/EggAtlas.vue`：地图页（不含 hero / 说明，只有单行筛选条 + 结果）：
+  负责筛选状态、本地配置恢复/保存、分页和打开详情；筛选条、卡片、详情分别拆成
+  `EggFilterBar.vue` / `EggMapCard.vue` / `EggMapDetail.vue`。
   筛选条为 ALL / 当前 / 历史（默认 ALL）、失落地宫（ALL / S1 / S2）、初始位置正门/副门、
-  另一扇门相对位置、难度、首领（ALL / 有 / 无）；
-  9 张一页分页、上次查看、门距；
-  含首领的地图卡片右上角有「首领」标识）。
+  另一扇门相对位置、难度、首领（ALL / 有 / 无）；9 张一页分页、上次查看、门距；
+  含首领的地图卡片右上角有「首领」标识。
 - `frontend/src/components/EggMapDetail.vue`：全屏详情（地图拖拽/滚轮缩放/滑杆、
   类别图层、宝箱品质/地面/楼上筛选——**品质默认只选「金」**、新版/旧版点位切换、点位说明、完成标记）。
 - `frontend/src/utils/egg.ts`：方位、缩略图取景、点位标题与说明等规则。
+- 地图筛选条件：`/api/v1/local-config` 的 `eggMapFilters`，落在 gitignore 的
+  `backend/local/settings.json`，每个 clone 独立（详见 [local-config.md](local-config.md)）。
 - localStorage：`yimo:egg:last-map`（上次查看的地图 id）、`yimo:egg:progress`（已完成点位
   `<code>:<realId>` 数组）、`yimo:open-tabs`（顶部 tab 条）。
 
@@ -115,6 +118,7 @@ node scripts/extract-egg-maps.mjs
 | 无头 Edge 打开 `/#/egg-map` 地图页 | 无说明块；筛选条 6 组同一行；ALL 默认 42/42；失落地宫 S2 10/42、S1 32/42；首领有 13/42、首领无 29/42；首屏 9 张卡片；首领标识 3 个（A31/A33/A38）；滚动后顶部 nav + tab 条仍贴着顶部；控制台无页面错误 |
 | 无头打开 A31 详情 | 详情占满 1440×1000；默认品质为「金」，地图上 43 个点（278 总点位）；切旧版后 42 个点位；完成标记 1/278 → 清除后 0/42 |
 | 无头切筛选 | 历史 7/7；当前轮换 + 新手 7/35；正门 + 困难 6/35 |
+| 本地配置记忆筛选 | S2 + 混沌后 PATCH `eggMapFilters` → `backend/local/settings.json`；刷新后恢复 10/42 且 S2/混沌高亮 |
 
 ## 5. 已知边界 / 未验证
 

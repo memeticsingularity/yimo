@@ -4,6 +4,10 @@ import { ApiError, api } from '@/api/client'
 import type { EggMapData } from '@/api/types'
 import { categoryIconUrl } from '@/utils/egg'
 
+/**
+ * 「抢蛋大作战」说明页：hero、进局提示、点位图例、用法步骤和地图入口。
+ * 真正的筛选与结果在 EggAtlas（地图页），这里只负责解释玩法。
+ */
 const emit = defineEmits<{ navigate: [module: 'egg-map'] }>()
 
 const data = ref<EggMapData | null>(null)

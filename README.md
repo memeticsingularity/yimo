@@ -118,6 +118,8 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke-test.ps1
   初始位置正门/副门、另一扇门相对位置、难度（默认 ALL）、首领（ALL/有/无），有首领的地图卡片右上角带「首领」标识；
   详情页全屏展示，默认只显示金品质宝箱，
   另有点位图层、品质/楼层筛选、旧版点位切换和本地点位完成标记。
+- 地图筛选条件通过 `PATCH /api/v1/local-config` 自动记到 `backend/local/settings.json`
+  （gitignore 的本地私有目录），下次打开自动恢复；说明页和图例在 [`docs/egg-maps.md`](docs/egg-maps.md)。
 
 ## 数据怎么加
 
@@ -165,6 +167,13 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 - **配方成环** → 装载时就检测出来，展开时截断，不会把后端转死；
 - **站台也是物品**：工作站的 cost 要能被算出来，就得在 `items.json` 里也有同 id 的条目，并在 `stations.json` 里登记。
 
+## 本地私有配置
+
+`backend/local/` 已加入 `.gitignore`，用来存每个 clone 自己的偏好，不进仓库。
+后端用 `GET / PATCH / PUT /api/v1/local-config` 读写 `backend/local/settings.json`；
+抢蛋地图的筛选条件会自动写进 `eggMapFilters`，刷新/重开页面后恢复。
+接口、字段和重置方式见 [docs/local-config.md](docs/local-config.md)。
+
 ## 接口
 
 | 方法 | 路径 | 作用 |
@@ -178,6 +187,9 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 | GET | `/api/v1/items/{id}/requirements` | **反向追溯**：产物 → 设施等级 → 组件等级 → 折算房车等级，附环境 / 耗时 / 能量 |
 | GET | `/api/v1/stations` · `/api/v1/stations/{id}` | 设施与组件详情：每级解锁、所需房车等级、该级可产配方 |
 | GET | `/api/v1/egg-maps` | 抢蛋大作战地图数据：当前轮换 / 历史地图 / 点位 / 类别 |
+| GET | `/api/v1/local-config` | 读取本地私有配置；文件不存在时返回 `{}` |
+| PATCH | `/api/v1/local-config` | 递归合并后写回（前端优先用这个） |
+| PUT | `/api/v1/local-config` | 整份替换本地私有配置 |
 | POST | `/api/v1/admin/reload` | 重新装载 `backend/data`（`yimo.allow-reload=true` 时可用） |
 
 合成计划请求体：
@@ -209,14 +221,15 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 
 | 项目 | 结果 |
 | --- | --- |
-| `mvn test` | 23 个测试全绿（CraftPlanner 8 / GraphService 6 / DataLoader 5 / RequirementsService 3 / 上下文 1） |
-| `scripts/smoke-test.ps1` | 17 项接口断言全绿（含 3 项抢蛋地图断言与 404 检查） |
+| `mvn test` | 24 个测试全绿（CraftPlanner 8 / GraphService 6 / DataLoader 5 / RequirementsService 3 / LocalConfigService 1 / 上下文 1） |
+| `scripts/smoke-test.ps1` | 18 项接口断言全绿（含抢蛋地图与本地配置接口断言） |
 | `npm run build`（`vue-tsc -b` + `vite build`） | 通过，产出 `frontend/dist` |
 | `scripts/start-all.ps1` | 后端 8080 / 前端 5173 均就绪，页面与 `/api` 代理可达 |
 | `node scripts/extract-egg-maps.mjs` | 当前 35 张 / 7626 点位，历史 7 张 / 206 点位，底图 65 张，图标 9 个 |
 | 无头 Edge 冒烟（首页 / 顶部导航） | 默认进入首页，统计 7 物品 / 4 配方 / 6 工作站 / 42 地图 / 7832 点位；4 张入口卡片；顶部导航与 tab 条可切换/关闭页面 |
 | 无头 Edge 冒烟（`/#/egg` 说明页） | 9 个点位图例、4 步用法、地图入口按钮；无地图卡片 |
 | 无头 Edge 冒烟（`/#/egg-map` 地图页） | 无说明块；筛选条 6 组同一行；ALL 默认 42/42、失落地宫 S2 10/42、S1 32/42、首领有 13/42、首领无 29/42；首屏 9 张卡片、首领标识 3 个；历史 7/7、新手 7/35、正门+困难 6/35；滚动后顶部 nav + tab 条仍贴着顶部；无页面错误 |
+| 本地配置记忆筛选 | S2 + 混沌后 `eggMapFilters` 写入 `backend/local/settings.json`（gitignored）；刷新后恢复 10/42，当前高亮 S2 / 混沌 |
 
 ## 已知边界
 
@@ -227,3 +240,4 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 - 前端首包约 1.5 MB（gzip 487 kB），因为 Element Plus 是**全量引入**；后续要瘦身可以换
   `unplugin-vue-components` 按需引入，或把 ECharts 关系图做成异步分包。
 - 抢蛋地图的触摸手势、云端轮换覆盖等边界见 [docs/egg-maps.md](docs/egg-maps.md)。
+- 本地配置只存在当前 clone / 当前机器，不跨设备同步。

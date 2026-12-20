@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { ApiError, api } from '@/api/client'
 import type { EggMapData, Meta } from '@/api/types'
 
+/** 首页：拉一次 meta + 抢蛋数据，展示站点统计和各模块入口卡片。 */
 const emit = defineEmits<{ navigate: [module: 'craft' | 'egg' | 'egg-map'] }>()
 
 const meta = ref<Meta | null>(null)

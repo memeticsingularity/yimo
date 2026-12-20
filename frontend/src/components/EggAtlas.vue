@@ -1,36 +1,70 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ApiError, api } from '@/api/client'
-import type { EggMap, EggMapData } from '@/api/types'
+import type { EggMap, EggMapData, EggMapFilters } from '@/api/types'
+import EggFilterBar from '@/components/EggFilterBar.vue'
+import EggMapCard from '@/components/EggMapCard.vue'
 import EggMapDetail from '@/components/EggMapDetail.vue'
-import {
-  assetUrl,
-  categoryIconUrl,
-  difficultyBadge,
-  dungeonSeason,
-  gatePreviewStyle,
-  mapImageUrl,
-  relativeDirections,
-  type GateSide,
-} from '@/utils/egg'
+import { dungeonSeason, relativeDirections } from '@/utils/egg'
 
+/**
+ * 「抢蛋大作战 · 地图」页面。
+ *
+ * 这个页面只做两件事：筛选 + 展示结果（玩法说明在 EggGuide）。
+ * 筛选条、结果卡片、详情弹层分别拆成 EggFilterBar / EggMapCard / EggMapDetail。
+ *
+ * 筛选条件通过 /api/v1/local-config 的 eggMapFilters 持久化到每个本地仓库的
+ * backend/local/settings.json（该目录已 .gitignore），下次打开自动恢复。
+ */
+
+/** 每页 9 张，和千岛小抄的 3×3 栅格一致。 */
 const PAGE_SIZE = 9
+/** 上次查看的地图 id，按浏览器保存，不属于仓库级配置。 */
 const LAST_MAP_KEY = 'yimo:egg:last-map'
 
 const data = ref<EggMapData | null>(null)
 const loading = ref(true)
 const errorMessage = ref('')
 
-const scope = ref<'all' | 'current' | 'historical'>('all')
-const gate = ref<GateSide>('main')
+/** 六个筛选维度；同时通过下面的 computed 暴露成一个 EggMapFilters 对象给筛选条。 */
+const scope = ref<EggMapFilters['scope']>('all')
+const gate = ref<EggMapFilters['gate']>('main')
 const difficulty = ref('')
 const direction = ref('')
-const dungeonFilter = ref<'all' | 's1' | 's2'>('all')
-const bossFilter = ref<'all' | 'yes' | 'no'>('all')
+const dungeonFilter = ref<EggMapFilters['dungeon']>('all')
+const bossFilter = ref<EggMapFilters['boss']>('all')
+
+/**
+ * 给 EggFilterBar 用的单一筛选对象（v-model）。
+ * get 拼成对象、set 拆回上面的 ref，现有过滤和持久化逻辑仍直接读那几个 ref。
+ */
+const filters = computed<EggMapFilters>({
+  get: () => ({
+    scope: scope.value,
+    gate: gate.value,
+    difficulty: difficulty.value,
+    direction: direction.value,
+    dungeon: dungeonFilter.value,
+    boss: bossFilter.value,
+  }),
+  set: (value) => {
+    scope.value = value.scope
+    gate.value = value.gate
+    difficulty.value = value.difficulty
+    direction.value = value.direction
+    dungeonFilter.value = value.dungeon
+    bossFilter.value = value.boss
+  },
+})
+
+/** 数据 + 本地配置都恢复完才允许写回，避免初始化阶段把已有配置覆盖掉。 */
+const filtersReady = ref(false)
+let saveTimer: number | undefined
 const page = ref(1)
 const lastViewed = ref('')
 const activeMap = ref<EggMap | null>(null)
 
+/** ALL = 当前 + 历史；历史地图只来自旧版 P7 数据。 */
 const sourceMaps = computed(() => {
   const all = data.value
   if (!all) {
@@ -45,6 +79,7 @@ const sourceMaps = computed(() => {
   return [...all.current, ...all.historical]
 })
 
+/** 难度 / 另一扇门的相对方位 / 失落地宫赛季 / 首领，全部在前端过滤。 */
 const filteredMaps = computed(() =>
   sourceMaps.value.filter((map) => {
     if (difficulty.value && !map.difficulties.includes(difficulty.value)) {
@@ -71,24 +106,9 @@ const pagedMaps = computed(() =>
   filteredMaps.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE),
 )
 
-const scopeOptions = [
-  { value: 'all' as const, label: 'ALL' },
-  { value: 'current' as const, label: '当前' },
-  { value: 'historical' as const, label: '历史' },
-]
-const bossOptions = [
-  { value: 'all' as const, label: 'ALL' },
-  { value: 'yes' as const, label: '有' },
-  { value: 'no' as const, label: '无' },
-]
-const dungeonOptions = [
-  { value: 'all' as const, label: 'ALL' },
-  { value: 's1' as const, label: 'S1' },
-  { value: 's2' as const, label: 'S2' },
-]
-
 watch([scope, gate, difficulty, direction, dungeonFilter, bossFilter], () => {
   page.value = 1
+  scheduleSave()
 })
 
 watch(totalPages, (total) => {
@@ -104,25 +124,88 @@ function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
+/**
+ * 并行拉地图数据和本地配置：
+ * 一起就绪后再结束 loading，保证用户看到卡片时筛选已经恢复完，不会出现
+ * 「刚点完筛选又被配置加载覆盖」的竞态。
+ */
 async function loadEggMaps() {
   loading.value = true
+  filtersReady.value = false
   errorMessage.value = ''
   try {
-    data.value = await api.eggMaps()
+    const [eggData, config] = await Promise.all([
+      api.eggMaps(),
+      api.localConfig().catch(() => null),
+    ])
+    data.value = eggData
     lastViewed.value = window.localStorage.getItem(LAST_MAP_KEY) ?? ''
+    if (config) {
+      restoreFilters(config)
+    }
+    // 等 restoreFilters 触发的 watcher 跑完（此时 filtersReady 还是 false，不会写回）
+    await nextTick()
   } catch (error) {
     errorMessage.value = describeError(error)
   } finally {
+    filtersReady.value = true
     loading.value = false
   }
 }
 
+/** 把配置里的 eggMapFilters 恢复到各个 ref；非法值直接忽略，保留默认。 */
+function restoreFilters(config: unknown) {
+  if (!config || typeof config !== 'object') {
+    return
+  }
+  const saved = (config as Record<string, unknown>).eggMapFilters
+  if (!saved || typeof saved !== 'object') {
+    return
+  }
+  const record = saved as Record<string, unknown>
+  if (record.scope === 'all' || record.scope === 'current' || record.scope === 'historical') {
+    scope.value = record.scope
+  }
+  if (record.gate === 'main' || record.gate === 'sub') {
+    gate.value = record.gate
+  }
+  const difficultyValues = new Set((data.value?.difficultyOptions ?? []).map((item) => item.value))
+  if (typeof record.difficulty === 'string' && difficultyValues.has(record.difficulty)) {
+    difficulty.value = record.difficulty
+  }
+  const directionValues = new Set((data.value?.directionOptions ?? []).map((item) => item.value))
+  if (typeof record.direction === 'string' && directionValues.has(record.direction)) {
+    direction.value = record.direction
+  }
+  if (record.dungeon === 'all' || record.dungeon === 's1' || record.dungeon === 's2') {
+    dungeonFilter.value = record.dungeon
+  }
+  if (record.boss === 'all' || record.boss === 'yes' || record.boss === 'no') {
+    bossFilter.value = record.boss
+  }
+}
+
+/** 筛选项变化后 200ms 再 PATCH，避免连点产生一串请求；只提交自己的 eggMapFilters 这个 key。 */
+function scheduleSave() {
+  if (!filtersReady.value) {
+    return
+  }
+  window.clearTimeout(saveTimer)
+  saveTimer = window.setTimeout(() => {
+    void api.patchLocalConfig({ eggMapFilters: filters.value }).catch(() => {
+      // 本地配置写入失败不影响地图使用
+    })
+  }, 200)
+}
+
+/** 打开全屏详情；顺手记住这次看的地图，列表里会标「上次查看」。 */
 function openMap(map: EggMap) {
   lastViewed.value = map.id
   window.localStorage.setItem(LAST_MAP_KEY, map.id)
   activeMap.value = map
 }
 
+/** 空结果时清空全部筛选，watch 会顺带把默认值写回本地配置。 */
 function resetFilters() {
   scope.value = 'all'
   gate.value = 'main'
@@ -132,22 +215,6 @@ function resetFilters() {
   bossFilter.value = 'all'
 }
 
-function cardStatus(map: EggMap): string {
-  if (map.id === lastViewed.value) {
-    return '上次查看'
-  }
-  if (map.status === 'out') {
-    return '已退出轮换'
-  }
-  if (map.status === 'unlisted') {
-    return '轮换待核对'
-  }
-  if (map.doorDistance) {
-    return `${map.tide ? '潮汐 · ' : ''}门距 ${map.doorDistance} 米`
-  }
-  return ''
-}
-
 function hasBoss(map: EggMap): boolean {
   return map.points.some((point) => point.category === '首领')
 }
@@ -155,115 +222,28 @@ function hasBoss(map: EggMap): boolean {
 onMounted(() => {
   void loadEggMaps()
 })
+
+onBeforeUnmount(() => {
+  if (saveTimer === undefined) {
+    return
+  }
+  window.clearTimeout(saveTimer)
+  void api.patchLocalConfig({ eggMapFilters: filters.value }).catch(() => {
+    // 离开页面时的最后一次保存，失败也不打扰用户
+  })
+})
 </script>
 
 <template>
   <div class="egg-page">
-    <section class="egg-filters" aria-label="抢蛋地图筛选">
-      <div class="egg-filter-group">
-        <button
-          v-for="option in scopeOptions"
-          :key="option.value"
-          type="button"
-          class="egg-filter-chip egg-scope-chip"
-          :class="{ 'egg-filter-chip-active': scope === option.value }"
-          :aria-pressed="scope === option.value"
-          @click="scope = option.value"
-        >
-          {{ option.label }}
-        </button>
-      </div>
-
-
-      <div class="egg-filter-group">
-        <span class="egg-filter-label">失落地宫</span>
-        <button
-          v-for="option in dungeonOptions"
-          :key="option.value"
-          type="button"
-          class="egg-filter-chip"
-          :class="{ 'egg-filter-chip-active': dungeonFilter === option.value }"
-          :aria-pressed="dungeonFilter === option.value"
-          :title="option.value === 's2' ? 'S2：晶矿洞（潮汐图）' : undefined"
-          @click="dungeonFilter = option.value"
-        >
-          {{ option.label }}
-        </button>
-      </div>
-
-
-      <div class="egg-filter-group">
-        <span class="egg-filter-label">初始位置</span>
-        <button
-          type="button"
-          class="egg-filter-chip"
-          :class="{ 'egg-filter-chip-active': gate === 'main' }"
-          :aria-pressed="gate === 'main'"
-          @click="gate = 'main'"
-        >
-          正门
-        </button>
-        <button
-          type="button"
-          class="egg-filter-chip"
-          :class="{ 'egg-filter-chip-active': gate === 'sub' }"
-          :aria-pressed="gate === 'sub'"
-          @click="gate = 'sub'"
-        >
-          副门
-        </button>
-      </div>
-
-
-      <div class="egg-filter-group">
-        <span class="egg-filter-label">{{ gate === 'main' ? '副门相对位置' : '正门相对位置' }}</span>
-        <button
-          v-for="option in data?.directionOptions ?? []"
-          :key="option.value || 'all'"
-          type="button"
-          class="egg-filter-chip"
-          :class="{ 'egg-filter-chip-active': direction === option.value }"
-          :aria-pressed="direction === option.value"
-          @click="direction = option.value"
-        >
-          {{ option.label }}
-        </button>
-      </div>
-
-
-      <div class="egg-filter-group">
-        <span class="egg-filter-label">难度</span>
-        <button
-          v-for="option in data?.difficultyOptions ?? []"
-          :key="option.value || 'all'"
-          type="button"
-          class="egg-filter-chip"
-          :class="{ 'egg-filter-chip-active': difficulty === option.value }"
-          :aria-pressed="difficulty === option.value"
-          @click="difficulty = option.value"
-        >
-          {{ option.label }}
-        </button>
-      </div>
-
-
-      <div class="egg-filter-group">
-        <span class="egg-filter-label">首领</span>
-        <button
-          v-for="option in bossOptions"
-          :key="option.value"
-          type="button"
-          class="egg-filter-chip"
-          :class="{ 'egg-filter-chip-active': bossFilter === option.value }"
-          :aria-pressed="bossFilter === option.value"
-          @click="bossFilter = option.value"
-        >
-          {{ option.label }}
-        </button>
-      </div>
-
-      <span class="egg-filter-count">{{ filteredMaps.length }} / {{ sourceMaps.length }}</span>
-    </section>
+    <!-- 筛选条：纯展示组件，条件对象通过 v-model 双向绑定 -->
+    <EggFilterBar
+      v-if="data"
+      v-model="filters"
+      :data="data"
+      :matched-count="filteredMaps.length"
+      :total-count="sourceMaps.length"
+    />
 
     <div v-if="loading" class="egg-state">
       <p class="egg-state-title">正在读取地图数据……</p>
@@ -278,36 +258,15 @@ onMounted(() => {
 
     <template v-else>
       <div v-if="pagedMaps.length > 0" class="egg-grid">
-        <button
+        <!-- 单张地图卡片：缩略图取景、首领标识、门距状态都在组件内部处理 -->
+        <EggMapCard
           v-for="map in pagedMaps"
           :key="`${map.status}:${map.code}`"
-          type="button"
-          class="egg-card"
-          :aria-label="`地图${Number(map.id)}，${map.code}，${difficultyBadge(map)}${hasBoss(map) ? '，有首领' : ''}，查看交互大图`"
-          @click="openMap(map)"
-        >
-          <span class="egg-card-art">
-            <img
-              class="egg-card-img"
-              :src="mapImageUrl(map.image)"
-              :alt="`地图 ${map.code} 缩略图`"
-              :style="gatePreviewStyle(map, gate)"
-              draggable="false"
-            />
-            <img
-              class="egg-card-gate"
-              :src="assetUrl(gate === 'main' ? 'egg/icons/main-gate.webp' : 'egg/icons/sub-gate.webp')"
-              alt=""
-              aria-hidden="true"
-            />
-          </span>
-          <span class="egg-card-label">{{ map.code }} · {{ difficultyBadge(map) }}</span>
-          <span v-if="hasBoss(map)" class="egg-card-boss" title="本图有首领">
-            <img :src="categoryIconUrl('首领')" alt="" aria-hidden="true" draggable="false" />
-            首领
-          </span>
-          <span v-if="cardStatus(map)" class="egg-card-chip">{{ cardStatus(map) }}</span>
-        </button>
+          :map="map"
+          :gate="filters.gate"
+          :last-viewed="lastViewed"
+          @open="openMap"
+        />
       </div>
 
       <div v-else class="egg-state">
@@ -337,6 +296,7 @@ onMounted(() => {
       {{ data.historical.length }} 张
     </p>
 
+    <!-- 全屏详情弹层单独拆成 EggMapDetail -->
     <EggMapDetail
       v-if="activeMap && data"
       :map="activeMap"
@@ -348,6 +308,7 @@ onMounted(() => {
 
 <style scoped>
 .egg-page {
+  /* 子组件（筛选条、卡片）里的 var(--egg-*) 都从这里继承 */
   --egg-ink: #173f4b;
   --egg-ink-soft: #1f4c58;
   --egg-gold: #e8c46b;
@@ -363,175 +324,11 @@ onMounted(() => {
   box-shadow: 0 10px 40px rgba(18, 49, 58, 0.08);
 }
 
-.egg-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px 10px;
-  padding: 8px 12px;
-  border-radius: 14px;
-  background: linear-gradient(160deg, #17424f 0%, #143b47 100%);
-  box-shadow: 0 8px 20px rgba(16, 43, 51, 0.16);
-}
-
-.egg-filter-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.egg-filter-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: rgba(228, 241, 238, 0.72);
-  white-space: nowrap;
-  margin-right: 2px;
-}
-
-.egg-filter-chip {
-  min-height: 30px;
-  padding: 0 8px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.05);
-  color: #d7e7e4;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.egg-filter-chip:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.egg-filter-chip-active {
-  background: var(--egg-gold);
-  border-color: transparent;
-  color: var(--egg-gold-ink);
-}
-
-.egg-scope-chip {
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.egg-filter-count {
-  margin-left: auto;
-  padding: 0 4px;
-  font-size: 12px;
-  font-weight: 700;
-  color: rgba(228, 241, 238, 0.72);
-  white-space: nowrap;
-}
-
 .egg-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   margin-top: 16px;
-}
-
-.egg-card {
-  position: relative;
-  display: block;
-  padding: 0;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 15px;
-  border: 1px solid rgba(9, 20, 30, 0.55);
-  background: #0a0f18;
-  cursor: pointer;
-  text-align: left;
-  transition:
-    transform 0.16s ease,
-    box-shadow 0.16s ease;
-}
-
-.egg-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(11, 31, 40, 0.28);
-}
-
-.egg-card-art {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: #0a0f18;
-}
-
-.egg-card-img {
-  position: absolute;
-  max-width: none;
-  pointer-events: none;
-  user-select: none;
-}
-
-.egg-card-gate {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.65));
-}
-
-.egg-card-label {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  padding: 5px 10px;
-  border-left: 3px solid var(--egg-gold);
-  border-radius: 6px;
-  background: rgba(2, 10, 16, 0.72);
-  color: #f7f2e2;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  backdrop-filter: blur(3px);
-}
-
-.egg-card-boss {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px 4px 6px;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 122, 116, 0.65);
-  background: rgba(28, 6, 8, 0.78);
-  color: #ffb3ae;
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1;
-  backdrop-filter: blur(3px);
-}
-
-.egg-card-boss img {
-  width: 17px;
-  height: 17px;
-  object-fit: contain;
-}
-
-.egg-card-chip {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: rgba(1, 8, 12, 0.82);
-  color: #e9dfc0;
-  font-size: 13px;
-  font-weight: 600;
-  backdrop-filter: blur(3px);
 }
 
 .egg-state {
@@ -623,10 +420,5 @@ onMounted(() => {
   .egg-grid {
     grid-template-columns: 1fr;
   }
-
-  .egg-filters {
-    padding: 10px;
-  }
-
 }
 </style>

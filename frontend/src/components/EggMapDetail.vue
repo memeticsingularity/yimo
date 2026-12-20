@@ -16,6 +16,10 @@ import {
   type FloorFilter,
 } from '@/utils/egg'
 
+/**
+ * 全屏地图详情：底图 + 点位标记、拖拽/缩放、类别图层、
+ * 宝箱品质/楼层筛选、新版/旧版点位切换与完成标记。
+ */
 const props = defineProps<{
   map: EggMap
   categories: EggCategory[]

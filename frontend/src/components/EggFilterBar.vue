@@ -1,0 +1,221 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { EggMapData, EggMapFilters } from '@/api/types'
+
+/**
+ * 抢蛋地图的筛选条。
+ *
+ * 这里只负责展示和抛事件，不直接改父组件状态、也不发请求；
+ * 父组件用 v-model 传入 EggMapFilters，筛选变化时 emit 一份新的对象。
+ * 这样「筛选条件记到本地配置」的逻辑只需要留在 EggAtlas 里。
+ */
+const props = defineProps<{
+  modelValue: EggMapFilters
+  data: EggMapData | null
+  matchedCount: number
+  totalCount: number
+}>()
+
+const emit = defineEmits<{ 'update:modelValue': [value: EggMapFilters] }>()
+
+const scopeOptions: { value: EggMapFilters['scope']; label: string }[] = [
+  { value: 'all', label: 'ALL' },
+  { value: 'current', label: '当前' },
+  { value: 'historical', label: '历史' },
+]
+const dungeonOptions: { value: EggMapFilters['dungeon']; label: string }[] = [
+  { value: 'all', label: 'ALL' },
+  { value: 's1', label: 'S1' },
+  { value: 's2', label: 'S2' },
+]
+const bossOptions: { value: EggMapFilters['boss']; label: string }[] = [
+  { value: 'all', label: 'ALL' },
+  { value: 'yes', label: '有' },
+  { value: 'no', label: '无' },
+]
+
+/** 方向标签跟随视角：选正门时看副门，选副门时看正门。 */
+const directionLabel = computed(() => (props.modelValue.gate === 'main' ? '副门相对位置' : '正门相对位置'))
+
+/** 统一更新一个字段：浅拷贝一个新对象，避免子组件直接修改 props。 */
+function setFilter<K extends keyof EggMapFilters>(key: K, value: EggMapFilters[K]) {
+  emit('update:modelValue', { ...props.modelValue, [key]: value })
+}
+</script>
+
+<template>
+  <section class="egg-filters" aria-label="抢蛋地图筛选">
+    <div class="egg-filter-group">
+      <button
+        v-for="option in scopeOptions"
+        :key="option.value"
+        type="button"
+        class="egg-filter-chip egg-scope-chip"
+        :class="{ 'egg-filter-chip-active': modelValue.scope === option.value }"
+        :aria-pressed="modelValue.scope === option.value"
+        @click="setFilter('scope', option.value)"
+      >
+        {{ option.label }}
+      </button>
+    </div>
+
+    <div class="egg-filter-group">
+      <span class="egg-filter-label">失落地宫</span>
+      <button
+        v-for="option in dungeonOptions"
+        :key="option.value"
+        type="button"
+        class="egg-filter-chip"
+        :class="{ 'egg-filter-chip-active': modelValue.dungeon === option.value }"
+        :aria-pressed="modelValue.dungeon === option.value"
+        :title="option.value === 's2' ? 'S2：晶矿洞（潮汐图）' : undefined"
+        @click="setFilter('dungeon', option.value)"
+      >
+        {{ option.label }}
+      </button>
+    </div>
+
+    <div class="egg-filter-group">
+      <span class="egg-filter-label">初始位置</span>
+      <button
+        type="button"
+        class="egg-filter-chip"
+        :class="{ 'egg-filter-chip-active': modelValue.gate === 'main' }"
+        :aria-pressed="modelValue.gate === 'main'"
+        @click="setFilter('gate', 'main')"
+      >
+        正门
+      </button>
+      <button
+        type="button"
+        class="egg-filter-chip"
+        :class="{ 'egg-filter-chip-active': modelValue.gate === 'sub' }"
+        :aria-pressed="modelValue.gate === 'sub'"
+        @click="setFilter('gate', 'sub')"
+      >
+        副门
+      </button>
+    </div>
+
+    <div class="egg-filter-group">
+      <span class="egg-filter-label">{{ directionLabel }}</span>
+      <button
+        v-for="option in data?.directionOptions ?? []"
+        :key="option.value || 'all'"
+        type="button"
+        class="egg-filter-chip"
+        :class="{ 'egg-filter-chip-active': modelValue.direction === option.value }"
+        :aria-pressed="modelValue.direction === option.value"
+        @click="setFilter('direction', option.value)"
+      >
+        {{ option.label }}
+      </button>
+    </div>
+
+    <div class="egg-filter-group">
+      <span class="egg-filter-label">难度</span>
+      <button
+        v-for="option in data?.difficultyOptions ?? []"
+        :key="option.value || 'all'"
+        type="button"
+        class="egg-filter-chip"
+        :class="{ 'egg-filter-chip-active': modelValue.difficulty === option.value }"
+        :aria-pressed="modelValue.difficulty === option.value"
+        @click="setFilter('difficulty', option.value)"
+      >
+        {{ option.label }}
+      </button>
+    </div>
+
+    <div class="egg-filter-group">
+      <span class="egg-filter-label">首领</span>
+      <button
+        v-for="option in bossOptions"
+        :key="option.value"
+        type="button"
+        class="egg-filter-chip"
+        :class="{ 'egg-filter-chip-active': modelValue.boss === option.value }"
+        :aria-pressed="modelValue.boss === option.value"
+        @click="setFilter('boss', option.value)"
+      >
+        {{ option.label }}
+      </button>
+    </div>
+
+    <span class="egg-filter-count">{{ matchedCount }} / {{ totalCount }}</span>
+  </section>
+</template>
+
+<style scoped>
+.egg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #17424f 0%, #143b47 100%);
+  box-shadow: 0 8px 20px rgba(16, 43, 51, 0.16);
+}
+
+.egg-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.egg-filter-label {
+  margin-right: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(228, 241, 238, 0.72);
+  white-space: nowrap;
+}
+
+.egg-filter-chip {
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  color: #d7e7e4;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.egg-filter-chip:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.egg-filter-chip-active {
+  background: var(--egg-gold);
+  border-color: transparent;
+  color: var(--egg-gold-ink);
+}
+
+.egg-scope-chip {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.egg-filter-count {
+  margin-left: auto;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(228, 241, 238, 0.72);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .egg-filters {
+    padding: 10px;
+  }
+}
+</style>

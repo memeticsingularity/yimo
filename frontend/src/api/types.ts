@@ -326,3 +326,14 @@ export interface EggMapData {
   current: EggMap[]
   historical: EggMap[]
 }
+
+export interface EggMapFilters {
+  scope: 'all' | 'current' | 'historical'
+  gate: 'main' | 'sub'
+  difficulty: string
+  direction: string
+  dungeon: 'all' | 's1' | 's2'
+  boss: 'all' | 'yes' | 'no'
+}
+
+export type LocalConfig = Record<string, unknown>

@@ -102,6 +102,9 @@ Assert-That '抢蛋地图：A31 有正/副门点位与门距 107' {
     $eggA31.doorDistance -eq 107
 }
 
+$localConfig = Invoke-Api '/api/v1/local-config'
+Assert-That '本地私有配置接口返回 JSON 对象' { $null -ne $localConfig }
+
 try {
     Invoke-Api '/api/v1/items/not-exist' | Out-Null
     Write-Host '  FAIL  未知物品应返回 404' -ForegroundColor Red

@@ -15,7 +15,7 @@ class RequirementsServiceTest {
     private final GameDataService dataService = new GameDataService(
             new com.yimo.wiki.data.DataLoader(
                     new com.yimo.wiki.config.YimoProperties(
-                            "J:/memeticsingularity/IdeaProjects/yimo/backend/data", true, List.of())));
+                            "J:/memeticsingularity/IdeaProjects/yimo/backend/data", true, List.of(), "./local")));
     private final RequirementsService service = new RequirementsService(
             dataService, new CraftPlanner(), new com.yimo.wiki.api.ItemQueryService(dataService));
 
