@@ -20,7 +20,7 @@ const data = ref<EggMapData | null>(null)
 const loading = ref(true)
 const errorMessage = ref('')
 
-const scope = ref<'current' | 'historical'>('current')
+const scope = ref<'all' | 'current' | 'historical'>('all')
 const gate = ref<GateSide>('main')
 const difficulty = ref('')
 const direction = ref('')
@@ -30,9 +30,19 @@ const activeMap = ref<EggMap | null>(null)
 
 const currentLabel = computed(() => data.value?.difficultyOptions.filter((item) => item.value).map((item) => item.label) ?? [])
 
-const sourceMaps = computed(() =>
-  scope.value === 'current' ? (data.value?.current ?? []) : (data.value?.historical ?? []),
-)
+const sourceMaps = computed(() => {
+  const all = data.value
+  if (!all) {
+    return []
+  }
+  if (scope.value === 'current') {
+    return all.current
+  }
+  if (scope.value === 'historical') {
+    return all.historical
+  }
+  return [...all.current, ...all.historical]
+})
 
 const filteredMaps = computed(() =>
   sourceMaps.value.filter((map) => {
@@ -52,8 +62,9 @@ const pagedMaps = computed(() =>
 )
 
 const scopeOptions = [
-  { value: 'current' as const, label: '当前轮换' },
-  { value: 'historical' as const, label: '历史地图' },
+  { value: 'all' as const, label: 'ALL' },
+  { value: 'current' as const, label: '当前' },
+  { value: 'historical' as const, label: '历史' },
 ]
 
 watch([scope, gate, difficulty, direction], () => {
@@ -161,14 +172,14 @@ onMounted(() => {
       <span class="egg-section-count">{{ filteredMaps.length }} / {{ sourceMaps.length }}</span>
     </div>
 
-    <section class="egg-picker" aria-label="抢蛋地图筛选">
-      <div class="egg-picker-row egg-picker-row-split">
+    <section class="egg-filters" aria-label="抢蛋地图筛选">
+      <div class="egg-filter-group">
         <button
           v-for="option in scopeOptions"
           :key="option.value"
           type="button"
-          class="egg-big-chip"
-          :class="{ 'egg-big-chip-active': scope === option.value }"
+          class="egg-filter-chip egg-scope-chip"
+          :class="{ 'egg-filter-chip-active': scope === option.value }"
           :aria-pressed="scope === option.value"
           @click="scope = option.value"
         >
@@ -176,11 +187,14 @@ onMounted(() => {
         </button>
       </div>
 
-      <div class="egg-picker-row egg-picker-row-split">
+      <span class="egg-filter-divider" aria-hidden="true"></span>
+
+      <div class="egg-filter-group">
+        <span class="egg-filter-label">初始位置</span>
         <button
           type="button"
-          class="egg-big-chip"
-          :class="{ 'egg-big-chip-active': gate === 'main' }"
+          class="egg-filter-chip"
+          :class="{ 'egg-filter-chip-active': gate === 'main' }"
           :aria-pressed="gate === 'main'"
           @click="gate = 'main'"
         >
@@ -188,8 +202,8 @@ onMounted(() => {
         </button>
         <button
           type="button"
-          class="egg-big-chip"
-          :class="{ 'egg-big-chip-active': gate === 'sub' }"
+          class="egg-filter-chip"
+          :class="{ 'egg-filter-chip-active': gate === 'sub' }"
           :aria-pressed="gate === 'sub'"
           @click="gate = 'sub'"
         >
@@ -197,38 +211,38 @@ onMounted(() => {
         </button>
       </div>
 
-      <div class="egg-filter-row">
-        <span class="egg-filter-label">难度</span>
-        <div class="egg-filter-options">
-          <button
-            v-for="option in data?.difficultyOptions ?? []"
-            :key="option.value || 'all'"
-            type="button"
-            class="egg-chip"
-            :class="{ 'egg-chip-active': difficulty === option.value }"
-            :aria-pressed="difficulty === option.value"
-            @click="difficulty = option.value"
-          >
-            {{ option.label }}
-          </button>
-        </div>
+      <span class="egg-filter-divider" aria-hidden="true"></span>
+
+      <div class="egg-filter-group">
+        <span class="egg-filter-label">{{ gate === 'main' ? '副门相对位置' : '正门相对位置' }}</span>
+        <button
+          v-for="option in data?.directionOptions ?? []"
+          :key="option.value || 'all'"
+          type="button"
+          class="egg-filter-chip"
+          :class="{ 'egg-filter-chip-active': direction === option.value }"
+          :aria-pressed="direction === option.value"
+          @click="direction = option.value"
+        >
+          {{ option.label }}
+        </button>
       </div>
 
-      <div class="egg-filter-row">
-        <span class="egg-filter-label">{{ gate === 'main' ? '副门在正门' : '正门在副门' }}</span>
-        <div class="egg-filter-options">
-          <button
-            v-for="option in data?.directionOptions ?? []"
-            :key="option.value || 'all'"
-            type="button"
-            class="egg-chip"
-            :class="{ 'egg-chip-active': direction === option.value }"
-            :aria-pressed="direction === option.value"
-            @click="direction = option.value"
-          >
-            {{ option.label }}
-          </button>
-        </div>
+      <span class="egg-filter-divider" aria-hidden="true"></span>
+
+      <div class="egg-filter-group">
+        <span class="egg-filter-label">难度</span>
+        <button
+          v-for="option in data?.difficultyOptions ?? []"
+          :key="option.value || 'all'"
+          type="button"
+          class="egg-filter-chip"
+          :class="{ 'egg-filter-chip-active': difficulty === option.value }"
+          :aria-pressed="difficulty === option.value"
+          @click="difficulty = option.value"
+        >
+          {{ option.label }}
+        </button>
       </div>
     </section>
 
@@ -509,94 +523,68 @@ onMounted(() => {
   white-space: nowrap;
 }
 
-.egg-picker {
+.egg-filters {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 18px 18px 16px;
-  border-radius: 22px;
-  background: linear-gradient(160deg, #17424f 0%, #143b47 100%);
-  box-shadow: 0 14px 30px rgba(16, 43, 51, 0.2);
-}
-
-.egg-picker-row {
-  display: flex;
-  gap: 10px;
-}
-
-.egg-big-chip {
-  flex: 1 1 0;
-  min-height: 44px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.06);
-  color: #d7e7e4;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    transform 0.15s ease;
-}
-
-.egg-big-chip:hover {
-  background: rgba(255, 255, 255, 0.11);
-}
-
-.egg-big-chip-active {
-  background: var(--egg-gold);
-  border-color: transparent;
-  color: var(--egg-gold-ink);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
-}
-
-.egg-filter-row {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 7px 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #17424f 0%, #143b47 100%);
+  box-shadow: 0 8px 20px rgba(16, 43, 51, 0.16);
+}
+
+.egg-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.egg-filter-divider {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .egg-filter-label {
-  flex: 0 0 auto;
-  width: 100px;
-  text-align: right;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  color: rgba(228, 241, 238, 0.75);
+  color: rgba(228, 241, 238, 0.72);
   white-space: nowrap;
+  margin-right: 2px;
 }
 
-.egg-filter-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  flex: 1 1 auto;
-}
-
-.egg-chip {
-  min-height: 38px;
-  padding: 0 17px;
-  border-radius: 10px;
+.egg-filter-chip {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.05);
   color: #d7e7e4;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition:
     background-color 0.15s ease,
     color 0.15s ease;
 }
 
-.egg-chip:hover {
+.egg-filter-chip:hover {
   background: rgba(255, 255, 255, 0.1);
 }
 
-.egg-chip-active {
+.egg-filter-chip-active {
   background: var(--egg-gold);
   border-color: transparent;
   color: var(--egg-gold-ink);
+}
+
+.egg-scope-chip {
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .egg-grid {
@@ -798,20 +786,12 @@ onMounted(() => {
     grid-template-columns: 1fr;
   }
 
-  .egg-filter-row {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
+  .egg-filters {
+    padding: 10px;
   }
 
-  .egg-filter-label {
-    width: auto;
-    text-align: left;
-    padding-left: 2px;
-  }
-
-  .egg-picker-row {
-    flex-direction: column;
+  .egg-filter-divider {
+    display: none;
   }
 }
 </style>

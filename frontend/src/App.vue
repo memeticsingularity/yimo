@@ -7,6 +7,7 @@ import type { GraphPayload, ItemSummary, Meta, PlanResult } from '@/api/types'
 import CraftTree from '@/components/CraftTree.vue'
 import EggAtlas from '@/components/EggAtlas.vue'
 import GraphView from '@/components/GraphView.vue'
+import HomeView from '@/components/HomeView.vue'
 import MaterialTable from '@/components/MaterialTable.vue'
 import StationPanel from '@/components/StationPanel.vue'
 import StepTimeline from '@/components/StepTimeline.vue'
@@ -14,9 +15,38 @@ import StockEditor from '@/components/StockEditor.vue'
 import RequirementsPanel from '@/components/RequirementsPanel.vue'
 import { categoryLabel, formatSeconds, sourceLabel, sourceTagType } from '@/utils/labels'
 
-type ModuleKey = 'craft' | 'egg'
+type ModuleKey = 'home' | 'craft' | 'egg'
 
-const activeModule = ref<ModuleKey>('craft')
+const MODULE_META: Record<ModuleKey, { label: string; icon: string; hash: string; title: string }> = {
+  home: { label: '首页', icon: '🏠', hash: '#/home', title: '伊莫 · 资料库' },
+  craft: { label: '产物依赖图鉴', icon: '🧪', hash: '#/craft', title: '伊莫 · 产物依赖图鉴' },
+  egg: { label: '抢蛋大作战', icon: '🥚', hash: '#/egg', title: '伊莫 · 抢蛋大作战' },
+}
+const MODULE_ORDER: ModuleKey[] = ['home', 'craft', 'egg']
+const navItems = MODULE_ORDER.map((key) => ({ key, ...MODULE_META[key] }))
+
+const OPEN_TABS_KEY = 'yimo:open-tabs'
+
+function loadOpenTabs(): ModuleKey[] {
+  try {
+    const raw: unknown = JSON.parse(window.localStorage.getItem(OPEN_TABS_KEY) ?? '["home"]')
+    if (Array.isArray(raw)) {
+      const tabs = raw.filter(
+        (item): item is ModuleKey => item === 'home' || item === 'craft' || item === 'egg',
+      )
+      if (!tabs.includes('home')) {
+        tabs.unshift('home')
+      }
+      return [...new Set(tabs)]
+    }
+  } catch {
+    // localStorage 不可用或内容损坏时只保留首页
+  }
+  return ['home']
+}
+
+const activeModule = ref<ModuleKey>('home')
+const openTabs = ref<ModuleKey[]>(loadOpenTabs())
 const meta = ref<Meta | null>(null)
 const selectedId = ref('')
 const quantity = ref(1)
@@ -38,28 +68,58 @@ const dark = ref(false)
 const errorMessage = ref('')
 const catalogueFilter = ref('')
 
-const moduleLogo = computed(() => (activeModule.value === 'egg' ? '🥚' : '🕯️'))
-const moduleTitle = computed(() => (activeModule.value === 'egg' ? '伊莫 · 抢蛋大作战' : '伊莫 · 产物依赖图鉴'))
-const moduleSubtitle = computed(() =>
-  activeModule.value === 'egg'
-    ? '先认地图，再找蛋和金宝箱'
-    : '输入一个产物，只保留与它相关的配方、材料与合成顺序',
-)
+function moduleFromHash(): ModuleKey {
+  const hash = window.location.hash.replace(/^#\/?/, '')
+  if (hash === 'egg') {
+    return 'egg'
+  }
+  if (hash === 'craft') {
+    return 'craft'
+  }
+  return 'home'
+}
+
+function saveOpenTabs() {
+  try {
+    window.localStorage.setItem(OPEN_TABS_KEY, JSON.stringify(openTabs.value))
+  } catch {
+    // 忽略隐私模式等场景下的写入失败
+  }
+}
 
 function applyHash() {
-  activeModule.value = window.location.hash === '#egg' ? 'egg' : 'craft'
-  document.title = activeModule.value === 'egg' ? '伊莫 · 抢蛋大作战' : '伊莫 · 产物依赖图鉴'
+  const module = moduleFromHash()
+  activeModule.value = module
+  if (!openTabs.value.includes(module)) {
+    openTabs.value = [...openTabs.value, module]
+  }
+  document.title = MODULE_META[module].title
 }
 
 function switchModule(module: ModuleKey) {
-  const target = module === 'egg' ? '#egg' : '#craft'
+  if (!openTabs.value.includes(module)) {
+    openTabs.value = [...openTabs.value, module]
+  }
   activeModule.value = module
+  const target = MODULE_META[module].hash
   if (window.location.hash !== target) {
     window.location.hash = target
   } else {
     applyHash()
   }
 }
+
+function closeTab(module: ModuleKey) {
+  if (module === 'home') {
+    return
+  }
+  openTabs.value = openTabs.value.filter((item) => item !== module)
+  if (activeModule.value === module) {
+    switchModule(openTabs.value[openTabs.value.length - 1] ?? 'home')
+  }
+}
+
+watch(openTabs, saveOpenTabs, { deep: true })
 
 const filteredCatalogue = computed(() => {
   const keyword = catalogueFilter.value.trim().toLowerCase()
@@ -199,48 +259,86 @@ watch(dark, (value) => applyDark(value))
 </script>
 
 <template>
-  <div class="app-shell">
-    <header class="app-header">
-      <div class="brand">
-        <span class="logo">{{ moduleLogo }}</span>
-        <div>
-          <h1>{{ moduleTitle }}</h1>
-          <p class="subtitle">{{ moduleSubtitle }}</p>
+  <div class="site-shell">
+    <header class="site-header">
+      <div class="site-header-inner">
+        <button type="button" class="site-brand" @click="switchModule('home')">
+          <span class="logo" aria-hidden="true">🥚</span>
+          <span class="site-brand-copy">
+            <span class="site-brand-title">伊莫 资料库</span>
+            <span class="site-brand-sub">Aniimo Wiki</span>
+          </span>
+        </button>
+
+        <nav class="site-nav" aria-label="站点导航">
+          <button
+            v-for="item in navItems"
+            :key="item.key"
+            type="button"
+            class="site-nav-tab"
+            :class="{ 'site-nav-tab-active': activeModule === item.key }"
+            :aria-current="activeModule === item.key ? 'page' : undefined"
+            @click="switchModule(item.key)"
+          >
+            <span aria-hidden="true">{{ item.icon }}</span>
+            {{ item.label }}
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <el-tag v-if="activeModule === 'craft' && meta" size="small" type="info" effect="plain">
+            {{ meta.version }} · {{ meta.itemCount }} 物品 / {{ meta.recipeCount }} 配方
+          </el-tag>
+          <el-button v-if="activeModule === 'craft'" size="small" :icon="Refresh" @click="reloadData">
+            重载数据
+          </el-button>
+          <el-switch v-model="dark" active-text="深色" />
         </div>
-      </div>
-      <div class="header-actions">
-        <el-tag v-if="activeModule === 'craft' && meta" size="small" type="info" effect="plain">
-          {{ meta.version }} · {{ meta.itemCount }} 物品 / {{ meta.recipeCount }} 配方
-        </el-tag>
-        <el-button v-if="activeModule === 'craft'" size="small" :icon="Refresh" @click="reloadData">
-          重载数据
-        </el-button>
-        <el-switch v-model="dark" active-text="深色" />
       </div>
     </header>
 
-    <nav class="module-nav" aria-label="站点模块">
-      <button
-        type="button"
-        class="module-tab"
-        :class="{ 'module-tab-active': activeModule === 'craft' }"
-        :aria-pressed="activeModule === 'craft'"
-        @click="switchModule('craft')"
-      >
-        🧪 产物依赖图鉴
-      </button>
-      <button
-        type="button"
-        class="module-tab"
-        :class="{ 'module-tab-active': activeModule === 'egg' }"
-        :aria-pressed="activeModule === 'egg'"
-        @click="switchModule('egg')"
-      >
-        🥚 抢蛋大作战
-      </button>
-    </nav>
+    <div class="tab-strip" role="tablist" aria-label="已打开的页面">
+      <div class="tab-strip-inner">
+        <div
+          v-for="tab in openTabs"
+          :key="tab"
+          class="page-tab"
+          :class="{ 'page-tab-active': activeModule === tab }"
+        >
+          <button
+            type="button"
+            class="page-tab-main"
+            role="tab"
+            :aria-selected="activeModule === tab"
+            @click="switchModule(tab)"
+          >
+            <span aria-hidden="true">{{ MODULE_META[tab].icon }}</span>
+            {{ MODULE_META[tab].label }}
+          </button>
+          <button
+            v-if="tab !== 'home'"
+            type="button"
+            class="page-tab-close"
+            :aria-label="`关闭${MODULE_META[tab].label}`"
+            @click="closeTab(tab)"
+          >
+            ×
+          </button>
+        </div>
+      </div>
+    </div>
 
-    <template v-if="activeModule === 'craft'">
+    <main class="app-shell">
+      <HomeView v-if="activeModule === 'home'" @navigate="switchModule" />
+
+      <template v-else-if="activeModule === 'craft'">
+        <div class="page-heading">
+          <span class="page-heading-icon" aria-hidden="true">🧪</span>
+          <div>
+            <h1>产物依赖图鉴</h1>
+            <p>输入一个产物，只保留与它相关的配方、材料与合成顺序。</p>
+          </div>
+        </div>
     <section class="query-bar">
       <el-select
         v-model="selectedId"
@@ -410,89 +508,236 @@ watch(dark, (value) => applyDark(value))
     </template>
 
     <EggAtlas v-else />
+    </main>
   </div>
 </template>
 
 <style scoped>
-.app-shell {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 20px 24px 40px;
+.site-shell {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  gap: 16px;
 }
 
-.app-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--el-bg-color);
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
-.brand {
+.site-header-inner {
+  max-width: 1400px;
+  min-height: 58px;
+  margin: 0 auto;
+  padding: 0 24px;
   display: flex;
-  gap: 12px;
   align-items: center;
+  gap: 26px;
 }
 
-.logo {
-  font-size: 30px;
-}
-
-h1 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: 0.3px;
-}
-
-.subtitle {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-}
-
-.header-actions {
+.site-brand {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.module-nav {
+.logo {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.site-brand-copy {
   display: flex;
-  gap: 8px;
-  padding: 5px;
-  align-self: flex-start;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 12px;
-  background: var(--el-fill-color-lighter);
+  flex-direction: column;
+  line-height: 1.15;
 }
 
-.module-tab {
-  padding: 8px 16px;
+.site-brand-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--el-text-color-primary);
+}
+
+.site-brand-sub {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--el-text-color-secondary);
+  text-transform: uppercase;
+}
+
+.site-nav {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 0;
+}
+
+.site-nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 13px;
   border: 0;
   border-radius: 9px;
   background: transparent;
   color: var(--el-text-color-regular);
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color 0.15s ease,
-    color 0.15s ease,
-    box-shadow 0.15s ease;
+    color 0.15s ease;
 }
 
-.module-tab:hover {
+.site-nav-tab:hover {
   background: var(--el-fill-color);
 }
 
-.module-tab-active {
-  background: var(--el-bg-color);
+.site-nav-tab-active {
+  background: var(--el-color-primary-light-9);
   color: var(--el-color-primary);
-  box-shadow: 0 2px 8px rgba(20, 40, 60, 0.1);
+  font-weight: 700;
+}
+
+.header-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tab-strip {
+  background: var(--el-bg-color);
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.tab-strip-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 6px 24px 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.page-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--el-text-color-regular);
+}
+
+.page-tab-active {
+  background: var(--el-fill-color-light);
+  border-color: var(--el-border-color-lighter);
+  color: var(--el-text-color-primary);
+}
+
+.page-tab-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 8px 7px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.page-tab-close {
+  width: 24px;
+  height: 24px;
+  margin: 0 4px 0 -4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--el-text-color-secondary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.page-tab-close:hover {
+  background: var(--el-fill-color-dark);
+  color: var(--el-text-color-primary);
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 18px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-heading-icon {
+  font-size: 26px;
+}
+
+.page-heading h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.page-heading p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+}
+
+@media (max-width: 900px) {
+  .site-header-inner {
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    padding: 8px 16px 0;
+  }
+
+  .site-nav {
+    order: 3;
+    width: 100%;
+    padding: 0 0 6px;
+  }
+
+  .tab-strip-inner {
+    padding: 6px 16px 0;
+  }
+
+  .app-shell {
+    padding: 14px 14px 32px;
+  }
 }
 
 .query-bar {
