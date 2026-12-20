@@ -333,6 +333,9 @@ onBeforeUnmount(() => {
                     'egg-marker-done': isDone(marker.point),
                     'egg-marker-selected': selected === marker.point,
                     'egg-marker-focused': marker.point === selected,
+                    // 宝箱用「品质填充 + 楼层边框」两套颜色共同表达
+                    'egg-marker-floor-ground': !!marker.point.quality && !marker.point.floor,
+                    'egg-marker-floor-upper': !!marker.point.quality && !!marker.point.floor,
                   }"
                   :style="markerStyle(marker.point)"
                   :aria-label="`${pointTitle(marker.point)}，${isDone(marker.point) ? '已完成' : '未完成'}`"
@@ -480,7 +483,11 @@ onBeforeUnmount(() => {
                       :key="quality.value"
                       type="button"
                       class="egg-mini-chip"
-                      :class="{ 'egg-mini-chip-active': chestQuality === quality.value }"
+                      :class="{
+                        'egg-mini-chip-active': chestQuality === quality.value,
+                        'egg-mini-chip-quality': quality.value !== 0,
+                      }"
+                      :style="quality.value ? { '--quality-color': quality.color } : undefined"
                       :aria-pressed="chestQuality === quality.value"
                       @click="chestQuality = quality.value"
                     >
@@ -504,6 +511,12 @@ onBeforeUnmount(() => {
                     </button>
                   </div>
                 </div>
+                <!-- 品质决定填充色，楼层决定边框色 -->
+                <p class="egg-floor-legend">
+                  <span class="egg-floor-legend-title">宝箱边框</span>
+                  <span><i class="egg-floor-swatch egg-floor-swatch-ground"></i>地面</span>
+                  <span><i class="egg-floor-swatch egg-floor-swatch-upper"></i>楼上</span>
+                </p>
               </div>
 
               <p class="egg-side-hint">
@@ -529,11 +542,15 @@ onBeforeUnmount(() => {
   justify-content: center;
   padding: 0;
   overflow: hidden;
-  background: rgba(4, 9, 15, 0.78);
-  backdrop-filter: blur(6px);
+  background: #e7efee;
+  backdrop-filter: none;
 }
 
 .egg-detail {
+  --egg-ink: #173f4b;
+  --egg-gold: #e8c46b;
+  --egg-gold-ink: #2f2a12;
+  --egg-line: rgba(23, 63, 75, 0.14);
   width: 100%;
   height: 100vh;
   max-height: 100vh;
@@ -542,9 +559,9 @@ onBeforeUnmount(() => {
   border-radius: 0;
   border: 0;
   background:
-    radial-gradient(900px 420px at 85% -20%, rgba(70, 108, 160, 0.22), transparent 65%),
-    #0f1724;
-  color: #e8eef8;
+    radial-gradient(1200px 480px at 85% -10%, rgba(255, 255, 255, 0.85), transparent 70%),
+    linear-gradient(160deg, #e8f1ef 0%, #eff5f4 45%, #e2ecea 100%);
+  color: var(--egg-ink);
   box-shadow: none;
 }
 
@@ -569,16 +586,16 @@ onBeforeUnmount(() => {
   height: 40px;
   padding: 0 16px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
-  color: #e8eef8;
+  border: 1px solid var(--egg-line);
+  background: #ffffff;
+  color: var(--egg-ink);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .egg-back-button:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: #eef5f4;
 }
 
 .egg-detail-kicker {
@@ -586,7 +603,7 @@ onBeforeUnmount(() => {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
-  color: #c9b06a;
+  color: #b08a2f;
 }
 
 .egg-detail-title {
@@ -594,7 +611,7 @@ onBeforeUnmount(() => {
   font-size: 24px;
   font-weight: 800;
   letter-spacing: 0.02em;
-  color: #f4f7fc;
+  color: #143a45;
 }
 
 .egg-detail-badges {
@@ -609,9 +626,9 @@ onBeforeUnmount(() => {
   align-items: center;
   padding: 7px 13px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
-  color: #e8eef8;
+  border: 1px solid var(--egg-line);
+  background: rgba(255, 255, 255, 0.72);
+  color: #31535d;
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
@@ -636,8 +653,9 @@ onBeforeUnmount(() => {
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: #070b12;
+  border: 1px solid rgba(23, 63, 75, 0.16);
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(20, 55, 64, 0.1);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -722,11 +740,22 @@ onBeforeUnmount(() => {
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: 2px solid #ffffff;
   color: #1d1a10;
   font-size: 12px;
   font-weight: 800;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.3),
+    0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+/* 宝箱楼层用边框色区分：地面白框、楼上橙框；填充色仍然表示品质 */
+.egg-marker-floor-ground .egg-marker-quality {
+  border-color: #ffffff;
+}
+
+.egg-marker-floor-upper .egg-marker-quality {
+  border-color: #ff8a3d;
 }
 
 .egg-map-error {
@@ -737,9 +766,9 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: rgba(5, 9, 15, 0.9);
+  background: rgba(255, 255, 255, 0.94);
   text-align: center;
-  color: #dbe5f2;
+  color: #173f4b;
 }
 
 .egg-map-error p {
@@ -750,7 +779,7 @@ onBeforeUnmount(() => {
 
 .egg-map-error span {
   font-size: 13px;
-  color: #97a7bd;
+  color: #5d7a82;
 }
 
 .egg-zoom-bar {
@@ -766,29 +795,29 @@ onBeforeUnmount(() => {
   height: 34px;
   padding: 0 12px;
   border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
-  color: #e8eef8;
+  border: 1px solid var(--egg-line);
+  background: #ffffff;
+  color: var(--egg-ink);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .egg-zoom-button:hover {
-  background: rgba(255, 255, 255, 0.13);
+  background: #eef5f4;
 }
 
 .egg-zoom-slider {
   flex: 1 1 auto;
   min-width: 80px;
-  accent-color: #e8c46b;
+  accent-color: #c9a33a;
 }
 
 .egg-zoom-value {
   flex: 0 0 auto;
   font-size: 13px;
   font-weight: 700;
-  color: #c9d5e7;
+  color: #48656d;
   white-space: nowrap;
 }
 
@@ -796,7 +825,7 @@ onBeforeUnmount(() => {
   max-width: min(100%, calc(100vh - 200px));
   margin: 8px auto 0;
   font-size: 12px;
-  color: #8798b2;
+  color: #6b858d;
   text-align: center;
 }
 
@@ -810,8 +839,9 @@ onBeforeUnmount(() => {
 .egg-side-panel {
   padding: 16px;
   border-radius: 15px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: #151f2f;
+  border: 1px solid var(--egg-line);
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(20, 55, 64, 0.06);
 }
 
 .egg-side-head {
@@ -825,19 +855,19 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 16px;
   font-weight: 800;
-  color: #f0f4fb;
+  color: #143a45;
 }
 
 .egg-side-progress {
   font-size: 14px;
   font-weight: 800;
-  color: #e8c46b;
+  color: #b08a2f;
 }
 
 .egg-side-status {
   margin: 6px 0 12px;
   font-size: 13px;
-  color: #91a2ba;
+  color: #5d7a82;
 }
 
 .egg-chip-list {
@@ -853,9 +883,9 @@ onBeforeUnmount(() => {
   min-height: 36px;
   padding: 0 11px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(255, 255, 255, 0.04);
-  color: #aebdd2;
+  border: 1px solid var(--egg-line);
+  background: #f7faf9;
+  color: #6f8a92;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -870,9 +900,9 @@ onBeforeUnmount(() => {
 
 .egg-layer-chip-active {
   opacity: 1;
-  color: #f1f5fb;
-  border-color: rgba(232, 196, 107, 0.55);
-  background: rgba(232, 196, 107, 0.14);
+  color: #173f4b;
+  border-color: rgba(200, 163, 58, 0.55);
+  background: #fbf3df;
 }
 
 .egg-layer-count {
@@ -890,26 +920,26 @@ onBeforeUnmount(() => {
 .egg-link-button {
   padding: 6px 10px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--egg-line);
   background: transparent;
-  color: #cfdaea;
+  color: #31535d;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .egg-link-button:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: #eef5f4;
 }
 
 .egg-link-danger {
-  color: #ffb1a9;
+  color: #c2453d;
 }
 
 .egg-chest-filters {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--egg-line);
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -926,7 +956,7 @@ onBeforeUnmount(() => {
   width: 34px;
   font-size: 13px;
   font-weight: 700;
-  color: #9cadc5;
+  color: #7a939b;
 }
 
 .egg-mini-chips {
@@ -939,9 +969,9 @@ onBeforeUnmount(() => {
   min-height: 30px;
   padding: 0 11px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: #c3d0e2;
+  border: 1px solid var(--egg-line);
+  background: #ffffff;
+  color: #31535d;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -953,15 +983,61 @@ onBeforeUnmount(() => {
   color: #2c260f;
 }
 
+.egg-mini-chip-quality {
+  border-color: var(--quality-color);
+}
+
+/* 品质选中后直接用点位同款颜色（绿 / 蓝 / 紫 / 金） */
+.egg-mini-chip-quality.egg-mini-chip-active {
+  background: var(--quality-color);
+  border-color: transparent;
+  color: #1f1a0d;
+}
+
+.egg-floor-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #5d7a82;
+}
+
+.egg-floor-legend-title {
+  font-weight: 700;
+  color: #7a939b;
+}
+
+.egg-floor-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  border-radius: 3px;
+  background: #f0c45e;
+  vertical-align: -1px;
+}
+
+.egg-floor-swatch-ground {
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(23, 63, 75, 0.35);
+}
+
+.egg-floor-swatch-upper {
+  border: 2px solid #ff8a3d;
+  box-shadow: 0 0 0 1px rgba(23, 63, 75, 0.25);
+}
+
 .egg-side-hint {
   margin: 12px 0 0;
   font-size: 12px;
   line-height: 1.65;
-  color: #8294ad;
+  color: #6b858d;
 }
 
 .egg-point-panel {
-  border-color: rgba(232, 196, 107, 0.32);
+  border-color: rgba(200, 163, 58, 0.48);
 }
 
 .egg-point-head {
@@ -985,14 +1061,14 @@ onBeforeUnmount(() => {
 .egg-point-meta {
   margin: 0 0 2px;
   font-size: 12px;
-  color: #94a6be;
+  color: #7a939b;
 }
 
 .egg-point-title {
   margin: 0;
   font-size: 18px;
   font-weight: 800;
-  color: #f4f7fc;
+  color: #143a45;
 }
 
 .egg-icon-button {
@@ -1000,9 +1076,9 @@ onBeforeUnmount(() => {
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: transparent;
-  color: #d7e2f1;
+  border: 1px solid var(--egg-line);
+  background: #ffffff;
+  color: #31535d;
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
@@ -1016,7 +1092,7 @@ onBeforeUnmount(() => {
   gap: 5px;
   font-size: 14px;
   line-height: 1.6;
-  color: #c8d5e7;
+  color: #31535d;
 }
 
 .egg-point-status {
@@ -1032,9 +1108,9 @@ onBeforeUnmount(() => {
   flex: 1 1 0;
   min-height: 40px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: #bac9dd;
+  border: 1px solid var(--egg-line);
+  background: #ffffff;
+  color: #31535d;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;

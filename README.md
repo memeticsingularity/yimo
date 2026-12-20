@@ -116,8 +116,8 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke-test.ps1
   `#/egg-map` 是「抢蛋大作战 · 地图」——不含说明，只有一行筛选条和结果卡片。
 - 后端接口 `GET /api/v1/egg-maps`；地图页筛选条是 ALL/当前/历史、失落地宫（ALL/S1/S2，S2=晶矿洞/潮汐）、
   初始位置正门/副门、另一扇门相对位置、难度（默认 ALL）、首领（ALL/有/无），有首领的地图卡片右上角带「首领」标识；
-  详情页全屏展示，默认只显示金品质宝箱，
-  另有点位图层、品质/楼层筛选、旧版点位切换和本地点位完成标记。
+  详情页全屏浅色主题，默认只显示金品质宝箱；宝箱用品质颜色填充（绿/蓝/紫/金）、
+  楼层颜色描边（地面白框、楼上橙框），另有点位图层、品质/楼层筛选、旧版点位切换和本地点位完成标记。
 - 地图筛选条件通过 `PATCH /api/v1/local-config` 自动记到 `backend/local/settings.json`
   （gitignore 的本地私有目录），下次打开自动恢复；说明页和图例在 [`docs/egg-maps.md`](docs/egg-maps.md)。
 
