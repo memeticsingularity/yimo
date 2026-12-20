@@ -94,10 +94,12 @@ const filtered = computed(() => {
   if (!atlas.value) return []
   const kw = keyword.value.trim().toLowerCase()
   const list = atlas.value.creatures.filter((c) => {
-    if (selectedAlbum.value === 'event') {
-      if (!c.isSeasonCollection) return false
-    } else if (selectedAlbum.value === 'S1' || selectedAlbum.value === 'S2') {
-      if (c.season !== selectedAlbum.value) return false
+    if (selectedAlbum.value === 'prismana') {
+      if (!c.hasPrismana) return false
+    } else if (selectedAlbum.value === 'prismana-S1' || selectedAlbum.value === 'prismana-S2') {
+      if (!c.prismanaSeasons.includes(selectedAlbum.value.slice(-2) as 'S1' | 'S2')) return false
+    } else if (selectedAlbum.value === 'event-S1' || selectedAlbum.value === 'event-S2') {
+      if (c.seasonCollection !== selectedAlbum.value.slice(-2)) return false
     } else if (selectedAlbum.value && c.album !== selectedAlbum.value) {
       return false
     }
@@ -168,7 +170,10 @@ function goPage(page: number) {
 
 function openDetail(creature: AniimoCreature) {
   selectedCreature.value = creature
-  selectedFormKey.value = undefined
+  // 从虹光筛选进入时，直接定位到虹光形态页签
+  selectedFormKey.value = selectedAlbum.value.startsWith('prismana')
+    ? (creature.forms.find((f) => f.key === 'Prismana Form' || /虹光/.test(f.name))?.key ?? undefined)
+    : undefined
 }
 
 function jumpToCreature(id: string) {
@@ -236,24 +241,37 @@ function jumpToCreature(id: string) {
               :class="{ active: selectedAlbum === '潮音群岛' }"
               @click="selectedAlbum = selectedAlbum === '潮音群岛' ? '' : '潮音群岛'"
             >🌊 潮音群岛</button>
+            <span class="chip-divider" aria-hidden="true" />
             <button
               type="button"
               class="chip"
-              :class="{ active: selectedAlbum === 'S1' }"
-              @click="selectedAlbum = selectedAlbum === 'S1' ? '' : 'S1'"
-            >S1 赛季</button>
+              :class="{ active: selectedAlbum === 'prismana' }"
+              @click="selectedAlbum = selectedAlbum === 'prismana' ? '' : 'prismana'"
+            >🌈 虹光形态</button>
             <button
               type="button"
               class="chip"
-              :class="{ active: selectedAlbum === 'S2' }"
-              @click="selectedAlbum = selectedAlbum === 'S2' ? '' : 'S2'"
-            >S2 赛季</button>
+              :class="{ active: selectedAlbum === 'prismana-S1' }"
+              @click="selectedAlbum = selectedAlbum === 'prismana-S1' ? '' : 'prismana-S1'"
+            >S1 虹光</button>
             <button
               type="button"
               class="chip"
-              :class="{ active: selectedAlbum === 'event' }"
-              @click="selectedAlbum = selectedAlbum === 'event' ? '' : 'event'"
-            >✨ 活动典藏</button>
+              :class="{ active: selectedAlbum === 'prismana-S2' }"
+              @click="selectedAlbum = selectedAlbum === 'prismana-S2' ? '' : 'prismana-S2'"
+            >S2 虹光</button>
+            <button
+              type="button"
+              class="chip"
+              :class="{ active: selectedAlbum === 'event-S1' }"
+              @click="selectedAlbum = selectedAlbum === 'event-S1' ? '' : 'event-S1'"
+            >S1 活动典藏</button>
+            <button
+              type="button"
+              class="chip"
+              :class="{ active: selectedAlbum === 'event-S2' }"
+              @click="selectedAlbum = selectedAlbum === 'event-S2' ? '' : 'event-S2'"
+            >S2 活动典藏</button>
           </div>
         </div>
 
@@ -326,7 +344,10 @@ function jumpToCreature(id: string) {
             >
               <span class="card-no">
                 NO.{{ c.dexNumber }}
-                <em v-if="c.season === 'S2'" class="card-s2">S2</em>
+                <em v-if="c.seasonCollection" class="card-season" :class="c.seasonCollection.toLowerCase()">
+                  {{ c.seasonCollection }} 典藏
+                </em>
+                <em v-else-if="c.hasPrismana" class="card-prismana">🌈 虹光</em>
               </span>
               <span v-if="c.formCount > 1" class="card-forms">{{ c.formCount }} 形态</span>
               <img :src="c.image" :alt="c.name" loading="lazy" />
@@ -540,6 +561,27 @@ function jumpToCreature(id: string) {
 }
 .card-no.long { font-size: 10px; letter-spacing: 0; }
 :global(html.dark) .card-no { background: rgba(20, 28, 38, 0.72); color: #a9b8c8; }
+.chip-divider { width: 1px; height: 18px; margin: 0 4px; background: var(--el-border-color); align-self: center; }
+.card-season {
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+}
+.card-season.s1 { background: #fff1dc; color: #a96b16; }
+.card-season.s2 { background: #e3f4ff; color: #2574a9; }
+.card-prismana {
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f3e8ff, #e0f2fe);
+  color: #7c4dbb;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+}
 .card-s2 {
   margin-left: 4px;
   padding: 0 4px;

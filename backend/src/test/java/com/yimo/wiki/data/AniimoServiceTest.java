@@ -44,6 +44,13 @@ class AniimoServiceTest {
         assertThat(steamTurtle.path("ecologyObservations")).hasSize(3);
         assertThat(steamTurtle.path("forms").path(0).path("recommendedEquipment").path(0).path("name").asText())
                 .isEqualTo("蕴灵之羽");
+
+        // 地图册与赛季解耦：怪盗蝠栖息在潮音群岛地图册，但活动典藏与虹光形态属于 S1（逐风启程）
+        JsonNode phantomBat = service.findById("1044400");
+        assertThat(phantomBat.path("album").asText()).isEqualTo("潮音群岛");
+        assertThat(phantomBat.path("seasonCollection").asText()).isEqualTo("S1");
+        assertThat(phantomBat.path("hasPrismana").asBoolean()).isTrue();
+        assertThat(steamTurtle.path("seasonCollection").isNull()).isTrue();
         assertThat(service.findById("999999")).isNull();
     }
 

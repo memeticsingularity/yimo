@@ -136,7 +136,8 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke-test.ps1
   [docs/aniimo-dex.md](docs/aniimo-dex.md)。
 - 重新导出：拉包后运行 `node scripts/extract-aniimo.mjs`（自动下载缓存、切雪碧图并生成
   `backend/data/aniimo.json`）。
-- 支持按编号/名称/技能/特性/分布区域搜索，按九元素、定位、阶段、分布区域筛选；
+- 支持按编号/名称/技能/特性/分布区域搜索，按地图册（风吻平原 / 潮音群岛）、S1/S2 虹光形态与活动典藏、
+  九元素、定位（带图标）、阶段、分布区域筛选，并按视口大小动态分页；
   详情页包含多形态切换、六维属性条、推荐装备（稀有/史诗/传说三档）、技能特性、分支进化链跳转、
   共鸣升星、研究手册与生态观察，并内置可交互的 **9×9 属性克制表**。
 - 后端接口：`GET /api/v1/aniimo`（整包）、`GET /api/v1/aniimo/{id}`（单只详情）。

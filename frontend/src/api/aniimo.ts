@@ -161,12 +161,15 @@ export interface AniimoCreature {
   dexNumber: string
   dexRegion: string | null
   isSeasonNew: boolean
-  /** 地图册：风吻平原 / 潮音群岛 / 其他 */
+  /** 地图册（纯地理维度，可跨赛季）：风吻平原 / 潮音群岛 / 其他 */
   album: string
-  /** 赛季典藏：S1 / S2 */
-  season: string
-  /** 是否活动/手册/传说之旅等赛季限定获取 */
-  isSeasonCollection: boolean
+  /** 是否拥有虹光形态 */
+  hasPrismana: boolean
+  /** 虹光形态所属赛季（如 ['S1']、['S2']） */
+  prismanaSeasons: ('S1' | 'S2')[]
+  /** 赛季活动典藏（S1 逐风启程 / S2 鸣海拾音），非活动限定为 null */
+  seasonCollection: 'S1' | 'S2' | null
+  seasonEventTitle: string | null
   subRegions: string[]
   number: number
   aliases: string[]
@@ -205,6 +208,7 @@ export interface AniimoAtlas {
   habitats: string[]
   elements: AniimoElement[]
   roles: AniimoRole[]
+  seasons: { key: 'S1' | 'S2'; name: string; range: string }[]
   typeChart: { elements: string[]; matrix: Record<string, Record<string, number>> }
   equipment: AniimoEquipment[]
   creatures: AniimoCreature[]

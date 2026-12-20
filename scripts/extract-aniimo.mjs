@@ -134,9 +134,12 @@ async function main() {
   const Ba = extractJsonVar(logic, 'Ba')
   const Z2 = extractJsonVar(logic, 'Z2')
 
-  // 潮音群岛（S2 地图册）的子区域；风吻平原（S1 地图册）由 Z2.mapHabitats / 其余子区域覆盖
+  // 潮音群岛地图册的子区域（注意：地图册与 S1/S2 赛季是正交维度，地图可跨赛季）
   const S2_SUBREGIONS = new Set(['新月海湾', '绯虹湿地', '冰风海岸', '潮岚之屿', '激流峡谷', '垂天崖瀑', '夕阳海原', '凛寒霜境'])
-  const SEASON_EVENT_RE = /同行手册|传说之旅|赛季|奇想共鸣|伊莫大发现|大发现/
+  // S1「逐风启程」：2026-09-16 ~ 2026-12-10；S2「鸣海拾音」：2026-12-10 起
+  const S1_END_DATE = '2026-12-10'
+  const S2_PRISMANA_RE = /鸣海拾音|S2「地脉丰盈」|12\s*月\s*(14|21|28)\s*日|1\s*月\s*4\s*日/
+  const S1_COLLECTION_RE = /同行手册|赛季成就|奇想共鸣|伊莫大发现|传说之旅·逐风启程|邂逅火伴|合养精灵/
 
   // 1. 下载两张 2048×2048 原始雪碧图（用 sha256 校验，与 S0.pages 对齐）
   const atlasUrls = [
@@ -276,23 +279,36 @@ async function main() {
     const dexNumber = String(c.displayNumber || c.clientDexNumber || c.id).padStart(3, '0')
     const habitatsAll = [...new Set((c.forms ?? []).flatMap((f) => f.habitats ?? []))]
     const subRegions = (Z2.byCreature?.[c.id]?.mapHabitats ?? []).filter((m) => S2_SUBREGIONS.has(m))
-    const isS2 =
-      Boolean(c.isSeasonNew) ||
-      c.catalogWave === '2026-12-10' ||
+    // 地图册归属（纯地理维度，不绑定赛季）
+    const inTidal =
       c.dexRegion === '300301' ||
       c.dexRegion === 'wiki-s2' ||
-      habitatsAll.some((h) => S2_SUBREGIONS.has(h))
-    // 册子归属：地图册（风吻平原 / 潮音群岛）与赛季典藏（S1 / S2 + 活动限定）
-    let album = isS2 ? '潮音群岛' : '风吻平原'
-    if (!(c.habitats ?? []).length && !(Z2.byCreature?.[c.id]?.mapHabitats ?? []).length && !isS2) {
+      habitatsAll.some((h) => S2_SUBREGIONS.has(h)) ||
+      (Z2.byCreature?.[c.id]?.mapHabitats ?? []).some((m) => S2_SUBREGIONS.has(m))
+    let album = inTidal ? '潮音群岛' : '风吻平原'
+    if (!(c.habitats ?? []).length && !(Z2.byCreature?.[c.id]?.mapHabitats ?? []).length && !inTidal) {
       album = '其他'
     }
-    const hasEvent = Boolean(
-      c.dexRegion === '1000' ||
-        (c.forms ?? []).some((f) => f.acquisitionEvent) ||
-        SEASON_EVENT_RE.test(defaultForm.acquisitionText ?? c.acquisitionText ?? ''),
-    )
-    const season = isS2 ? 'S2' : 'S1'
+    // 赛季活动典藏：按活动开始日期（2026-12-10 为 S1/S2 分界）与活动文本判定
+    const eventEntry = (c.forms ?? []).map((f) => f.acquisitionEvent).find(Boolean)
+    const allAcquisition = (c.forms ?? []).map((f) => f.acquisitionText ?? '').join(' ')
+    let seasonCollection = null
+    if (eventEntry?.startDate) seasonCollection = eventEntry.startDate >= S1_END_DATE ? 'S2' : 'S1'
+    else if (/鸣海拾音/.test(allAcquisition)) seasonCollection = 'S2'
+    else if (S1_COLLECTION_RE.test(allAcquisition) || c.id === '6999300' || c.id === '1021300') seasonCollection = 'S1'
+
+    // 虹光形态所属赛季（S2 地脉丰盈虹光会跨地图刷新，如澡叶蛙同时出现在绯虹湿地与云上草原）
+    const prismanaSeasons = new Set()
+    for (const f of c.forms ?? []) {
+      const isPrismana = f.key === 'Prismana Form' || /虹光/.test(f.name) || /虹光/.test(c.form ?? '')
+      if (!isPrismana) continue
+      const acq = f.acquisitionText ?? ''
+      if (S2_PRISMANA_RE.test(acq) || c.catalogWave === '2026-12-10' || (f.acquisitionEvent?.startDate ?? '') >= S1_END_DATE) {
+        prismanaSeasons.add('S2')
+      } else {
+        prismanaSeasons.add('S1')
+      }
+    }
     const forms = []
 
     for (const f of c.forms ?? []) {
@@ -428,8 +444,10 @@ async function main() {
       dexRegion: c.dexRegion ?? null,
       isSeasonNew: Boolean(c.isSeasonNew || c.catalogWave === '2026-12-10'),
       album,
-      season,
-      isSeasonCollection: hasEvent,
+      hasPrismana: prismanaSeasons.size > 0,
+      prismanaSeasons: [...prismanaSeasons].sort(),
+      seasonCollection,
+      seasonEventTitle: eventEntry?.title ?? null,
       subRegions: [...new Set([...subRegions, ...habitatsAll.filter((h) => S2_SUBREGIONS.has(h))])],
       number: Number(c.id),
       // 默认按展示编号升序（与小程序 Number(nu(a))-Number(nu(b)) 一致），同号时主世界排在 S2 区域之前
@@ -546,6 +564,10 @@ async function main() {
     habitats: [...allHabitats].sort((a, b) => a.localeCompare(b, 'zh-CN')),
     elements,
     roles,
+    seasons: [
+      { key: 'S1', name: '逐风启程', range: '2026-09-16 ~ 2026-12-10' },
+      { key: 'S2', name: '鸣海拾音', range: '2026-12-10 起' },
+    ],
     typeChart: { elements: elementNames, matrix },
     equipment,
     creatures,

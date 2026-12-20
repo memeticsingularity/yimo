@@ -108,7 +108,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <button type="button" class="back-btn" @click="emit('close')">← 返回图鉴</button>
           <div class="head-title">
             <span class="head-kicker">ANIIMO DEX</span>
-            <h2>NO.{{ creature.dexNumber }} · {{ creature.name }} <small v-if="creature.dexRegion" class="s2-tag">S2</small></h2>
+            <h2>
+              NO.{{ creature.dexNumber }} · {{ creature.name }}
+              <small v-if="creature.seasonCollection" class="season-tag" :class="creature.seasonCollection.toLowerCase()">
+                {{ creature.seasonCollection }} 活动典藏
+              </small>
+            </h2>
           </div>
           <div class="head-actions">
             <el-button size="small" plain @click="copyShare">复制名称</el-button>
@@ -136,17 +141,25 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                   role="tab"
                   :aria-selected="activeFormKey === f.key"
                   class="form-tab"
-                  :class="{ active: activeFormKey === f.key }"
+                  :class="{ active: activeFormKey === f.key, prismana: /虹光/.test(f.name) }"
                   @click="activeFormKey = f.key"
                 >
-                  {{ f.name }}
+                  {{ f.name }}<i v-if="/虹光/.test(f.name)" class="prismana-dot" title="虹光形态" />
                 </button>
               </div>
 
               <div class="profile-body">
                 <div class="dex-line">
                   NO.{{ creature.dexNumber }}
-                  <span v-if="creature.dexRegion" class="s2-tag">S2</span>
+                  <span v-if="creature.seasonCollection" class="season-tag" :class="creature.seasonCollection.toLowerCase()">
+                    {{ creature.seasonCollection }} 活动典藏
+                  </span>
+                  <button
+                    v-if="creature.hasPrismana && !/虹光/.test(form.name)"
+                    type="button"
+                    class="prismana-link"
+                    @click="activeFormKey = creature.forms.find((f) => /虹光/.test(f.name))?.key ?? activeFormKey"
+                  >🌈 虹光形态</button>
                   <span v-if="form.stage" class="stage-chip">{{ form.stage }}</span>
                   <span class="proto-id">ID {{ creature.id }}</span>
                 </div>
@@ -665,13 +678,32 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 }
 :global(html.dark) .explore-item { background: #26303c; }
 .explore-item img { width: 34px; height: 34px; border-radius: 8px; flex: 0 0 auto; }
-.s2-tag {
+.season-tag {
   font-size: 10px;
   font-weight: 800;
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: 5px;
-  background: #e8f0fe;
-  color: #3b6cb7;
+  vertical-align: middle;
+}
+.season-tag.s1 { background: #fff1dc; color: #a96b16; }
+.season-tag.s2 { background: #e3f4ff; color: #2574a9; }
+.prismana-link {
+  padding: 1px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #f3e8ff, #e0f2fe);
+  color: #7c4dbb;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.prismana-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c084fc, #38bdf8);
   vertical-align: middle;
 }
 .proto-id { margin-left: auto; font-size: 11px; font-weight: 500; letter-spacing: 0; color: #9aa8b7; }
