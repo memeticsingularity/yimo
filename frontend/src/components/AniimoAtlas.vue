@@ -796,7 +796,17 @@ function jumpToCreature(id: string) {
 }
 .card-body { padding: 11px 13px 12px; }
 .card-title-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.card-title-row h3 { margin: 0; font-size: 16px; font-weight: 800; color: var(--el-text-color-primary); }
+.card-title-row h3 {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--el-text-color-primary);
+}
+.card-title-row h3 small { margin-left: 4px; font-size: 11px; font-weight: 600; color: var(--el-text-color-secondary); white-space: nowrap; }
 .card-total { font-size: 12px; font-weight: 700; color: #b48a2f; white-space: nowrap; }
 .card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; }
 .icon-dot {
