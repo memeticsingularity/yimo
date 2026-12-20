@@ -266,6 +266,7 @@ watch(dark, (value) => applyDark(value))
 
 <template>
   <div class="site-shell">
+    <div class="site-top">
     <header class="site-header">
       <div class="site-header-inner">
         <button type="button" class="site-brand" @click="switchModule('home')">
@@ -332,6 +333,7 @@ watch(dark, (value) => applyDark(value))
           </button>
         </div>
       </div>
+    </div>
     </div>
 
     <main class="app-shell">
@@ -527,10 +529,14 @@ watch(dark, (value) => applyDark(value))
   flex-direction: column;
 }
 
-.site-header {
+.site-top {
   position: sticky;
   top: 0;
   z-index: 100;
+  background: var(--el-bg-color);
+}
+
+.site-header {
   background: var(--el-bg-color);
   border-bottom: 1px solid var(--el-border-color-lighter);
 }

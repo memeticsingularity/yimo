@@ -24,6 +24,7 @@ const scope = ref<'all' | 'current' | 'historical'>('all')
 const gate = ref<GateSide>('main')
 const difficulty = ref('')
 const direction = ref('')
+const bossFilter = ref<'all' | 'yes' | 'no'>('all')
 const page = ref(1)
 const lastViewed = ref('')
 const activeMap = ref<EggMap | null>(null)
@@ -50,6 +51,12 @@ const filteredMaps = computed(() =>
     if (direction.value && !relativeDirections(map, gate.value).includes(direction.value)) {
       return false
     }
+    if (bossFilter.value === 'yes' && !hasBoss(map)) {
+      return false
+    }
+    if (bossFilter.value === 'no' && hasBoss(map)) {
+      return false
+    }
     return true
   }),
 )
@@ -64,8 +71,13 @@ const scopeOptions = [
   { value: 'current' as const, label: '当前' },
   { value: 'historical' as const, label: '历史' },
 ]
+const bossOptions = [
+  { value: 'all' as const, label: 'ALL' },
+  { value: 'yes' as const, label: '有' },
+  { value: 'no' as const, label: '无' },
+]
 
-watch([scope, gate, difficulty, direction], () => {
+watch([scope, gate, difficulty, direction, bossFilter], () => {
   page.value = 1
 })
 
@@ -106,6 +118,7 @@ function resetFilters() {
   gate.value = 'main'
   difficulty.value = ''
   direction.value = ''
+  bossFilter.value = 'all'
 }
 
 function cardStatus(map: EggMap): string {
@@ -203,6 +216,23 @@ onMounted(() => {
           :class="{ 'egg-filter-chip-active': difficulty === option.value }"
           :aria-pressed="difficulty === option.value"
           @click="difficulty = option.value"
+        >
+          {{ option.label }}
+        </button>
+      </div>
+
+      <span class="egg-filter-divider" aria-hidden="true"></span>
+
+      <div class="egg-filter-group">
+        <span class="egg-filter-label">首领</span>
+        <button
+          v-for="option in bossOptions"
+          :key="option.value"
+          type="button"
+          class="egg-filter-chip"
+          :class="{ 'egg-filter-chip-active': bossFilter === option.value }"
+          :aria-pressed="bossFilter === option.value"
+          @click="bossFilter = option.value"
         >
           {{ option.label }}
         </button>
