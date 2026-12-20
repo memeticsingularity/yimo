@@ -342,13 +342,13 @@ function jumpToCreature(id: string) {
               class="card-art"
               :style="{ background: `radial-gradient(circle at 50% 60%, ${elementSoftBg(c.elements[0] ?? '火', atlas.elements)} 0%, #f5f8fc 75%)` }"
             >
-              <span class="card-no">
-                NO.{{ c.dexNumber }}
+              <div class="card-badges-tl">
+                <span class="card-no">NO.{{ c.dexNumber }}</span>
                 <em v-if="c.seasonCollection" class="card-season" :class="c.seasonCollection.toLowerCase()">
                   {{ c.seasonCollection }} 典藏
                 </em>
                 <em v-else-if="c.hasPrismana" class="card-prismana">🌈 虹光</em>
-              </span>
+              </div>
               <span v-if="c.formCount > 1" class="card-forms">{{ c.formCount }} 形态</span>
               <img :src="c.image" :alt="c.name" loading="lazy" />
             </div>
@@ -543,53 +543,53 @@ function jumpToCreature(id: string) {
   transition: transform 0.2s ease;
 }
 .dex-card:hover .card-art img { transform: scale(1.05); }
-.card-no {
+.card-badges-tl {
   position: absolute;
   top: 9px;
   left: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  pointer-events: none;
+}
+.card-no {
   padding: 2px 6px;
   border-radius: 5px;
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.85);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.04em;
+  line-height: 1.35;
   color: #63778c;
-  max-width: 72%;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
-.card-no.long { font-size: 10px; letter-spacing: 0; }
 :global(html.dark) .card-no { background: rgba(20, 28, 38, 0.72); color: #a9b8c8; }
 .chip-divider { width: 1px; height: 18px; margin: 0 4px; background: var(--el-border-color); align-self: center; }
 .card-season {
-  margin-left: 4px;
-  padding: 0 4px;
+  padding: 1px 5px;
   border-radius: 4px;
   font-size: 10px;
+  line-height: 1.4;
   font-style: normal;
   font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(25, 40, 60, 0.08);
 }
 .card-season.s1 { background: #fff1dc; color: #a96b16; }
 .card-season.s2 { background: #e3f4ff; color: #2574a9; }
 .card-prismana {
-  margin-left: 4px;
-  padding: 0 4px;
+  padding: 1px 5px;
   border-radius: 4px;
   background: linear-gradient(90deg, #f3e8ff, #e0f2fe);
   color: #7c4dbb;
   font-size: 10px;
+  line-height: 1.4;
   font-style: normal;
   font-weight: 700;
-}
-.card-s2 {
-  margin-left: 4px;
-  padding: 0 4px;
-  border-radius: 4px;
-  background: #e8f0fe;
-  color: #3b6cb7;
-  font-size: 10px;
-  font-style: normal;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(25, 40, 60, 0.08);
 }
 .card-forms {
   position: absolute;
