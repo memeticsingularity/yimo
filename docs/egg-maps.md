@@ -29,10 +29,19 @@ adb -s 127.0.0.1:16384 pull `
   /data/data/tech.echoing.kuril/kuril_mini_app/mini_app_run/echoKA6HmUQBF9ZbO38z `
   work/qiandao_miniapp/echoKA6HmUQBF9ZbO38z
 node scripts/extract-egg-maps.mjs
+python -X utf8 scripts/build-egg-boss-routes.py
 ```
 
 脚本会自动取 `work/qiandao_miniapp/echoKA6HmUQBF9ZbO38z/` 下版本号最大的目录（当前是 `69`），
 也可以 `--miniapp work/qiandao_miniapp/echoKA6HmUQBF9ZbO38z/69` 指定。
+
+`extract-egg-maps.mjs` 导出底图与点位后，可再运行 `scripts/build-egg-boss-routes.py`
+（依赖 Python 3.10+ / Pillow / numpy）：默认以高置信亮地板（`lum>105`，避开 S2 洞穴暗色岩脊）
++ Chamfer 离墙净宽 + 8 方向 Dijkstra 求含首领地图的「正门 / 副门 → 首领房」居中最短路，
+仅对深色门框断连的门回退到 `lum>70` + 15px 闭运算 + 暗区厚度惩罚；再经约束拉普拉斯平滑
+与带亮地板碰撞校验的 RDP 抽稀，回写 `egg-maps.json` 中每张首领图的
+`bossRoutes.main / bossRoutes.sub`（含平滑折线 `path`、分段 `steps`、距离对比与
+「开局往左到第一个大房间后，一路往上到底」式口诀 `tip`）。
 
 ## 2. 数据模型
 
@@ -94,11 +103,17 @@ node scripts/extract-egg-maps.mjs
   `EggFilterBar.vue` / `EggMapCard.vue` / `EggMapDetail.vue`。
   筛选条为 ALL / 当前 / 历史（默认 ALL）、失落地宫（ALL / S1 / S2）、初始位置正门/副门、
   另一扇门相对位置、难度、首领（ALL / 有 / 无）；9 张一页分页、上次查看、门距；
-  含首领的地图卡片右上角有「首领」标识。
+  含首领的地图卡片右上角有「首领」标识，左下角按当前视角门显示开局方向箭头与
+  简短走法标签（如「← 一路向左」「← 先左后上」，本门更近时附「近」标，悬停看完整口诀）。
 - `frontend/src/components/EggMapDetail.vue`：全屏浅色详情（地图拖拽/滚轮缩放/滑杆、
   类别图层、宝箱品质/地面/楼上筛选——**品质默认只选「金」**、新版/旧版点位切换、点位说明、完成标记）。
   宝箱标记同时用两套颜色：**填充色=品质（绿/蓝/紫/金，与品质筛选按钮同色），边框色=楼层
   （地面白框、楼上橙框）**，侧栏有边框颜色图例。
+  含首领地图在侧栏顶部显示「首领路线」卡片：**展示开关默认开启**，起始门默认跟随外层
+  「初始位置」筛选（`EggAtlas` 传入 `:initial-gate="filters.gate"`），详情内可切换正/副门
+  （可一键「跟随列表」），并展示一句话口诀（如 A71 正门「一路向左（西），穿厅直达首领」）、
+  双门距离对比与分段路标；底图上以 SVG `<polyline>` 叠加珊瑚红路线，线宽/端点按 `1/zoom`
+  补偿保持清晰。切到旧版点位时自动收起路线并禁用开关，避免旧门坐标错位。
   底图只有 1024×1024，显示宽度超过原始像素密度（stageWidth × zoom > 1024）时给图片加
   `image-rendering: pixelated`，避免放大后被双线性插值糊掉；缩小回 100% 会恢复平滑。
 - `frontend/src/utils/egg.ts`：方位、缩略图取景、点位标题与说明等规则。

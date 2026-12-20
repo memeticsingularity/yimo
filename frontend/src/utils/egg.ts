@@ -81,6 +81,21 @@ export function difficultyBadge(map: Pick<EggMap, 'difficultyLabels'>): string {
   return map.difficultyLabels.join('/')
 }
 
+const DIRECTION_ARROWS: Record<string, string> = {
+  左: '←',
+  右: '→',
+  上: '↑',
+  下: '↓',
+  左上: '↖',
+  右上: '↗',
+  左下: '↙',
+  右下: '↘',
+}
+
+export function directionArrow(dir: string): string {
+  return DIRECTION_ARROWS[dir] ?? '•'
+}
+
 /** 失落地宫赛季：数据里带潮汐（tide）的是 S2 新增的「晶矿洞」，其余是 S1。 */
 export function dungeonSeason(map: Pick<EggMap, 'tide'>): 's1' | 's2' {
   return map.tide ? 's2' : 's1'

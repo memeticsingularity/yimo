@@ -296,11 +296,12 @@ onBeforeUnmount(() => {
       {{ data.historical.length }} 张
     </p>
 
-    <!-- 全屏详情弹层单独拆成 EggMapDetail -->
+    <!-- 全屏详情弹层单独拆成 EggMapDetail；首领路线默认跟随外层「初始位置」筛选 -->
     <EggMapDetail
       v-if="activeMap && data"
       :map="activeMap"
       :categories="data.categories"
+      :initial-gate="filters.gate"
       @close="activeMap = null"
     />
   </div>

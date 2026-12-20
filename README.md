@@ -111,7 +111,12 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke-test.ps1
 - 数据来自千岛「伊莫图鉴」小程序的 `pages/egg-atlas/*`（内置 `y0` / `P7` / `G3` 数据），
   完整链路、字段说明和校验记录见 [docs/egg-maps.md](docs/egg-maps.md)。
 - 当前轮换 **35 张 / 7626 点位**，历史地图 **7 张 / 206 点位**；数据文件 `backend/data/egg-maps.json`
-  由 `node scripts/extract-egg-maps.mjs` 导出，底图与图标在 `frontend/public/egg/`。
+  由 `node scripts/extract-egg-maps.mjs` 导出，再运行 `python -X utf8 scripts/build-egg-boss-routes.py`
+  可为 13 张含首领地图补充「正门 / 副门 → 首领房」最短步行路线与一句话口诀（`bossRoutes`），
+  底图与图标在 `frontend/public/egg/`。
+- 列表页首领卡片左下角直接显示开局方向箭头与走法标签（如「← 一路向左」「← 先左后上」）；
+  详情页侧栏「首领路线」卡片默认开启路线叠加，起始门自动跟随外层「初始位置」筛选，
+  详情内可切换正/副门，并显示「一路向左，穿厅直达首领」等口诀与双门远近提示。
 - 抢蛋拆成两个页面：`#/egg` 是「抢蛋大作战」说明页（图例、用法、地图入口），
   `#/egg-map` 是「抢蛋大作战 · 地图」——不含说明，只有一行筛选条和结果卡片。
 - 后端接口 `GET /api/v1/egg-maps`；地图页筛选条是 ALL/当前/历史、失落地宫（ALL/S1/S2，S2=晶矿洞/潮汐）、

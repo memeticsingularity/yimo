@@ -302,6 +302,27 @@ export interface EggLegacyMap {
   points: EggPoint[]
 }
 
+export interface EggRouteStep {
+  dir: string
+  m: number
+}
+
+/** 由 scripts/build-egg-boss-routes.py 生成的「入口门 → 首领房」最短步行路线。 */
+export interface EggBossRoute {
+  gate: 'main' | 'sub'
+  distanceM: number
+  otherDistanceM: number
+  closer: boolean
+  tip: string
+  /** 出门第一段方向（左/右/上/下/左上…），用于列表卡片箭头 */
+  entryDir: string
+  /** 列表卡片用的超短开局标签（如「一路向左」「先左后上」） */
+  shortTip: string
+  /** 1024×1024 画布坐标折线 */
+  path: [number, number][]
+  steps: EggRouteStep[]
+}
+
 export interface EggMap {
   id: string
   code: string
@@ -314,6 +335,7 @@ export interface EggMap {
   pointCount: number
   points: EggPoint[]
   legacy?: EggLegacyMap
+  bossRoutes?: Partial<Record<'main' | 'sub', EggBossRoute>>
 }
 
 export interface EggMapData {

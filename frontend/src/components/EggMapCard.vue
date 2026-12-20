@@ -5,6 +5,7 @@ import {
   assetUrl,
   categoryIconUrl,
   difficultyBadge,
+  directionArrow,
   gatePreviewStyle,
   mapImageUrl,
   type GateSide,
@@ -14,7 +15,8 @@ import {
  * 抢蛋地图结果卡片。
  *
  * 缩略图会按「初始位置」选中的门取景，门标固定在卡片中央；
- * 右上角有首领标识，右下角优先显示「上次查看」，其次历史状态、最后是门距。
+ * 右上角有首领标识，右下角优先显示「上次查看」，其次历史状态、最后是门距；
+ * 首领图左下角按当前视角门显示开局方向箭头与简短走法。
  */
 const props = defineProps<{
   map: EggMap
@@ -25,6 +27,7 @@ const props = defineProps<{
 const emit = defineEmits<{ open: [map: EggMap] }>()
 
 const hasBoss = computed(() => props.map.points.some((point) => point.category === '首领'))
+const bossRoute = computed(() => props.map.bossRoutes?.[props.gate])
 const previewStyle = computed(() => gatePreviewStyle(props.map, props.gate))
 const gateIcon = computed(() =>
   assetUrl(props.gate === 'main' ? 'egg/icons/main-gate.webp' : 'egg/icons/sub-gate.webp'),
@@ -67,6 +70,16 @@ const status = computed(() => {
     <span v-if="hasBoss" class="egg-card-boss" title="本图有首领">
       <img :src="categoryIconUrl('首领')" alt="" aria-hidden="true" draggable="false" />
       首领
+    </span>
+    <span
+      v-if="bossRoute"
+      class="egg-card-route"
+      :class="{ 'egg-card-route-near': bossRoute.closer }"
+      :title="bossRoute.tip"
+    >
+      <span class="egg-card-route-arrow" aria-hidden="true">{{ directionArrow(bossRoute.entryDir) }}</span>
+      <span>{{ bossRoute.shortTip }}</span>
+      <span v-if="bossRoute.closer" class="egg-card-route-near-tag">近</span>
     </span>
     <span v-if="status" class="egg-card-chip">{{ status }}</span>
   </button>
@@ -156,6 +169,47 @@ const status = computed(() => {
   width: 17px;
   height: 17px;
   object-fit: contain;
+}
+
+.egg-card-route {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 130px);
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 122, 110, 0.42);
+  background: rgba(28, 8, 10, 0.84);
+  color: #ffd4cf;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  backdrop-filter: blur(3px);
+}
+
+.egg-card-route-near {
+  border-color: rgba(255, 150, 110, 0.72);
+  background: rgba(62, 22, 18, 0.88);
+}
+
+.egg-card-route-arrow {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.egg-card-route-near-tag {
+  margin-left: 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(255, 214, 170, 0.22);
+  color: #ffe3c2;
+  font-size: 10px;
+  font-weight: 800;
 }
 
 .egg-card-chip {

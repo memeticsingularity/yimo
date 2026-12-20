@@ -14,15 +14,18 @@ import {
   pointTitle,
   qualityColor,
   type FloorFilter,
+  type GateSide,
 } from '@/utils/egg'
 
 /**
  * 全屏地图详情：底图 + 点位标记、拖拽/缩放、类别图层、
- * 宝箱品质/楼层筛选、新版/旧版点位切换与完成标记。
+ * 宝箱品质/楼层筛选、新版/旧版点位切换、完成标记与首领路线叠加。
  */
 const props = defineProps<{
   map: EggMap
   categories: EggCategory[]
+  /** 外层列表「初始位置」筛选，进入详情时作为首领路线的默认起点 */
+  initialGate?: GateSide
 }>()
 
 const emit = defineEmits<{ close: [] }>()
@@ -47,6 +50,8 @@ const legacyOn = ref(false)
 const visible = ref<string[]>([])
 const chestQuality = ref(5)
 const floor = ref<FloorFilter>('all')
+const routeGate = ref<GateSide>(props.initialGate ?? 'main')
+const showBossRoute = ref(true)
 const selected = ref<EggPoint | null>(null)
 const progress = ref<Set<string>>(loadProgress())
 const zoom = ref(MIN_ZOOM)
@@ -131,6 +136,35 @@ const canvasStyle = computed(() => ({
 }))
 
 const mapPixelated = computed(() => stageWidth.value * zoom.value > 1024 * 1.02)
+
+const hasBossRoutes = computed(() => Boolean(props.map.bossRoutes?.main || props.map.bossRoutes?.sub))
+const activeRoute = computed(() => props.map.bossRoutes?.[routeGate.value])
+/** 旧版点位没有首领且门坐标不同，切到旧版时自动收起新版路线，避免错位 */
+const visibleRoute = computed(() =>
+  showBossRoute.value && !legacyOn.value ? activeRoute.value : undefined,
+)
+const routePolyline = computed(
+  () => visibleRoute.value?.path.map(([x, y]) => `${x},${y}`).join(' ') ?? '',
+)
+const routeStart = computed(() => visibleRoute.value?.path[0])
+const routeEnd = computed(() => {
+  const path = visibleRoute.value?.path
+  return path && path.length > 0 ? path[path.length - 1] : undefined
+})
+const routeStepsText = computed(() => {
+  const steps = activeRoute.value?.steps ?? []
+  const head = steps.slice(0, 7).map((step) => step.dir).join(' → ')
+  return steps.length > 7 ? `${head} → …` : head
+})
+
+watch(
+  () => props.initialGate,
+  (gate) => {
+    if (gate && props.map.bossRoutes?.[gate]) {
+      routeGate.value = gate
+    }
+  },
+)
 
 function resetView() {
   zoom.value = MIN_ZOOM
@@ -339,6 +373,47 @@ onBeforeUnmount(() => {
                   draggable="false"
                   @error="mapError = true"
                 />
+                <svg
+                  v-if="visibleRoute"
+                  class="egg-route-svg"
+                  viewBox="0 0 1024 1024"
+                  aria-hidden="true"
+                >
+                  <polyline
+                    :points="routePolyline"
+                    fill="none"
+                    stroke="rgba(30, 12, 14, 0.82)"
+                    :stroke-width="7 / zoom"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                  />
+                  <polyline
+                    :points="routePolyline"
+                    fill="none"
+                    stroke="#ff7a6e"
+                    :stroke-width="4.5 / zoom"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                  />
+                  <circle
+                    v-if="routeStart"
+                    :cx="routeStart[0]"
+                    :cy="routeStart[1]"
+                    :r="9 / zoom"
+                    :fill="routeGate === 'sub' ? '#d26dff' : '#7c9cff'"
+                    stroke="#ffffff"
+                    :stroke-width="2.5 / zoom"
+                  />
+                  <circle
+                    v-if="routeEnd"
+                    :cx="routeEnd[0]"
+                    :cy="routeEnd[1]"
+                    :r="13 / zoom"
+                    fill="none"
+                    stroke="#ff7a6e"
+                    :stroke-width="3 / zoom"
+                  />
+                </svg>
                 <button
                   v-for="marker in markers"
                   :key="`${marker.point.id}`"
@@ -401,6 +476,62 @@ onBeforeUnmount(() => {
           </section>
 
           <aside class="egg-detail-side">
+            <section v-if="hasBossRoutes" class="egg-side-panel egg-route-panel">
+              <div class="egg-side-head">
+                <h3>首领路线</h3>
+                <button
+                  type="button"
+                  class="egg-route-switch"
+                  :class="{ 'egg-route-switch-on': showBossRoute && !legacyOn }"
+                  role="switch"
+                  :aria-checked="showBossRoute && !legacyOn"
+                  :disabled="legacyOn"
+                  @click="showBossRoute = !showBossRoute"
+                >
+                  <span class="egg-route-switch-knob" aria-hidden="true"></span>
+                  <span>{{ legacyOn ? '旧版不可用' : showBossRoute ? '已显示' : '已隐藏' }}</span>
+                </button>
+              </div>
+
+              <div class="egg-route-controls">
+                <div class="egg-mini-chips" role="group" aria-label="路线起始门">
+                  <button
+                    v-for="option in (['main', 'sub'] as const)"
+                    :key="option"
+                    type="button"
+                    class="egg-mini-chip"
+                    :class="{ 'egg-mini-chip-active': routeGate === option }"
+                    :aria-pressed="routeGate === option"
+                    @click="routeGate = option"
+                  >
+                    {{ option === 'main' ? '正门' : '副门' }}
+                    <span v-if="map.bossRoutes?.[option]?.closer" class="egg-route-near">更近</span>
+                  </button>
+                </div>
+                <button
+                  v-if="initialGate && routeGate !== initialGate"
+                  type="button"
+                  class="egg-link-button"
+                  @click="routeGate = initialGate"
+                >
+                  跟随列表（{{ initialGate === 'main' ? '正门' : '副门' }}）
+                </button>
+              </div>
+
+              <template v-if="activeRoute">
+                <p class="egg-route-tip">💡 {{ activeRoute.tip }}</p>
+                <p class="egg-route-meta" :class="{ 'egg-route-meta-warn': !activeRoute.closer }">
+                  {{
+                    activeRoute.closer
+                      ? '本门离首领更近，可优先考虑直冲首领'
+                      : '另一扇门离首领更近，直奔首领注意遭遇'
+                  }}
+                </p>
+                <p v-if="routeStepsText" class="egg-route-steps">行进方向：{{ routeStepsText }}</p>
+                <p v-if="legacyOn" class="egg-side-hint">当前为旧版点位视图，切回「新版点位」即可查看首领路线。</p>
+              </template>
+            </section>
+
             <section v-if="selected" class="egg-side-panel egg-point-panel">
               <div class="egg-point-head">
                 <img
@@ -702,6 +833,15 @@ onBeforeUnmount(() => {
   image-rendering: pixelated;
 }
 
+/* 首领路线叠加层：随底图一起平移缩放，但线宽/端点按 1/zoom 补偿保持清晰 */
+.egg-route-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .egg-marker {
   position: absolute;
   display: flex;
@@ -883,6 +1023,97 @@ onBeforeUnmount(() => {
   font-size: 14px;
   font-weight: 800;
   color: #b08a2f;
+}
+
+/* 首领路线面板 */
+.egg-route-panel {
+  border-color: rgba(255, 122, 110, 0.38);
+}
+
+.egg-route-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 2px 10px 2px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--egg-line);
+  background: #f1f5f4;
+  color: #6f8a92;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.egg-route-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.egg-route-switch-knob {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(20, 55, 64, 0.22);
+  transition: transform 0.16s ease;
+}
+
+.egg-route-switch-on {
+  border-color: transparent;
+  background: #ff7a6e;
+  color: #3d0f0c;
+}
+
+.egg-route-switch-on .egg-route-switch-knob {
+  transform: translateX(3px);
+}
+
+.egg-route-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.egg-route-near {
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(23, 63, 75, 0.1);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.egg-route-tip {
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #fff3f1;
+  color: #8c312b;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.egg-route-meta {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #48656d;
+}
+
+.egg-route-meta-warn {
+  color: #b0563f;
+}
+
+.egg-route-steps {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #7a939b;
 }
 
 .egg-side-status {
