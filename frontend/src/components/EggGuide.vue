@@ -54,8 +54,9 @@ const totalPoints = computed(() =>
         (sum, map) => sum + (map.pointCount ?? map.points.length),
         0,
       )
-    : null,
+  : null,
 )
+const s2Count = computed(() => data.value?.current.filter((map) => map.tide).length ?? null)
 </script>
 
 <template>
@@ -121,6 +122,10 @@ const totalPoints = computed(() =>
         <p class="egg-guide-stats">
           当前轮换 {{ data?.current.length ?? '—' }} 张 · 历史 {{ data?.historical.length ?? '—' }} 张 · 共
           {{ totalPoints ?? '—' }} 个点位
+        </p>
+        <p class="egg-guide-note">
+          失落地宫：S1 没有名字；S2 赛季新增的地图叫「晶矿洞」，就是带潮汐标记的
+          {{ s2Count ?? '—' }} 张图（筛选条里用 S2 表示）。
         </p>
       </section>
     </div>
@@ -394,9 +399,11 @@ const totalPoints = computed(() =>
 }
 
 .egg-guide-stats,
-.egg-guide-hint {
+.egg-guide-hint,
+.egg-guide-note {
   margin: 10px 0 0;
   font-size: 12px;
+  line-height: 1.6;
   color: #5d7a82;
 }
 

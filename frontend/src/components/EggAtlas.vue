@@ -7,6 +7,7 @@ import {
   assetUrl,
   categoryIconUrl,
   difficultyBadge,
+  dungeonSeason,
   gatePreviewStyle,
   mapImageUrl,
   relativeDirections,
@@ -24,6 +25,7 @@ const scope = ref<'all' | 'current' | 'historical'>('all')
 const gate = ref<GateSide>('main')
 const difficulty = ref('')
 const direction = ref('')
+const dungeonFilter = ref<'all' | 's1' | 's2'>('all')
 const bossFilter = ref<'all' | 'yes' | 'no'>('all')
 const page = ref(1)
 const lastViewed = ref('')
@@ -51,6 +53,9 @@ const filteredMaps = computed(() =>
     if (direction.value && !relativeDirections(map, gate.value).includes(direction.value)) {
       return false
     }
+    if (dungeonFilter.value !== 'all' && dungeonSeason(map) !== dungeonFilter.value) {
+      return false
+    }
     if (bossFilter.value === 'yes' && !hasBoss(map)) {
       return false
     }
@@ -76,8 +81,13 @@ const bossOptions = [
   { value: 'yes' as const, label: '有' },
   { value: 'no' as const, label: '无' },
 ]
+const dungeonOptions = [
+  { value: 'all' as const, label: 'ALL' },
+  { value: 's1' as const, label: 'S1' },
+  { value: 's2' as const, label: 'S2' },
+]
 
-watch([scope, gate, difficulty, direction, bossFilter], () => {
+watch([scope, gate, difficulty, direction, dungeonFilter, bossFilter], () => {
   page.value = 1
 })
 
@@ -118,6 +128,7 @@ function resetFilters() {
   gate.value = 'main'
   difficulty.value = ''
   direction.value = ''
+  dungeonFilter.value = 'all'
   bossFilter.value = 'all'
 }
 
@@ -163,7 +174,23 @@ onMounted(() => {
         </button>
       </div>
 
-      <span class="egg-filter-divider" aria-hidden="true"></span>
+
+      <div class="egg-filter-group">
+        <span class="egg-filter-label">失落地宫</span>
+        <button
+          v-for="option in dungeonOptions"
+          :key="option.value"
+          type="button"
+          class="egg-filter-chip"
+          :class="{ 'egg-filter-chip-active': dungeonFilter === option.value }"
+          :aria-pressed="dungeonFilter === option.value"
+          :title="option.value === 's2' ? 'S2：晶矿洞（潮汐图）' : undefined"
+          @click="dungeonFilter = option.value"
+        >
+          {{ option.label }}
+        </button>
+      </div>
+
 
       <div class="egg-filter-group">
         <span class="egg-filter-label">初始位置</span>
@@ -187,7 +214,6 @@ onMounted(() => {
         </button>
       </div>
 
-      <span class="egg-filter-divider" aria-hidden="true"></span>
 
       <div class="egg-filter-group">
         <span class="egg-filter-label">{{ gate === 'main' ? '副门相对位置' : '正门相对位置' }}</span>
@@ -204,7 +230,6 @@ onMounted(() => {
         </button>
       </div>
 
-      <span class="egg-filter-divider" aria-hidden="true"></span>
 
       <div class="egg-filter-group">
         <span class="egg-filter-label">难度</span>
@@ -221,7 +246,6 @@ onMounted(() => {
         </button>
       </div>
 
-      <span class="egg-filter-divider" aria-hidden="true"></span>
 
       <div class="egg-filter-group">
         <span class="egg-filter-label">首领</span>
@@ -357,13 +381,6 @@ onMounted(() => {
   gap: 6px;
 }
 
-.egg-filter-divider {
-  flex: 0 0 auto;
-  width: 1px;
-  height: 18px;
-  background: rgba(255, 255, 255, 0.16);
-}
-
 .egg-filter-label {
   font-size: 12px;
   font-weight: 600;
@@ -374,7 +391,7 @@ onMounted(() => {
 
 .egg-filter-chip {
   min-height: 30px;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.05);
@@ -611,8 +628,5 @@ onMounted(() => {
     padding: 10px;
   }
 
-  .egg-filter-divider {
-    display: none;
-  }
 }
 </style>

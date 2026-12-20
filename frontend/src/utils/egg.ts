@@ -81,6 +81,11 @@ export function difficultyBadge(map: Pick<EggMap, 'difficultyLabels'>): string {
   return map.difficultyLabels.join('/')
 }
 
+/** 失落地宫赛季：数据里带潮汐（tide）的是 S2 新增的「晶矿洞」，其余是 S1。 */
+export function dungeonSeason(map: Pick<EggMap, 'tide'>): 's1' | 's2' {
+  return map.tide ? 's2' : 's1'
+}
+
 export function pointKey(mapCode: string, point: EggPoint): string {
   return `${mapCode}:${point.realId ?? point.id}`
 }
