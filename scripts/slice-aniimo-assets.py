@@ -12,6 +12,14 @@ from pathlib import Path
 from PIL import Image
 
 
+def save_webp_atomic(image: Image.Image, out: Path, quality: int) -> None:
+    """先写同目录临时文件再原子替换，避免进程中断留下 0 字节损坏的 webp。"""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".tmp.webp")
+    image.save(tmp, "WEBP", quality=quality, method=4)
+    tmp.replace(out)
+
+
 def slice_icons(manifest: dict) -> tuple[int, int]:
     atlas_paths = [Path(p) for p in manifest["atlases"]]
     pages = [Image.open(p).convert("RGBA") for p in atlas_paths]
@@ -20,7 +28,7 @@ def slice_icons(manifest: dict) -> tuple[int, int]:
     for item in manifest["icons"]:
         out = Path(item["out"])
         out.parent.mkdir(parents=True, exist_ok=True)
-        if out.exists():
+        if out.exists() and out.stat().st_size > 100:
             continue
         frame = manifest["frames"][item["frame"]]
         crop = pages[frame["page"]].crop(
@@ -32,14 +40,14 @@ def slice_icons(manifest: dict) -> tuple[int, int]:
         target = item.get("size", 96)
         if canvas.width > target or canvas.height > target:
             canvas.thumbnail((target, target), Image.Resampling.LANCZOS)
-        canvas.save(out, "WEBP", quality=90, method=6)
+        save_webp_atomic(canvas, out, 90)
         sliced += 1
 
     converted = 0
     for item in manifest["images"]:
         out = Path(item["out"])
         out.parent.mkdir(parents=True, exist_ok=True)
-        if out.exists():
+        if out.exists() and out.stat().st_size > 100:
             continue
         with Image.open(item["src"]) as im:
             rgba = im.convert("RGBA")
@@ -54,7 +62,7 @@ def slice_icons(manifest: dict) -> tuple[int, int]:
                 )
                 rgba = rgba.crop(box)
             rgba.thumbnail((item.get("maxSide", 640), item.get("maxSide", 640)), Image.Resampling.LANCZOS)
-            rgba.save(out, "WEBP", quality=86, method=4)
+            save_webp_atomic(rgba, out, 86)
         converted += 1
     return sliced, converted
 

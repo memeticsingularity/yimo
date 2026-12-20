@@ -604,7 +604,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   font-size: 13px;
   font-weight: 600;
 }
-.role-pill img { width: 15px; height: 15px; filter: grayscale(1) brightness(0.45); }
+.role-pill img { width: 15px; height: 15px; opacity: 0.85; }
 
 .type-link {
   margin-top: 16px;

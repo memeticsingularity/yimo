@@ -161,6 +161,13 @@ export interface AniimoCreature {
   dexNumber: string
   dexRegion: string | null
   isSeasonNew: boolean
+  /** 地图册：风吻平原 / 潮音群岛 / 其他 */
+  album: string
+  /** 赛季典藏：S1 / S2 */
+  season: string
+  /** 是否活动/手册/传说之旅等赛季限定获取 */
+  isSeasonCollection: boolean
+  subRegions: string[]
   number: number
   aliases: string[]
   sortOrder: number

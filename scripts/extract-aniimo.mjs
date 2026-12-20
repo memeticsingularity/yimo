@@ -132,6 +132,11 @@ async function main() {
   const Na = extractJsonVar(logic, 'Na')
   const S0 = extractJsonVar(logic, 'S0')
   const Ba = extractJsonVar(logic, 'Ba')
+  const Z2 = extractJsonVar(logic, 'Z2')
+
+  // 潮音群岛（S2 地图册）的子区域；风吻平原（S1 地图册）由 Z2.mapHabitats / 其余子区域覆盖
+  const S2_SUBREGIONS = new Set(['新月海湾', '绯虹湿地', '冰风海岸', '潮岚之屿', '激流峡谷', '垂天崖瀑', '夕阳海原', '凛寒霜境'])
+  const SEASON_EVENT_RE = /同行手册|传说之旅|赛季|奇想共鸣|伊莫大发现|大发现/
 
   // 1. 下载两张 2048×2048 原始雪碧图（用 sha256 校验，与 S0.pages 对齐）
   const atlasUrls = [
@@ -269,6 +274,25 @@ async function main() {
     const defaultForm = c.forms?.find((f) => f.key === baseFormKey) ?? c.forms?.[0] ?? c
     // 照搬小程序 nu()：String(displayNumber || clientDexNumber || id).padStart(3, '0')
     const dexNumber = String(c.displayNumber || c.clientDexNumber || c.id).padStart(3, '0')
+    const habitatsAll = [...new Set((c.forms ?? []).flatMap((f) => f.habitats ?? []))]
+    const subRegions = (Z2.byCreature?.[c.id]?.mapHabitats ?? []).filter((m) => S2_SUBREGIONS.has(m))
+    const isS2 =
+      Boolean(c.isSeasonNew) ||
+      c.catalogWave === '2026-12-10' ||
+      c.dexRegion === '300301' ||
+      c.dexRegion === 'wiki-s2' ||
+      habitatsAll.some((h) => S2_SUBREGIONS.has(h))
+    // 册子归属：地图册（风吻平原 / 潮音群岛）与赛季典藏（S1 / S2 + 活动限定）
+    let album = isS2 ? '潮音群岛' : '风吻平原'
+    if (!(c.habitats ?? []).length && !(Z2.byCreature?.[c.id]?.mapHabitats ?? []).length && !isS2) {
+      album = '其他'
+    }
+    const hasEvent = Boolean(
+      c.dexRegion === '1000' ||
+        (c.forms ?? []).some((f) => f.acquisitionEvent) ||
+        SEASON_EVENT_RE.test(defaultForm.acquisitionText ?? c.acquisitionText ?? ''),
+    )
+    const season = isS2 ? 'S2' : 'S1'
     const forms = []
 
     for (const f of c.forms ?? []) {
@@ -403,6 +427,10 @@ async function main() {
       dexNumber,
       dexRegion: c.dexRegion ?? null,
       isSeasonNew: Boolean(c.isSeasonNew || c.catalogWave === '2026-12-10'),
+      album,
+      season,
+      isSeasonCollection: hasEvent,
+      subRegions: [...new Set([...subRegions, ...habitatsAll.filter((h) => S2_SUBREGIONS.has(h))])],
       number: Number(c.id),
       // 默认按展示编号升序（与小程序 Number(nu(a))-Number(nu(b)) 一致），同号时主世界排在 S2 区域之前
       sortOrder: Number(dexNumber) * 10 + (c.dexRegion ? 1 : 0),
@@ -478,13 +506,24 @@ async function main() {
   if (py.status !== 0) throw new Error('slice-aniimo-assets.py 执行失败')
 
   // 兜底：个别形态没有独立立绘时沿用基础形态立绘，避免出现破图
+  const validImage = (rel) => {
+    const p = path.join(PUBLIC_DIR, rel.replace(/^\/aniimo\//, ''))
+    return fs.existsSync(p) && fs.statSync(p).size > 100
+  }
   for (const c of creatures) {
     const fallback = `/aniimo/creatures/${formSlug(c.id, c.defaultFormKey)}.webp`
     for (const f of c.forms) {
-      if (!fs.existsSync(path.join(PUBLIC_DIR, f.image.replace(/^\/aniimo\//, '')))) {
+      if (!validImage(f.image)) {
         console.warn(`形态 ${c.id}:${f.key} 无独立立绘，回退到基础形态`)
         f.image = fallback
       }
+    }
+  }
+  // 完整性校验：所有形态立绘与头像必须存在且非 0 字节
+  for (const c of creatures) {
+    if (!validImage(c.image)) throw new Error(`导出后缺少有效立绘：${c.id} ${c.name} -> ${c.image}`)
+    for (const f of c.forms) {
+      if (!validImage(f.image)) throw new Error(`导出后缺少有效形态立绘：${c.id} ${f.key}`)
     }
   }
 
