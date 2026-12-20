@@ -114,6 +114,14 @@ export interface AniimoResearch {
   dimensions?: { heightMax: number; heightMin: number; weightMax: number; weightMin: number }
 }
 
+export interface AniimoTraversalSkill {
+  id: 'fly' | 'swim' | 'climb'
+  name: string
+  level: number
+  color: string
+  icon: string | null
+}
+
 export interface AniimoForm {
   key: string
   slug: string
@@ -130,6 +138,7 @@ export interface AniimoForm {
   skills: AniimoSkill[]
   traits: AniimoTrait[]
   explorationSkills: AniimoExplorationSkill[]
+  traversalSkills: AniimoTraversalSkill[]
   habitats: string[]
   acquisitionText: string | null
   acquisitionEvent: AniimoAcquisitionEvent | null
@@ -215,6 +224,8 @@ export interface AniimoAtlas {
   elements: AniimoElement[]
   roles: AniimoRole[]
   homeAbilities: AniimoHome[]
+  traversalAbilities: AniimoTraversalSkill[]
+  explorationSkillNames: string[]
   seasons: { key: 'S1' | 'S2'; name: string; range: string }[]
   typeChart: { elements: string[]; matrix: Record<string, Record<string, number>> }
   equipment: AniimoEquipment[]

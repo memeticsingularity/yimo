@@ -34,8 +34,13 @@ const selectedRole = ref('')
 const selectedStage = ref('')
 const selectedHabitat = ref('')
 const selectedForm = ref('')
-const selectedHome = ref<number | ''>('')
-const sortBy = ref<'number' | 'stats' | 'forms' | 'homeLevel'>('number')
+const selectedHome = ref<number | '' | undefined>('')
+const selectedTraversal = ref<'fly' | 'swim' | 'climb' | ''>('')
+const selectedExplore = ref('')
+const sortBy = ref<'number' | 'stats' | 'forms' | 'homeLevel' | 'traversalLevel'>('number')
+
+// Element Plus 的 el-select 清空时会赋 undefined，统一转成 '' 避免严格比较把全部数据过滤掉
+const activeHomeId = computed(() => (typeof selectedHome.value === 'number' ? selectedHome.value : null))
 
 // 视图自适应分页：列数随容器宽度、行数随视口高度自动计算，也可手动指定行数
 const gridEl = ref<HTMLElement | null>(null)
@@ -118,6 +123,9 @@ function mergedBadges(form: AniimoForm): MergedBadge[] {
   for (const r of form.roles) {
     result.push({ key: `role-${r}`, name: r, icon: roleIcon(r), color: '', level: null, kind: 'role' })
   }
+  for (const t of form.traversalSkills ?? []) {
+    result.push({ key: `tr-${t.id}`, name: t.name, icon: t.icon, color: t.color, level: t.level, kind: 'home' })
+  }
   return result
 }
 
@@ -132,12 +140,28 @@ function slideIndex(creature: AniimoCreature): number {
 }
 
 const selectedHomeDef = computed(() =>
-  selectedHome.value === '' ? null : (atlas.value?.homeAbilities.find((a) => a.id === selectedHome.value) ?? null),
+  activeHomeId.value === null ? null : (atlas.value?.homeAbilities.find((a) => a.id === activeHomeId.value) ?? null),
 )
+const selectedTraversalDef = computed(() =>
+  selectedTraversal.value ? (atlas.value?.traversalAbilities.find((a) => a.id === selectedTraversal.value) ?? null) : null,
+)
+const sortSkillLabel = computed(() => {
+  if (selectedHomeDef.value) return `按「${selectedHomeDef.value.name}」等级`
+  if (selectedTraversalDef.value) return `按「${selectedTraversalDef.value.name}」等级`
+  return ''
+})
 
 function homeLevelOf(form: AniimoForm): number {
-  if (selectedHome.value === '') return 0
-  return form.homes.find((h) => h.id === selectedHome.value)?.level ?? 0
+  if (activeHomeId.value === null) return 0
+  return form.homes.find((h) => h.id === activeHomeId.value)?.level ?? 0
+}
+function traversalLevelOf(form: AniimoForm): number {
+  if (!selectedTraversal.value) return 0
+  return form.traversalSkills?.find((t) => t.id === selectedTraversal.value)?.level ?? 0
+}
+function hasExploreSkill(form: AniimoForm): boolean {
+  if (!selectedExplore.value) return true
+  return form.explorationSkills.some((e) => e.name === selectedExplore.value)
 }
 
 /** 拥有满级家园技能的形态：单满级用纯色描边，多满级用 conic-gradient 按比例均分描边。 */
@@ -234,7 +258,9 @@ const filtered = computed(() => {
     if (selectedStage.value && !c.forms.some((f) => f.stage === selectedStage.value)) return false
     if (selectedHabitat.value && !c.habitats.includes(selectedHabitat.value)) return false
     if (selectedForm.value && !c.forms.some((f) => f.name === selectedForm.value)) return false
-    if (selectedHome.value !== '' && !c.forms.some((f) => f.homes.some((h) => h.id === selectedHome.value))) return false
+    if (activeHomeId.value !== null && !c.forms.some((f) => f.homes.some((h) => h.id === activeHomeId.value))) return false
+    if (selectedTraversal.value && !c.forms.some((f) => f.traversalSkills?.some((t) => t.id === selectedTraversal.value))) return false
+    if (selectedExplore.value && !c.forms.some((f) => f.explorationSkills.some((e) => e.name === selectedExplore.value))) return false
     if (!kw) return true
     const haystack = [
       c.id,
@@ -257,8 +283,12 @@ const filtered = computed(() => {
   const sorted = [...list]
   if (sortBy.value === 'stats') sorted.sort((a, b) => b.totalStats - a.totalStats || a.sortOrder - b.sortOrder)
   else if (sortBy.value === 'forms') sorted.sort((a, b) => b.formCount - a.formCount || a.sortOrder - b.sortOrder)
-  else if (sortBy.value === 'homeLevel' && selectedHome.value !== '') {
+  else if (sortBy.value === 'homeLevel' && activeHomeId.value !== null) {
     const lv = (c: AniimoCreature) => Math.max(0, ...c.forms.map((f) => homeLevelOf(f)))
+    sorted.sort((a, b) => lv(b) - lv(a) || a.sortOrder - b.sortOrder)
+  }
+  else if (sortBy.value === 'traversalLevel' && selectedTraversal.value) {
+    const lv = (c: AniimoCreature) => Math.max(0, ...c.forms.map((f) => traversalLevelOf(f)))
     sorted.sort((a, b) => lv(b) - lv(a) || a.sortOrder - b.sortOrder)
   }
   else sorted.sort((a, b) => a.sortOrder - b.sortOrder)
@@ -281,16 +311,25 @@ const displayCards = computed<CardItem[]>(() => {
       if (selectedStage.value && f.stage !== selectedStage.value) return
       if (selectedHabitat.value && !f.habitats.includes(selectedHabitat.value)) return
       if (selectedForm.value && f.name !== selectedForm.value) return
-      if (selectedHome.value !== '' && !f.homes.some((h) => h.id === selectedHome.value)) return
+      if (activeHomeId.value !== null && !f.homes.some((h) => h.id === activeHomeId.value)) return
+      if (selectedTraversal.value && !f.traversalSkills?.some((t) => t.id === selectedTraversal.value)) return
+      if (!hasExploreSkill(f)) return
       cards.push({ key: `${c.id}:${f.key}`, creature: c, form: f, formIndex: idx, multi: false })
     })
   }
   if (sortBy.value === 'stats') {
     cards.sort((a, b) => b.form.totalStats - a.form.totalStats || a.creature.sortOrder - b.creature.sortOrder || a.formIndex - b.formIndex)
-  } else if (sortBy.value === 'homeLevel' && selectedHome.value !== '') {
+  } else if (sortBy.value === 'homeLevel' && activeHomeId.value !== null) {
     cards.sort(
       (a, b) =>
         homeLevelOf(b.form) - homeLevelOf(a.form) ||
+        a.creature.sortOrder - b.creature.sortOrder ||
+        a.formIndex - b.formIndex,
+    )
+  } else if (sortBy.value === 'traversalLevel' && selectedTraversal.value) {
+    cards.sort(
+      (a, b) =>
+        traversalLevelOf(b.form) - traversalLevelOf(a.form) ||
         a.creature.sortOrder - b.creature.sortOrder ||
         a.formIndex - b.formIndex,
     )
@@ -308,7 +347,9 @@ const hasFilters = computed(
         selectedStage.value ||
         selectedHabitat.value ||
         selectedForm.value ||
-        selectedHome.value !== '',
+        activeHomeId.value !== null ||
+        selectedTraversal.value ||
+        selectedExplore.value,
     ),
 )
 
@@ -321,15 +362,32 @@ function resetFilters() {
   selectedHabitat.value = ''
   selectedForm.value = ''
   selectedHome.value = ''
-  if (sortBy.value === 'homeLevel') sortBy.value = 'number'
+  selectedTraversal.value = ''
+  selectedExplore.value = ''
+  if (sortBy.value === 'homeLevel' || sortBy.value === 'traversalLevel') sortBy.value = 'number'
 }
 
-watch([keyword, selectedAlbum, selectedElement, selectedRole, selectedStage, selectedHabitat, selectedForm, selectedHome, sortBy], () => {
-  currentPage.value = 1
-})
+watch(
+  [keyword, selectedAlbum, selectedElement, selectedRole, selectedStage, selectedHabitat, selectedForm, selectedHome, selectedTraversal, selectedExplore, sortBy],
+  () => {
+    currentPage.value = 1
+  },
+)
 watch(selectedHome, (id) => {
-  if (id !== '') sortBy.value = 'homeLevel'
-  else if (sortBy.value === 'homeLevel') sortBy.value = 'number'
+  if (typeof id === 'number') {
+    selectedTraversal.value = ''
+    sortBy.value = 'homeLevel'
+  } else if (sortBy.value === 'homeLevel') {
+    sortBy.value = 'number'
+  }
+})
+watch(selectedTraversal, (id) => {
+  if (id) {
+    selectedHome.value = ''
+    sortBy.value = 'traversalLevel'
+  } else if (sortBy.value === 'traversalLevel') {
+    sortBy.value = 'number'
+  }
 })
 watch(viewMode, (mode) => {
   window.localStorage.setItem(VIEW_KEY, mode)
@@ -404,19 +462,8 @@ function jumpToCreature(id: string) {
             placeholder="搜索编号、名称、技能、特性、家园能力或分布区域…"
             class="kw-input"
           />
-          <el-select v-model="selectedStage" placeholder="全部阶段" clearable class="filter-select">
-            <el-option v-for="s in atlas.stages" :key="s" :label="s" :value="s" />
-          </el-select>
           <el-select v-model="selectedForm" placeholder="全部形态" clearable filterable class="filter-select">
             <el-option v-for="fn in atlas.formNames" :key="fn" :label="fn" :value="fn" />
-          </el-select>
-          <el-select v-model="selectedHome" placeholder="全部家园技能" clearable class="filter-select home-filter">
-            <el-option v-for="ha in atlas.homeAbilities" :key="ha.id" :label="ha.name" :value="ha.id">
-              <span class="home-select-opt">
-                <i :style="{ background: ha.color }"><img v-if="ha.icon" :src="ha.icon" :alt="ha.name" /></i>
-                {{ ha.name }}
-              </span>
-            </el-option>
           </el-select>
           <el-select v-model="selectedHabitat" placeholder="全部分布区域" clearable filterable class="filter-select wide">
             <el-option v-for="h in atlas.habitats" :key="h" :label="h" :value="h" />
@@ -425,11 +472,7 @@ function jumpToCreature(id: string) {
             <el-option label="按图鉴编号" value="number" />
             <el-option label="按六维总和" value="stats" />
             <el-option label="按形态数量" value="forms" />
-            <el-option
-              :label="selectedHomeDef ? `按「${selectedHomeDef.name}」等级` : '按家园技能等级（先选技能）'"
-              value="homeLevel"
-              :disabled="!selectedHomeDef"
-            />
+            <el-option v-if="sortSkillLabel" :label="sortSkillLabel" :value="activeHomeId !== null ? 'homeLevel' : 'traversalLevel'" />
           </el-select>
         </div>
 
@@ -484,6 +527,21 @@ function jumpToCreature(id: string) {
         </div>
 
         <div class="filter-row">
+          <span class="filter-label">阶段</span>
+          <div class="chip-group">
+            <button type="button" class="chip" :class="{ active: !selectedStage }" @click="selectedStage = ''">全部</button>
+            <button
+              v-for="s in atlas.stages"
+              :key="s"
+              type="button"
+              class="chip"
+              :class="{ active: selectedStage === s }"
+              @click="selectedStage = selectedStage === s ? '' : s"
+            >{{ s }}</button>
+          </div>
+        </div>
+
+        <div class="filter-row">
           <span class="filter-label">属性</span>
           <div class="chip-group">
             <button type="button" class="chip" :class="{ active: !selectedElement }" @click="selectedElement = ''">全部</button>
@@ -517,6 +575,58 @@ function jumpToCreature(id: string) {
               <img v-if="role.icon" :src="role.icon" :alt="role.name" />
               {{ role.name }}
             </button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <span class="filter-label">家园</span>
+          <div class="chip-group">
+            <button type="button" class="chip" :class="{ active: activeHomeId === null }" @click="selectedHome = ''">全部</button>
+            <button
+              v-for="ha in atlas.homeAbilities"
+              :key="ha.id"
+              type="button"
+              class="chip home-chip"
+              :class="{ active: activeHomeId === ha.id }"
+              :style="{ '--c': ha.color ?? '#7d8b99' }"
+              @click="selectedHome = activeHomeId === ha.id ? '' : ha.id"
+            >
+              <i :style="{ background: ha.color ?? '#7d8b99' }"><img v-if="ha.icon" :src="ha.icon" :alt="ha.name" /></i>
+              {{ ha.name }}
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <span class="filter-label">探索</span>
+          <div class="chip-group explore-strip">
+            <button
+              type="button"
+              class="chip"
+              :class="{ active: !selectedTraversal && !selectedExplore }"
+              @click="selectedTraversal = ''; selectedExplore = ''"
+            >全部</button>
+            <button
+              v-for="ta in atlas.traversalAbilities"
+              :key="ta.id"
+              type="button"
+              class="chip home-chip"
+              :class="{ active: selectedTraversal === ta.id }"
+              :style="{ '--c': ta.color }"
+              @click="selectedTraversal = selectedTraversal === ta.id ? '' : ta.id"
+            >
+              <i :style="{ background: ta.color }"><img v-if="ta.icon" :src="ta.icon" :alt="ta.name" /></i>
+              {{ ta.name }}
+            </button>
+            <span class="chip-divider" aria-hidden="true" />
+            <button
+              v-for="ex in atlas.explorationSkillNames"
+              :key="ex"
+              type="button"
+              class="chip"
+              :class="{ active: selectedExplore === ex }"
+              @click="selectedExplore = selectedExplore === ex ? '' : ex"
+            >{{ ex }}</button>
           </div>
         </div>
       </section>
@@ -755,6 +865,28 @@ function jumpToCreature(id: string) {
 }
 .role-chip img { width: 14px; height: 14px; opacity: 0.8; }
 .role-chip.active img { opacity: 1; filter: brightness(0) saturate(100%) invert(32%) sepia(60%) saturate(1200%) hue-rotate(185deg); }
+.home-chip i {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+.home-chip i img { width: 10px; height: 10px; object-fit: contain; filter: brightness(0) invert(1); }
+.home-chip.active {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  color: var(--c);
+}
+.explore-strip {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.explore-strip .chip { flex: 0 0 auto; }
 
 .dex-results { display: flex; flex-direction: column; gap: 12px; }
 .result-bar {

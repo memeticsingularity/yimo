@@ -134,6 +134,7 @@ async function main() {
   const Ba = extractJsonVar(logic, 'Ba')
   const Z2 = extractJsonVar(logic, 'Z2')
   const G2 = extractJsonVar(logic, 'G2')
+  const Q2 = extractJsonVar(logic, 'Q2')
 
   // 潮音群岛地图册的子区域（注意：地图册与 S1/S2 赛季是正交维度，地图可跨赛季）
   const S2_SUBREGIONS = new Set(['新月海湾', '绯虹湿地', '冰风海岸', '潮岚之屿', '激流峡谷', '垂天崖瀑', '夕阳海原', '凛寒霜境'])
@@ -248,6 +249,26 @@ async function main() {
     icon: registerPackedIcon(def.sprite, `icons/home-abilities/${def.id}.webp`, 64),
   }))
   const homeAbilityById = Object.fromEntries(homeAbilities.map((a) => [a.id, a]))
+
+  // 大世界移动能力（飞行 / 游泳 / 攀爬，Q2 表含 1–3 级等级与 static 剪影图标）
+  const TRAVERSAL_DEFS = [
+    { id: 'fly', name: '飞行', color: '#5a9fe0', file: '1echq9r0blrbw_fly.png' },
+    { id: 'swim', name: '游泳', color: '#3fb3cf', file: '1echq9r0blrbw_swim.png' },
+    { id: 'climb', name: '攀爬', color: '#b59a6d', file: '1echq9r0blrbw_climb.png' },
+  ]
+  const traversalAbilities = TRAVERSAL_DEFS.map((def) => {
+    const srcFile = path.join(staticDir, def.file)
+    const out = path.join(PUBLIC_DIR, 'icons', 'traversal', `${def.id}.webp`)
+    if (fs.existsSync(srcFile) && (!fs.existsSync(out) || fs.statSync(out).size <= 100)) {
+      if (!imageSeen.has(out)) {
+        imageSeen.add(out)
+        imageTasks.push({ src: srcFile, out, maxSide: 64 })
+      }
+    }
+    return { id: def.id, name: def.name, color: def.color, icon: `/aniimo/icons/traversal/${def.id}.webp` }
+  })
+  const traversalById = Object.fromEntries(traversalAbilities.map((a) => [a.id, a]))
+  const explorationNames = new Set()
 
   // 推荐装备：B1.records 全量导出，并从雪碧图切出高清图标
   const equipment = Object.entries(B1.records).map(([slug, item]) => {
@@ -435,11 +456,18 @@ async function main() {
           description: t.description,
           icon: exportAbilityIcon(t.icon, 'traits', t.clientFeatureId),
         })),
-        explorationSkills: (f.explorationSkills ?? []).map((e) => ({
-          name: e.name,
-          description: e.description,
-          icon: exportAbilityIcon(e.icon, 'exploration'),
-        })),
+        explorationSkills: (f.explorationSkills ?? []).map((e) => {
+          explorationNames.add(e.name)
+          return {
+            name: e.name,
+            description: e.description,
+            icon: exportAbilityIcon(e.icon, 'exploration'),
+          }
+        }),
+        traversalSkills: (Q2.byForm?.[c.id]?.[f.key] ?? []).map(({ id, level }) => {
+          const def = traversalById[id]
+          return def ? { id: def.id, name: def.name, level, color: def.color, icon: def.icon } : null
+        }).filter(Boolean),
         habitats: f.habitats ?? [],
         acquisitionText,
         acquisitionEvent: f.acquisitionEvent
@@ -621,6 +649,8 @@ async function main() {
     elements,
     roles,
     homeAbilities,
+    traversalAbilities,
+    explorationSkillNames: [...explorationNames].sort((a, b) => a.localeCompare(b, 'zh-CN')),
     seasons: [
       { key: 'S1', name: '逐风启程', range: '2026-09-16 ~ 2026-12-10' },
       { key: 'S2', name: '鸣海拾音', range: '2026-12-10 起' },

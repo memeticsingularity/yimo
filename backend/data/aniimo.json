@@ -6,7 +6,7 @@
     "packageVersion": "69",
     "clientConfigVersion": "2026-10-12",
     "typeChartVerifiedAt": "2026-09-27",
-    "extractedAt": "2026-12-20T16:27:26.813Z"
+    "extractedAt": "2026-12-20T16:36:00.664Z"
   },
   "stats": {
     "speciesCount": 139,
@@ -262,6 +262,56 @@
       "description": "擅长制香的伊莫可以在制香台进行工作。",
       "icon": "/aniimo/icons/home-abilities/1103.webp"
     }
+  ],
+  "traversalAbilities": [
+    {
+      "id": "fly",
+      "name": "飞行",
+      "color": "#5a9fe0",
+      "icon": "/aniimo/icons/traversal/fly.webp"
+    },
+    {
+      "id": "swim",
+      "name": "游泳",
+      "color": "#3fb3cf",
+      "icon": "/aniimo/icons/traversal/swim.webp"
+    },
+    {
+      "id": "climb",
+      "name": "攀爬",
+      "color": "#b59a6d",
+      "icon": "/aniimo/icons/traversal/climb.webp"
+    }
+  ],
+  "explorationSkillNames": [
+    "乘浪",
+    "吹风",
+    "发光照明",
+    "浮力泡泡",
+    "浮泡",
+    "高跳",
+    "钩爪",
+    "回溯",
+    "疾冲",
+    "疾行",
+    "疾行冲撞",
+    "开花",
+    "喷水",
+    "喷吐",
+    "膨胀",
+    "起飞",
+    "热蒸汽",
+    "双侧视野",
+    "水球",
+    "探查视野",
+    "头槌",
+    "头撞",
+    "寻宝",
+    "隐身",
+    "云中漂浮",
+    "扎根",
+    "照明种子",
+    "钻地"
   ],
   "seasons": [
     {
@@ -1102,6 +1152,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "云上草原",
             "迷雾森林",
@@ -1547,6 +1598,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "海角丘谷",
             "丹岩高地"
@@ -1997,6 +2049,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "狼牙岭"
           ],
@@ -2607,6 +2660,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "云上草原",
             "鸥鸣湾",
@@ -3105,6 +3159,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "海角丘谷",
             "丹岩高地"
@@ -3581,6 +3636,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "狼牙岭"
           ],
@@ -4271,6 +4327,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "狼牙岭"
           ],
@@ -4769,6 +4826,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉狼斗士：狼牙岭。 你也可以通过焚火狼进化获得它。",
           "acquisitionEvent": null,
@@ -5279,6 +5337,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "狼牙岭"
           ],
@@ -5757,6 +5816,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "狼牙岭"
           ],
@@ -6226,6 +6286,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉狼斗士：狼牙岭。 你也可以通过焚火狼进化获得它。",
           "acquisitionEvent": null,
@@ -6714,6 +6775,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉狼斗士：狼牙岭。 你也可以通过焚火狼进化获得它。",
           "acquisitionEvent": null,
@@ -7076,6 +7138,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "狱魂狼无法在野外找到。 通过焚火狼进化获得它。",
           "acquisitionEvent": null,
@@ -7492,6 +7555,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "狱魂狼无法在野外找到。 通过焚火狼进化获得它。",
           "acquisitionEvent": null,
@@ -7965,6 +8029,22 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            },
+            {
+              "id": "climb",
+              "name": "攀爬",
+              "level": 1,
+              "color": "#b59a6d",
+              "icon": "/aniimo/icons/traversal/climb.webp"
+            }
+          ],
           "habitats": [
             "云上草原",
             "鸥鸣湾",
@@ -8530,6 +8610,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "星落林"
           ],
@@ -8963,6 +9052,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "星落林"
           ],
@@ -9377,6 +9475,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "星落林"
           ],
@@ -9779,6 +9886,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉星魔师：星落林。 你也可以通过星乐蒂进化获得它。",
           "acquisitionEvent": null,
@@ -10166,6 +10274,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "云上草原",
             "鸥鸣湾",
@@ -10698,6 +10815,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "鲸落浅滩",
             "星落林"
@@ -11237,6 +11363,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "海角丘谷",
             "丹岩高地"
@@ -11973,6 +12108,15 @@
               "icon": "/aniimo/icons/exploration/a5528a380d.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "鸥鸣湾"
           ],
@@ -12459,6 +12603,15 @@
               "name": "起飞",
               "description": "进入飞行状态，让地面的攻击无法命中。被攻击时，会受到更多的伤害。",
               "icon": "/aniimo/icons/exploration/a5528a380d.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [
@@ -12956,6 +13109,15 @@
               "name": "起飞",
               "description": "进入飞行状态，让地面的攻击无法命中。被攻击时，会受到更多的伤害。",
               "icon": "/aniimo/icons/exploration/a5528a380d.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [
@@ -13639,6 +13801,15 @@
               "icon": "/aniimo/icons/exploration/a5528a380d.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "鸥鸣湾"
           ],
@@ -14075,6 +14246,15 @@
               "name": "起飞",
               "description": "进入飞行状态，让地面的攻击无法命中。被攻击时，会受到更多的伤害。",
               "icon": "/aniimo/icons/exploration/a5528a380d.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [
@@ -14525,6 +14705,15 @@
               "icon": "/aniimo/icons/exploration/a5528a380d.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "鸥鸣湾"
           ],
@@ -14947,6 +15136,15 @@
               "name": "起飞",
               "description": "进入飞行状态，让地面的攻击无法命中。被攻击时，会受到更多的伤害。",
               "icon": "/aniimo/icons/exploration/a5528a380d.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [
@@ -15388,6 +15586,7 @@
               "icon": "/aniimo/icons/exploration/a5528a380d.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉小号鸥：鸥鸣湾, 鲸落浅滩, 星落林和海角丘谷。 你也可以通过口哨鸥进化获得它。",
           "acquisitionEvent": null,
@@ -15760,6 +15959,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "鸥鸣湾"
           ],
@@ -16188,6 +16388,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "鲸落浅滩"
           ],
@@ -16625,6 +16826,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "海角丘谷",
             "丹岩高地"
@@ -17135,6 +17337,7 @@
               "icon": "/aniimo/icons/exploration/f5b2c07d67.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "鸢尾花海"
           ],
@@ -17503,6 +17706,7 @@
               "icon": "/aniimo/icons/exploration/f5b2c07d67.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -17876,6 +18080,7 @@
               "icon": "/aniimo/icons/exploration/f5b2c07d67.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "星落林"
           ],
@@ -18249,6 +18454,7 @@
               "icon": "/aniimo/icons/exploration/f5b2c07d67.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "云上草原",
             "迷雾森林",
@@ -18625,6 +18831,7 @@
               "icon": "/aniimo/icons/exploration/f5b2c07d67.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉飘飘花：鸥鸣湾, 狼牙岭, 青石台和闪电之森。",
           "acquisitionEvent": null,
@@ -18991,6 +19198,7 @@
               "icon": "/aniimo/icons/exploration/f5b2c07d67.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "雪麓草甸"
           ],
@@ -19364,6 +19572,7 @@
               "icon": "/aniimo/icons/exploration/f5b2c07d67.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "青石台",
             "狼牙岭"
@@ -19908,6 +20117,7 @@
               "icon": "/aniimo/icons/exploration/f5b2c07d67.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "鸢尾花海"
           ],
@@ -20308,6 +20518,7 @@
               "icon": "/aniimo/icons/exploration/f5b2c07d67.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -20713,6 +20924,7 @@
               "icon": "/aniimo/icons/exploration/f5b2c07d67.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "星落林"
           ],
@@ -21118,6 +21330,7 @@
               "icon": "/aniimo/icons/exploration/f5b2c07d67.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "闪电之森"
           ],
@@ -21523,6 +21736,7 @@
               "icon": "/aniimo/icons/exploration/f5b2c07d67.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉花舞兰：青石台, 闪电之森, 雪麓草甸和星落林。 你也可以通过飘飘花进化获得它。",
           "acquisitionEvent": null,
@@ -21921,6 +22135,7 @@
               "icon": "/aniimo/icons/exploration/f5b2c07d67.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "雪麓草甸"
           ],
@@ -22326,6 +22541,7 @@
               "icon": "/aniimo/icons/exploration/f5b2c07d67.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "青石台"
           ],
@@ -22867,6 +23083,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "云上草原",
             "迷雾森林",
@@ -23292,6 +23517,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "鸢尾花海"
           ],
@@ -23721,6 +23955,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "雪麓草甸"
           ],
@@ -24301,6 +24544,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "云上草原",
             "迷雾森林",
@@ -24768,6 +25020,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "鸢尾花海"
           ],
@@ -25212,6 +25473,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "雪麓草甸"
           ],
@@ -25875,6 +26145,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉莹冰龙：雪麓草甸和鸢尾花海。 你也可以通过顽皮鱼进化获得它。",
           "acquisitionEvent": null,
@@ -26363,6 +26642,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "鸢尾花海"
           ],
@@ -26858,6 +27146,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "雪麓草甸"
           ],
@@ -27353,6 +27650,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "雪麓草甸"
           ],
@@ -27935,6 +28241,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "迷雾森林"
           ],
@@ -28477,6 +28792,15 @@
               "icon": "/aniimo/icons/exploration/52f7125822.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "云上草原",
             "鸥鸣湾"
@@ -28951,6 +29275,15 @@
               "icon": "/aniimo/icons/exploration/52f7125822.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "云上草原"
           ],
@@ -29405,6 +29738,15 @@
               "icon": "/aniimo/icons/exploration/52f7125822.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "云上草原"
           ],
@@ -29844,6 +30186,15 @@
               "name": "膨胀",
               "description": "进入膨胀状态，该状态下可以跳得更高，空中时可以进行一次冲刺",
               "icon": "/aniimo/icons/exploration/52f7125822.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [
@@ -30516,6 +30867,15 @@
               "icon": "/aniimo/icons/exploration/b0cb4355cf.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "云上草原"
           ],
@@ -31018,6 +31378,15 @@
               "name": "云中漂浮",
               "description": "可以在云中自在的漂浮。",
               "icon": "/aniimo/icons/exploration/b0cb4355cf.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [
@@ -31537,6 +31906,15 @@
               "icon": "/aniimo/icons/exploration/b0cb4355cf.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉蓬蓬羊：雪麓草甸和云上草原。 你也可以通过云朵羊进化获得它。",
           "acquisitionEvent": null,
@@ -32039,6 +32417,15 @@
               "icon": "/aniimo/icons/exploration/b0cb4355cf.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "云上草原"
           ],
@@ -32522,6 +32909,15 @@
               "name": "云中漂浮",
               "description": "可以在云中自在的漂浮。",
               "icon": "/aniimo/icons/exploration/b0cb4355cf.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [
@@ -33030,6 +33426,7 @@
               "icon": "/aniimo/icons/exploration/b0cb4355cf.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉蓬蓬羊：雪麓草甸和云上草原。 你也可以通过云朵羊进化获得它。",
           "acquisitionEvent": null,
@@ -33350,6 +33747,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "眠眠羊无法在野外找到。 通过云朵羊进化获得它。",
           "acquisitionEvent": null,
@@ -33945,6 +34351,7 @@
               "icon": "/aniimo/icons/exploration/fa884dc401.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "云上草原",
             "迷雾森林",
@@ -34354,6 +34761,7 @@
               "icon": "/aniimo/icons/exploration/fa884dc401.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "鸢尾花海",
             "青石台"
@@ -34965,6 +35373,7 @@
               "icon": "/aniimo/icons/exploration/95023e32c3.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "迷雾森林"
           ],
@@ -35403,6 +35812,7 @@
               "icon": "/aniimo/icons/exploration/95023e32c3.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "鸢尾花海",
             "青石台"
@@ -35842,6 +36252,7 @@
               "icon": "/aniimo/icons/exploration/95023e32c3.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "迷雾森林"
           ],
@@ -36250,6 +36661,7 @@
               "icon": "/aniimo/icons/exploration/95023e32c3.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉巫帽草：青石台, 迷雾森林和鸢尾花海。",
           "acquisitionEvent": null,
@@ -36597,6 +37009,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "埋埋无法在野外找到。 通过走调草进化获得它。",
           "acquisitionEvent": null,
@@ -37003,6 +37416,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "埋埋无法在野外找到。 通过走调草进化获得它。",
           "acquisitionEvent": null,
@@ -37538,6 +37952,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "海角丘谷",
             "云上草原",
@@ -37957,6 +38372,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "潮花岸"
           ],
@@ -38337,6 +38753,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "鲸落浅滩"
           ],
@@ -38712,6 +39129,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "鸥鸣湾"
           ],
@@ -39270,6 +39688,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "青石台"
           ],
@@ -39686,6 +40105,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "潮花岸"
           ],
@@ -40098,6 +40518,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "鲸落浅滩"
           ],
@@ -40505,6 +40926,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "鸥鸣湾"
           ],
@@ -41041,6 +41463,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "晶壳蟹无法在野外找到。 通过花芽蟹进化获得它。",
           "acquisitionEvent": null,
@@ -41511,6 +41934,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "云上草原",
             "狼牙岭",
@@ -41849,6 +42273,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地",
             "青石台"
@@ -42191,6 +42616,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "迷雾森林",
             "青石台",
@@ -42534,6 +42960,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "鸢尾花海"
           ],
@@ -43027,6 +43454,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "狼牙岭"
           ],
@@ -43401,6 +43829,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "青石台"
           ],
@@ -43780,6 +44209,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "迷雾森林",
             "青石台",
@@ -44161,6 +44591,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉幻焰灵：狼牙岭, 青石台, 雪麓草甸和迷雾森林。 你也可以通过幽幽焰进化获得它。",
           "acquisitionEvent": null,
@@ -44682,6 +45113,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "鸢尾花海",
             "云上草原",
@@ -45153,6 +45593,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "鸢尾花海"
           ],
@@ -45635,6 +46084,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "鸢尾花海"
           ],
@@ -46117,6 +46575,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "狼牙岭",
             "闪电之森"
@@ -46736,6 +47203,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉幻翼蝶：狼牙岭和闪电之森。 你也可以通过荧粉蝶进化获得它。",
           "acquisitionEvent": null,
@@ -47228,6 +47704,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉幻翼蝶：狼牙岭和闪电之森。 你也可以通过荧粉蝶进化获得它。",
           "acquisitionEvent": null,
@@ -47734,6 +48219,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉幻翼蝶：狼牙岭和闪电之森。 你也可以通过荧粉蝶进化获得它。",
           "acquisitionEvent": null,
@@ -48240,6 +48734,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "狼牙岭",
             "闪电之森"
@@ -48768,6 +49271,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "在野外捕捉美梦蝶。",
           "acquisitionEvent": null,
@@ -49304,6 +49816,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "星落林"
           ],
@@ -49650,6 +50171,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "冰风海岸",
             "夕阳海原"
@@ -50094,6 +50624,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "凛寒霜境",
             "潮岚之屿"
@@ -50666,6 +51205,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "星落林"
           ],
@@ -51077,6 +51625,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "冰风海岸",
             "夕阳海原"
@@ -51589,6 +52146,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "可由大耳蝠（海滨形态）进化获得。",
           "acquisitionEvent": null,
@@ -52098,6 +52664,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "潮岚之屿"
           ],
@@ -52645,6 +53220,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "鸢尾花海",
             "玫瑰塔林"
@@ -53040,6 +53616,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "玫瑰塔林"
           ],
@@ -53633,6 +54210,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "鸢尾花海"
           ],
@@ -54066,6 +54644,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "鸢尾花海"
           ],
@@ -54480,6 +55059,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "鸢尾花海"
           ],
@@ -54893,6 +55473,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "玫瑰塔林"
           ],
@@ -55319,6 +55900,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉刺剑玫：玫瑰塔林和鸢尾花海。 你也可以通过小哭苞进化获得它。",
           "acquisitionEvent": null,
@@ -55663,6 +56245,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "玫瑰塔林"
           ],
@@ -56136,6 +56719,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉魅乐薇：玫瑰塔林。 你也可以通过小哭苞进化获得它。",
           "acquisitionEvent": null,
@@ -56684,6 +57268,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "玫瑰塔林"
           ],
@@ -56964,6 +57549,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "玫瑰塔林",
             "雪麓草甸"
@@ -57226,6 +57812,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "海角丘谷",
             "狼牙岭"
@@ -57479,6 +58066,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "潮花岸",
             "星落林"
@@ -57911,6 +58499,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "玫瑰塔林"
           ],
@@ -58202,6 +58791,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉吼尾蜥：玫瑰塔林。 你也可以通过拉拉蛋进化获得它。",
           "acquisitionEvent": null,
@@ -58499,6 +59089,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉吼尾蜥：玫瑰塔林。 你也可以通过拉拉蛋进化获得它。",
           "acquisitionEvent": null,
@@ -58787,6 +59378,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉吼尾蜥：玫瑰塔林。 你也可以通过拉拉蛋进化获得它。",
           "acquisitionEvent": null,
@@ -59125,6 +59717,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "鸢尾花海",
             "玫瑰塔林"
@@ -59683,6 +60284,15 @@
               "name": "起飞",
               "description": "进入飞行状态，让地面的攻击无法命中。被攻击时，会受到更多的伤害。",
               "icon": "/aniimo/icons/exploration/a5528a380d.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [
@@ -60258,6 +60868,15 @@
               "icon": "/aniimo/icons/exploration/d69e99dece.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "青石台"
           ],
@@ -60661,6 +61280,15 @@
               "icon": "/aniimo/icons/exploration/d69e99dece.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "迷雾森林"
           ],
@@ -61049,6 +61677,15 @@
               "name": "隐身",
               "description": "进入隐身状态。",
               "icon": "/aniimo/icons/exploration/d69e99dece.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [
@@ -61635,6 +62272,15 @@
               "icon": "/aniimo/icons/exploration/d69e99dece.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "青石台"
           ],
@@ -62066,6 +62712,15 @@
               "name": "隐身",
               "description": "进入隐身状态。",
               "icon": "/aniimo/icons/exploration/d69e99dece.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [
@@ -62515,6 +63170,15 @@
               "icon": "/aniimo/icons/exploration/d69e99dece.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "青石台"
           ],
@@ -62927,6 +63591,15 @@
               "name": "隐身",
               "description": "进入隐身状态。",
               "icon": "/aniimo/icons/exploration/d69e99dece.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [
@@ -63365,6 +64038,7 @@
               "icon": "/aniimo/icons/exploration/d69e99dece.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉淬刃螳螂：青石台, 闪电之森, 迷雾森林和海角丘谷。 你也可以通过幽爪镰进化获得它。",
           "acquisitionEvent": null,
@@ -63668,6 +64342,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "狼牙岭",
             "雪麓草甸"
@@ -64045,6 +64720,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "玫瑰塔林"
           ],
@@ -64558,6 +65234,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "狼牙岭",
             "雪麓草甸"
@@ -64951,6 +65628,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "玫瑰塔林"
           ],
@@ -65533,6 +66211,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "狼牙岭"
           ],
@@ -65960,6 +66639,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉霜锋狼：狼牙岭和玫瑰塔林。 你也可以通过冰刃狼进化获得它。",
           "acquisitionEvent": null,
@@ -66371,6 +67051,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "玫瑰塔林"
           ],
@@ -66835,6 +67516,15 @@
               "icon": "/aniimo/icons/exploration/185e921bb6.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "climb",
+              "name": "攀爬",
+              "level": 2,
+              "color": "#b59a6d",
+              "icon": "/aniimo/icons/traversal/climb.webp"
+            }
+          ],
           "habitats": [
             "闪电之森"
           ],
@@ -67194,6 +67884,15 @@
               "name": "高跳",
               "description": "进行一次较高的跳跃",
               "icon": "/aniimo/icons/exploration/185e921bb6.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "climb",
+              "name": "攀爬",
+              "level": 2,
+              "color": "#b59a6d",
+              "icon": "/aniimo/icons/traversal/climb.webp"
             }
           ],
           "habitats": [
@@ -67721,6 +68420,15 @@
               "icon": "/aniimo/icons/exploration/185e921bb6.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "climb",
+              "name": "攀爬",
+              "level": 3,
+              "color": "#b59a6d",
+              "icon": "/aniimo/icons/traversal/climb.webp"
+            }
+          ],
           "habitats": [
             "闪电之森"
           ],
@@ -68140,6 +68848,15 @@
               "icon": "/aniimo/icons/exploration/185e921bb6.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "climb",
+              "name": "攀爬",
+              "level": 3,
+              "color": "#b59a6d",
+              "icon": "/aniimo/icons/traversal/climb.webp"
+            }
+          ],
           "habitats": [
             "闪电之森"
           ],
@@ -68532,6 +69249,15 @@
               "name": "高跳",
               "description": "进行一次较高的跳跃",
               "icon": "/aniimo/icons/exploration/185e921bb6.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "climb",
+              "name": "攀爬",
+              "level": 3,
+              "color": "#b59a6d",
+              "icon": "/aniimo/icons/traversal/climb.webp"
             }
           ],
           "habitats": [],
@@ -68940,6 +69666,7 @@
               "icon": "/aniimo/icons/exploration/185e921bb6.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉雷光貂：闪电之森。 你也可以通过闪电貂进化获得它。",
           "acquisitionEvent": null,
@@ -69182,6 +69909,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "climb",
+              "name": "攀爬",
+              "level": 1,
+              "color": "#b59a6d",
+              "icon": "/aniimo/icons/traversal/climb.webp"
+            }
+          ],
           "habitats": [
             "闪电之森"
           ],
@@ -69463,6 +70199,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "climb",
+              "name": "攀爬",
+              "level": 1,
+              "color": "#b59a6d",
+              "icon": "/aniimo/icons/traversal/climb.webp"
+            }
+          ],
           "habitats": [
             "夕阳海原"
           ],
@@ -69843,6 +70588,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "climb",
+              "name": "攀爬",
+              "level": 1,
+              "color": "#b59a6d",
+              "icon": "/aniimo/icons/traversal/climb.webp"
+            }
+          ],
           "habitats": [
             "潮岚之屿"
           ],
@@ -70316,6 +71070,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "climb",
+              "name": "攀爬",
+              "level": 2,
+              "color": "#b59a6d",
+              "icon": "/aniimo/icons/traversal/climb.webp"
+            }
+          ],
           "habitats": [
             "闪电之森"
           ],
@@ -70664,6 +71427,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "climb",
+              "name": "攀爬",
+              "level": 2,
+              "color": "#b59a6d",
+              "icon": "/aniimo/icons/traversal/climb.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "可由击拳尾（山谷形态）进化获得。",
           "acquisitionEvent": null,
@@ -71112,6 +71884,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "climb",
+              "name": "攀爬",
+              "level": 2,
+              "color": "#b59a6d",
+              "icon": "/aniimo/icons/traversal/climb.webp"
+            }
+          ],
           "habitats": [
             "潮岚之屿"
           ],
@@ -71561,6 +72342,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "climb",
+              "name": "攀爬",
+              "level": 2,
+              "color": "#b59a6d",
+              "icon": "/aniimo/icons/traversal/climb.webp"
+            }
+          ],
           "habitats": [
             "夕阳海原"
           ],
@@ -72051,6 +72841,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "鲸落浅滩"
           ],
@@ -72401,6 +73200,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "鲸落浅滩"
           ],
@@ -72905,6 +73713,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "鲸落浅滩"
           ],
@@ -73303,6 +74120,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉泡泡獭：鲸落浅滩。 你也可以通过羞羞獭进化获得它。",
           "acquisitionEvent": null,
@@ -73918,6 +74744,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 3,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "漂漂獭无法在野外找到。 通过泡泡獭进化获得它。",
           "acquisitionEvent": null,
@@ -74382,6 +75217,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 3,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "漂漂獭无法在野外找到。 通过泡泡獭进化获得它。",
           "acquisitionEvent": null,
@@ -75025,6 +75869,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "鲸落浅滩"
           ],
@@ -75443,6 +76296,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉胖胖獭：鲸落浅滩。 你也可以通过泡泡獭进化获得它。",
           "acquisitionEvent": null,
@@ -75869,6 +76731,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "鲸落浅滩"
           ],
@@ -76326,6 +77197,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "鲸落浅滩"
           ],
@@ -76794,6 +77666,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "鲸落浅滩"
           ],
@@ -77357,6 +78230,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉星骑士：鲸落浅滩。 你也可以通过智多星进化获得它。",
           "acquisitionEvent": null,
@@ -77776,6 +78650,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "鲸落浅滩"
           ],
@@ -78178,6 +79053,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉星骑士：鲸落浅滩。 你也可以通过智多星进化获得它。",
           "acquisitionEvent": null,
@@ -78566,6 +79442,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉星骑士：鲸落浅滩。 你也可以通过智多星进化获得它。",
           "acquisitionEvent": null,
@@ -78868,6 +79745,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "青石台"
           ],
@@ -79276,6 +80154,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -79892,6 +80771,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "青石台"
           ],
@@ -80319,6 +81199,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -80754,6 +81635,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉摩托郎：青石台和丹岩高地。 你也可以通过滚滚郎进化获得它。",
           "acquisitionEvent": null,
@@ -81269,6 +82151,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "青石台"
           ],
@@ -81736,6 +82619,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉岩球郎：青石台。 你也可以通过滚滚郎进化获得它。",
           "acquisitionEvent": null,
@@ -82279,6 +83163,15 @@
               "icon": "/aniimo/icons/exploration/fa884dc401.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "雪麓草甸"
           ],
@@ -82739,6 +83632,15 @@
               "icon": "/aniimo/icons/exploration/fa884dc401.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "雪麓草甸"
           ],
@@ -83086,6 +83988,15 @@
               "name": "疾冲",
               "description": "快速前进一段距离",
               "icon": "/aniimo/icons/exploration/fa884dc401.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [],
@@ -83534,6 +84445,7 @@
               "icon": "/aniimo/icons/exploration/3d7e3a6027.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -83943,6 +84855,7 @@
               "icon": "/aniimo/icons/exploration/3d7e3a6027.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -84370,6 +85283,7 @@
               "icon": "/aniimo/icons/exploration/3d7e3a6027.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -84979,6 +85893,7 @@
               "icon": "/aniimo/icons/exploration/9f2c8d3fae.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "盔勇士无法在野外找到。 通过大眼盔进化获得它。",
           "acquisitionEvent": null,
@@ -85403,6 +86318,7 @@
               "icon": "/aniimo/icons/exploration/9f2c8d3fae.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "盔勇士无法在野外找到。 通过大眼盔进化获得它。",
           "acquisitionEvent": null,
@@ -85840,6 +86756,7 @@
               "icon": "/aniimo/icons/exploration/9f2c8d3fae.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "盔勇士无法在野外找到。 通过大眼盔进化获得它。",
           "acquisitionEvent": null,
@@ -86263,6 +87180,7 @@
               "icon": "/aniimo/icons/exploration/9f2c8d3fae.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -86649,6 +87567,7 @@
               "icon": "/aniimo/icons/exploration/9f2c8d3fae.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "盔勇士无法在野外找到。 通过大眼盔进化获得它。",
           "acquisitionEvent": null,
@@ -87001,6 +87920,7 @@
               "icon": "/aniimo/icons/exploration/3d7e3a6027.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -87420,6 +88340,7 @@
               "icon": "/aniimo/icons/exploration/3d7e3a6027.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -87852,6 +88773,7 @@
               "icon": "/aniimo/icons/exploration/3d7e3a6027.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -88325,6 +89247,7 @@
               "icon": "/aniimo/icons/exploration/2912223bad.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -88682,6 +89605,7 @@
               "icon": "/aniimo/icons/exploration/2912223bad.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -89175,6 +90099,7 @@
               "icon": "/aniimo/icons/exploration/2912223bad.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -89579,6 +90504,7 @@
               "icon": "/aniimo/icons/exploration/2912223bad.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "丹岩高地"
           ],
@@ -90135,6 +91061,15 @@
               "icon": "/aniimo/icons/exploration/2912223bad.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "丹岩高地"
           ],
@@ -90533,6 +91468,15 @@
               "name": "双侧视野",
               "description": "进入特殊的双侧视野，可以看到不一样的景色。",
               "icon": "/aniimo/icons/exploration/2912223bad.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [
@@ -91075,6 +92019,15 @@
               "icon": "/aniimo/icons/exploration/2912223bad.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 3,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "炎铠龙无法在野外找到。 通过盔面龙进化获得它。",
           "acquisitionEvent": null,
@@ -91475,6 +92428,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 3,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "炎铠龙无法在野外找到。 通过盔面龙进化获得它。",
           "acquisitionEvent": null,
@@ -91914,6 +92876,7 @@
               "icon": "/aniimo/icons/exploration/400d2bd6b4.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "玫瑰塔林"
           ],
@@ -92327,6 +93290,7 @@
               "icon": "/aniimo/icons/exploration/fa884dc401.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "玫瑰塔林"
           ],
@@ -92623,6 +93587,7 @@
               "icon": "/aniimo/icons/exploration/fa884dc401.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "玫瑰塔林"
           ],
@@ -93011,6 +93976,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "海角丘谷"
           ],
@@ -93527,6 +94493,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "海角丘谷"
           ],
@@ -94138,6 +95105,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "海角丘谷"
           ],
@@ -94561,6 +95529,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "海角丘谷"
           ],
@@ -94945,6 +95914,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉熔岩暴龙：海角丘谷。 你也可以通过炽岩龙进化获得它。",
           "acquisitionEvent": null,
@@ -95258,6 +96228,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "晶背龙无法在野外找到。 通过碎岩仔进化获得它。",
           "acquisitionEvent": null,
@@ -95822,6 +96793,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "簇晶脊龙无法在野外找到。 通过晶背龙进化获得它。",
           "acquisitionEvent": null,
@@ -96277,6 +97249,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "海角丘谷"
           ],
@@ -96713,6 +97694,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "海角丘谷"
           ],
@@ -97143,6 +98125,7 @@
               "icon": "/aniimo/icons/exploration/95023e32c3.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "潮花岸"
           ],
@@ -97678,6 +98661,7 @@
               "icon": "/aniimo/icons/exploration/95023e32c3.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "潮花岸"
           ],
@@ -98328,6 +99312,7 @@
               "icon": "/aniimo/icons/exploration/95023e32c3.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "潮花岸"
           ],
@@ -98831,6 +99816,7 @@
               "icon": "/aniimo/icons/exploration/95023e32c3.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "潮花岸"
           ],
@@ -99315,6 +100301,7 @@
               "icon": "/aniimo/icons/exploration/95023e32c3.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "潮花岸"
           ],
@@ -99782,6 +100769,7 @@
               "icon": "/aniimo/icons/exploration/95023e32c3.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在这些地区的野外捕捉吊灯水母：潮花岸。 你也可以通过灯纱水母进化获得它。",
           "acquisitionEvent": null,
@@ -100038,6 +101026,22 @@
               "name": "浮力泡泡",
               "description": "搓出一个包裹自身的大泡泡",
               "icon": "/aniimo/icons/exploration/b0cb4355cf.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            },
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
             }
           ],
           "habitats": [
@@ -100415,6 +101419,22 @@
               "icon": "/aniimo/icons/exploration/b0cb4355cf.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            },
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "潮花岸"
           ],
@@ -100756,6 +101776,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在野外捕捉贝瑟斯。",
           "acquisitionEvent": null,
@@ -101165,6 +102186,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "新月海湾",
             "绯虹湿地"
@@ -101580,6 +102610,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "新月海湾"
           ],
@@ -101967,6 +103006,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "潮岚之屿",
             "夕阳海原"
@@ -102436,6 +103484,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "新月海湾"
           ],
@@ -102905,6 +103962,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "新月海湾"
           ],
@@ -103360,6 +104426,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "潮岚之屿",
             "夕阳海原"
@@ -103869,6 +104944,15 @@
               "icon": "/aniimo/icons/exploration/400d2bd6b4.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "冰风海岸"
           ],
@@ -104250,6 +105334,15 @@
               "name": "头槌",
               "description": "使用头撞造成冲击",
               "icon": "/aniimo/icons/exploration/400d2bd6b4.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
             }
           ],
           "habitats": [
@@ -104794,6 +105887,15 @@
               "icon": "/aniimo/icons/exploration/400d2bd6b4.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "冰风海岸"
           ],
@@ -105213,6 +106315,15 @@
               "name": "头槌",
               "description": "使用头撞造成冲击",
               "icon": "/aniimo/icons/exploration/400d2bd6b4.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
             }
           ],
           "habitats": [
@@ -105650,6 +106761,15 @@
               "icon": "/aniimo/icons/exploration/400d2bd6b4.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "冰风海岸"
           ],
@@ -106080,6 +107200,15 @@
               "name": "浮泡",
               "description": "吹出一个可漂浮的大泡泡",
               "icon": "/aniimo/icons/exploration/b0cb4355cf.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
             }
           ],
           "habitats": [
@@ -106753,6 +107882,15 @@
               "icon": "/aniimo/icons/exploration/b0cb4355cf.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "新月海湾"
           ],
@@ -107324,6 +108462,15 @@
               "icon": "/aniimo/icons/exploration/b0cb4355cf.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "新月湾"
           ],
@@ -107842,6 +108989,15 @@
               "name": "浮泡",
               "description": "吹出一个可漂浮的大泡泡",
               "icon": "/aniimo/icons/exploration/b0cb4355cf.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
             }
           ],
           "habitats": [
@@ -108397,6 +109553,15 @@
               "icon": "/aniimo/icons/exploration/766ade6ef7.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "新月海湾"
           ],
@@ -108818,6 +109983,15 @@
               "name": "喷吐",
               "description": "向当前面朝方向喷出一枚随机颜色的泡泡，并在落点生成彩墨涂鸦。",
               "icon": "/aniimo/icons/exploration/766ade6ef7.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
             }
           ],
           "habitats": [
@@ -109322,6 +110496,15 @@
               "icon": "/aniimo/icons/exploration/766ade6ef7.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 3,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "新月海湾"
           ],
@@ -109824,6 +111007,15 @@
               "icon": "/aniimo/icons/exploration/766ade6ef7.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 3,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "新月海湾"
           ],
@@ -110319,6 +111511,15 @@
               "icon": "/aniimo/icons/exploration/766ade6ef7.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 3,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "潮岚之屿"
           ],
@@ -110792,6 +111993,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "冰风海岸",
             "潮岚之屿"
@@ -111211,6 +112413,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "凛寒霜境"
           ],
@@ -111743,6 +112946,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "潮岚之屿"
           ],
@@ -112220,6 +113424,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "凛寒霜境"
           ],
@@ -112644,6 +113849,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "「鸣海拾音·上」赛季成就专属奖励；本期至 2027 年 1 月 21 日 07:59，资格为Ⅰ级学员。具体成就条件以游戏内为准。",
           "acquisitionEvent": null,
@@ -113076,6 +114282,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 3,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "S2 更新后可在常驻「传说之旅·重逢之约」继续获得此前的传说伊莫。达到Ⅰ级学员后查看活动页；具体材料数量与进度以游戏内为准。",
           "acquisitionEvent": null,
@@ -113558,6 +114773,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "霹雳蜥无法在野外找到。 通过拉拉蛋进化获得它。",
           "acquisitionEvent": null,
@@ -114044,6 +115260,15 @@
               "icon": "/aniimo/icons/exploration/d69e99dece.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "电刺螳螂无法在野外找到。 通过幽爪镰进化获得它。",
           "acquisitionEvent": null,
@@ -114449,6 +115674,15 @@
               "name": "隐身",
               "description": "进入隐身状态。",
               "icon": "/aniimo/icons/exploration/d69e99dece.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 3,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [],
@@ -114918,6 +116152,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在野外捕捉小火人。",
           "acquisitionEvent": null,
@@ -115102,6 +116337,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在野外捕捉小火人。",
           "acquisitionEvent": null,
@@ -115375,6 +116611,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": null,
           "acquisitionEvent": null,
@@ -115796,6 +117033,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在野外捕捉月辉狐。",
           "acquisitionEvent": null,
@@ -116236,6 +117474,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": null,
           "acquisitionEvent": null,
@@ -116663,6 +117902,7 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "在野外捕捉日耀狮。",
           "acquisitionEvent": null,
@@ -117109,6 +118349,15 @@
               "name": "高跳",
               "description": "进行一次较高的跳跃",
               "icon": "/aniimo/icons/exploration/185e921bb6.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "climb",
+              "name": "攀爬",
+              "level": 3,
+              "color": "#b59a6d",
+              "icon": "/aniimo/icons/traversal/climb.webp"
             }
           ],
           "habitats": [],
@@ -117638,6 +118887,15 @@
               "name": "乘浪",
               "description": "进入乘浪状态",
               "icon": "/aniimo/icons/exploration/5e590c13ea.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 3,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
             }
           ],
           "habitats": [
@@ -118235,6 +119493,15 @@
               "icon": "/aniimo/icons/exploration/5e590c13ea.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 3,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "激流峡谷",
             "垂天崖瀑"
@@ -118740,6 +120007,15 @@
               "icon": "/aniimo/icons/exploration/5e590c13ea.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 3,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "垂天崖瀑"
           ],
@@ -119228,6 +120504,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "激流峡谷"
           ],
@@ -119667,6 +120952,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "凛寒霜境"
           ],
@@ -120190,6 +121484,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "激流峡谷"
           ],
@@ -120710,6 +122013,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "激流峡谷"
           ],
@@ -121191,6 +122503,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "激流峡谷"
           ],
@@ -121716,6 +123037,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "凛寒霜境"
           ],
@@ -122227,6 +123557,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "垂天崖瀑"
           ],
@@ -122701,6 +124040,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 3,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "\n蛋来源记录：虹光怪盗蝠蛋（蛋的具体获得方式及开放状态待确认）。",
           "acquisitionEvent": {
@@ -123181,6 +124529,15 @@
               "name": "水球",
               "description": "朝前方释放一个水球。",
               "icon": "/aniimo/icons/exploration/0c9cd55334.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
             }
           ],
           "habitats": [
@@ -123754,6 +125111,22 @@
               "icon": "/aniimo/icons/exploration/0c9cd55334.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            },
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "绯虹湿地"
           ],
@@ -124229,6 +125602,22 @@
               "icon": "/aniimo/icons/exploration/0c9cd55334.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            },
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "绯虹湿地"
           ],
@@ -124702,6 +126091,22 @@
               "icon": "/aniimo/icons/exploration/0c9cd55334.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            },
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "S2「地脉丰盈」限时虹光：12 月 14 日 04:00 至 12 月 21 日 03:59（北京时间），绯虹湿地、云上草原；2027 年 1 月 11 日 04:00 至 1 月 18 日 03:59 返场。需Ⅱ级学员；不代表必刷或必抓。",
           "acquisitionEvent": null,
@@ -125136,6 +126541,15 @@
               "name": "吹风",
               "description": "振翅制造矩形风场，持续5秒。",
               "icon": "/aniimo/icons/exploration/766ade6ef7.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [
@@ -125785,6 +127199,15 @@
               "icon": "/aniimo/icons/exploration/766ade6ef7.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "新月海湾"
           ],
@@ -126432,6 +127855,15 @@
               "icon": "/aniimo/icons/exploration/766ade6ef7.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "进化获得：由咕波（基础形态）进化，伊莫达到57级；消耗疾风石 ×1。\n进化还需：拥有迷瞳之魂道具。\n蛋来源记录：卓越迷瞳翼蛋（蛋的具体获得方式及开放状态待确认）。",
           "acquisitionEvent": null,
@@ -126897,6 +128329,15 @@
               "name": "吹风",
               "description": "振翅制造矩形风场，持续5秒。",
               "icon": "/aniimo/icons/exploration/766ade6ef7.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 3,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
             }
           ],
           "habitats": [
@@ -127373,6 +128814,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "绯虹湿地"
           ],
@@ -127855,6 +129297,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "潮岚之屿"
           ],
@@ -128245,6 +129688,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "凛寒霜境"
           ],
@@ -128718,6 +130162,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "绯虹湿地"
           ],
@@ -129240,6 +130685,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "潮岚之屿"
           ],
@@ -129676,6 +131122,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "凛寒霜境"
           ],
@@ -130180,6 +131627,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "绯虹湿地"
           ],
@@ -130674,6 +132122,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "绯虹湿地"
           ],
@@ -131179,6 +132628,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "绯虹湿地"
           ],
@@ -131742,6 +133200,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "绯虹湿地"
           ],
@@ -132287,6 +133754,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "绯虹湿地",
             "激流峡谷",
@@ -132781,6 +134257,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "夕阳海原"
           ],
@@ -133156,6 +134641,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "凛寒霜境"
           ],
@@ -133625,6 +135119,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "激流峡谷"
           ],
@@ -134138,6 +135633,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "可由粉团蜂（山谷形态）进化获得。",
           "acquisitionEvent": null,
@@ -134556,6 +136052,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "凛寒霜境"
           ],
@@ -135049,6 +136546,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [
             "激流峡谷"
           ],
@@ -135573,6 +137079,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "获取途径尚未公开。",
           "acquisitionEvent": null,
@@ -136113,6 +137628,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "新月海湾",
             "绯虹湿地",
@@ -136659,6 +138175,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "夕阳海原"
           ],
@@ -137108,6 +138625,7 @@
               "icon": "/aniimo/icons/exploration/07dbdfda51.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "冰风海岸"
           ],
@@ -137655,6 +139173,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "新月海湾"
           ],
@@ -138182,6 +139701,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "获取途径尚未公开。",
           "acquisitionEvent": null,
@@ -138722,6 +140242,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "夕阳海原"
           ],
@@ -139233,6 +140754,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "冰风海岸"
           ],
@@ -139751,6 +141273,15 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "新月海湾"
           ],
@@ -140182,6 +141713,15 @@
               "name": "喷水",
               "description": "持续喷水",
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
             }
           ],
           "habitats": [
@@ -140645,6 +142185,15 @@
               "icon": "/aniimo/icons/exploration/84cc1b0fdb.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "凛寒霜境"
           ],
@@ -141056,6 +142605,15 @@
               "name": "喷水",
               "description": "持续喷水",
               "icon": "/aniimo/icons/exploration/84cc1b0fdb.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
             }
           ],
           "habitats": [
@@ -141560,6 +143118,15 @@
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 3,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "新月海湾"
           ],
@@ -142037,6 +143604,15 @@
               "name": "喷水",
               "description": "持续喷水",
               "icon": "/aniimo/icons/exploration/e47691eb01.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 3,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
             }
           ],
           "habitats": [
@@ -142543,6 +144119,15 @@
               "icon": "/aniimo/icons/exploration/84cc1b0fdb.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 3,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "凛寒霜境"
           ],
@@ -143000,6 +144585,15 @@
               "name": "喷水",
               "description": "持续喷水",
               "icon": "/aniimo/icons/exploration/84cc1b0fdb.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 3,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
             }
           ],
           "habitats": [
@@ -143460,6 +145054,22 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            },
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "垂天崖瀑",
             "激流峡谷"
@@ -143890,6 +145500,22 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 1,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            },
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "垂天崖瀑"
           ],
@@ -144460,6 +146086,22 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            },
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "垂天崖瀑"
           ],
@@ -144956,6 +146598,22 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            },
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "获取途径尚未公开。",
           "acquisitionEvent": null,
@@ -145408,6 +147066,22 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            },
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "垂天崖瀑"
           ],
@@ -145916,6 +147590,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "「奇想共鸣」于11月26日更新完成后开启，至12月17日03:59结束。活动期间每天04:00有奔雷豹现身艾德尔大陆。",
           "acquisitionEvent": {
@@ -146495,6 +148170,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 2,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "可从「鸣海拾音·上」标准同行手册获得；本期至 2027 年 1 月 21 日 07:59。可由海天使（基础形态）进化获得。",
           "acquisitionEvent": null,
@@ -146888,6 +148572,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "fly",
+              "name": "飞行",
+              "level": 3,
+              "color": "#5a9fe0",
+              "icon": "/aniimo/icons/traversal/fly.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "「鸣海拾音·上」进阶同行手册的虹光冰海翼蛋可孵出闪亮之星；本期至 2027 年 1 月 21 日 07:59。后续计划于 S4 家园玩法返场。",
           "acquisitionEvent": null,
@@ -147369,6 +149062,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "可由海墩墩（基础形态）进化获得。",
           "acquisitionEvent": null,
@@ -147854,6 +149556,15 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 3,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "国服预计 12 月 18 日 10:00 开启「传说之旅·鸣海拾音」，至 2027 年 3 月 4 日 07:59；Ⅰ级学员可参加。完成「海螺同行」收集鸣海之音，制作「传说立方·鸣海螺」并进入裂隙联结。",
           "acquisitionEvent": null,
@@ -148312,6 +150023,15 @@
               "icon": "/aniimo/icons/exploration/3d161dbe0a.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [
             "夕阳海原"
           ],
@@ -148669,6 +150389,15 @@
               "name": "回溯",
               "description": "将周身区域的场景，回溯到过去。",
               "icon": "/aniimo/icons/exploration/3d161dbe0a.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 1,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
             }
           ],
           "habitats": [
@@ -149173,6 +150902,15 @@
               "icon": "/aniimo/icons/exploration/3d161dbe0a.webp"
             }
           ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
+            }
+          ],
           "habitats": [],
           "acquisitionText": "可由回音螺（基础形态）进化获得。",
           "acquisitionEvent": null,
@@ -149567,6 +151305,15 @@
               "name": "回溯",
               "description": "将周身区域的场景，回溯到过去。",
               "icon": "/aniimo/icons/exploration/3d161dbe0a.webp"
+            }
+          ],
+          "traversalSkills": [
+            {
+              "id": "swim",
+              "name": "游泳",
+              "level": 2,
+              "color": "#3fb3cf",
+              "icon": "/aniimo/icons/traversal/swim.webp"
             }
           ],
           "habitats": [
@@ -150043,6 +151790,7 @@
               "icon": "/aniimo/icons/exploration/b34ce420db.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "潮岚之屿"
           ],
@@ -150405,6 +152153,7 @@
               "icon": "/aniimo/icons/exploration/b34ce420db.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "冰风海岸",
             "潮岚之屿"
@@ -150925,6 +152674,7 @@
               "icon": "/aniimo/icons/exploration/b34ce420db.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "潮岚之屿"
           ],
@@ -151329,6 +153079,7 @@
               "icon": "/aniimo/icons/exploration/b34ce420db.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "潮岚之屿"
           ],
@@ -151847,6 +153598,7 @@
               "icon": "/aniimo/icons/exploration/b34ce420db.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "潮岚之屿"
           ],
@@ -152251,6 +154003,7 @@
               "icon": "/aniimo/icons/exploration/b34ce420db.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "S2「地脉丰盈」限时虹光：12 月 21 日 04:00 至 12 月 28 日 03:59（北京时间），潮岚之屿、海角丘谷；2027 年 1 月 11 日 04:00 至 1 月 18 日 03:59 返场。需Ⅱ级学员；不代表必刷或必抓。",
           "acquisitionEvent": null,
@@ -152695,6 +154448,7 @@
               "icon": "/aniimo/icons/exploration/4eaec88cab.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "凛寒霜境"
           ],
@@ -153203,6 +154957,7 @@
               "icon": "/aniimo/icons/exploration/4eaec88cab.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "凛寒霜境"
           ],
@@ -153603,6 +155358,7 @@
               "icon": "/aniimo/icons/exploration/4eaec88cab.webp"
             }
           ],
+          "traversalSkills": [],
           "habitats": [
             "凛寒霜境"
           ],
@@ -154099,6 +155855,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "可由火汽龟（基础形态）进化获得。",
           "acquisitionEvent": null,
@@ -154490,6 +156247,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "S2「地脉丰盈」限时虹光：1 月 4 日 04:00 至 1 月 11 日 03:59（北京时间），凛寒霜境、狼牙岭；2027 年 1 月 11 日 04:00 至 1 月 18 日 03:59 返场。需Ⅱ级学员；不代表必刷或必抓。",
           "acquisitionEvent": null,
@@ -154984,6 +156742,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "冰风海岸",
             "潮岚之屿",
@@ -155371,6 +157130,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "夕阳海原"
           ],
@@ -155768,6 +157528,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "潮岚之屿",
             "夕阳海原"
@@ -156331,6 +158092,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "夕阳海原"
           ],
@@ -156774,6 +158536,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "夕阳海原"
           ],
@@ -157229,6 +158992,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [
             "夕阳海原"
           ],
@@ -157684,6 +159448,7 @@
             }
           ],
           "explorationSkills": [],
+          "traversalSkills": [],
           "habitats": [],
           "acquisitionText": "S2「地脉丰盈」限时虹光：12 月 28 日 04:00 至 1 月 4 日 03:59（北京时间），夕阳海原、鸥鸣湾；2027 年 1 月 11 日 04:00 至 1 月 18 日 03:59 返场。需Ⅱ级学员；不代表必刷或必抓。",
           "acquisitionEvent": null,

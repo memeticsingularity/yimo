@@ -217,8 +217,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                   </div>
                 </template>
 
-                <template v-if="form.explorationSkills.length">
+                <template v-if="form.explorationSkills.length || form.traversalSkills?.length">
                   <h3 class="section-title">探索技能</h3>
+                  <div v-for="tr in form.traversalSkills" :key="tr.id" class="explore-item">
+                    <span class="trav-icon" :style="{ background: tr.color }">
+                      <img v-if="tr.icon" :src="tr.icon" :alt="tr.name" />
+                    </span>
+                    <div class="simple-row">
+                      <strong>{{ tr.name }} <em class="trav-lv">Lv.{{ tr.level }}</em></strong>
+                      <span>大世界移动能力：{{ tr.name }}等级 {{ tr.level }}，等级越高可探索的区域与移动效率越强。</span>
+                    </div>
+                  </div>
                   <div v-for="ex in form.explorationSkills" :key="ex.name" class="explore-item">
                     <img v-if="ex.icon" :src="ex.icon" :alt="ex.name" />
                     <div class="simple-row">
@@ -701,6 +710,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 }
 :global(html.dark) .explore-item { background: #26303c; }
 .explore-item img { width: 34px; height: 34px; border-radius: 8px; flex: 0 0 auto; }
+.trav-icon {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+.trav-icon img { width: 20px; height: 20px; object-fit: contain; filter: brightness(0) invert(1); }
+.trav-lv { margin-left: 4px; font-size: 11px; font-style: normal; font-weight: 800; color: #4b84c4; }
 .season-tag {
   font-size: 10px;
   font-weight: 800;

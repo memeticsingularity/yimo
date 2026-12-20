@@ -69,6 +69,10 @@ class AniimoServiceTest {
                 assertThat(form.path("homes").path(2).path("level").asInt()).isEqualTo(3);
             }
         }
+        assertThat(atlas.path("traversalAbilities")).hasSize(3);
+        JsonNode iris = service.findById("1021300");
+        assertThat(iris.path("forms").path(0).path("traversalSkills").path(0).path("id").asText()).isEqualTo("fly");
+        assertThat(iris.path("forms").path(0).path("traversalSkills").path(0).path("level").asInt()).isEqualTo(3);
         assertThat(service.findById("999999")).isNull();
     }
 
