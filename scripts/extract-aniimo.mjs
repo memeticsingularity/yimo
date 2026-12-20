@@ -283,6 +283,8 @@ async function main() {
   const creatures = []
   const allHabitats = new Set()
   const stages = new Set()
+  const formNames = new Set()
+  let maxHomeLevel = 0
 
   /** 统一导出技能 / 特性 / 探索技能图标（支持 https CDN 与 client-asset:* 两种来源）。 */
   function exportAbilityIcon(rawIcon, kind, preferredId) {
@@ -356,6 +358,7 @@ async function main() {
       const researchEntry = du[key]
       const stage = f.stage ?? c.stage ?? profile?.stage ?? null
       if (stage) stages.add(stage)
+      if (f.name) formNames.add(f.name)
       for (const h of f.habitats ?? c.habitats ?? []) allHabitats.add(h)
 
       // 立绘：优先 CDN 高清 PNG（裁透明边），其次解析 client-asset:Wiki_Aniimo_*，再退回 Ba 里的官方 webp
@@ -456,6 +459,7 @@ async function main() {
           // 未实装的黯虹形态（Umbrabow Form）在 G2 中暂无记录，沿用该伊莫基础形态的家园技能
           const list = raw?.length ? raw : (G2.byForm?.[c.id]?.[baseFormKey] ?? [])
           return list.map(({ id, level }) => {
+            if (level > maxHomeLevel) maxHomeLevel = level
             const def = homeAbilityById[id]
             return def
               ? { id: def.id, key: def.key, name: def.name, level, color: def.color, description: def.description, icon: def.icon }
@@ -606,6 +610,13 @@ async function main() {
       equipmentCount: equipment.length,
     },
     stages: [...stages],
+    formNames: [...formNames].sort((a, b) => {
+      if (a === '基础形态') return -1
+      if (b === '基础形态') return 1
+      if (/虹光/.test(a) !== /虹光/.test(b)) return /虹光/.test(a) ? 1 : -1
+      return a.localeCompare(b, 'zh-CN')
+    }),
+    maxHomeLevel,
     habitats: [...allHabitats].sort((a, b) => a.localeCompare(b, 'zh-CN')),
     elements,
     roles,

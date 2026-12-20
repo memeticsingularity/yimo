@@ -33,7 +33,9 @@ const selectedElement = ref('')
 const selectedRole = ref('')
 const selectedStage = ref('')
 const selectedHabitat = ref('')
-const sortBy = ref<'number' | 'stats' | 'forms'>('number')
+const selectedForm = ref('')
+const selectedHome = ref<number | ''>('')
+const sortBy = ref<'number' | 'stats' | 'forms' | 'homeLevel'>('number')
 
 // 视图自适应分页：列数随容器宽度、行数随视口高度自动计算，也可手动指定行数
 const gridEl = ref<HTMLElement | null>(null)
@@ -79,8 +81,77 @@ function elementIcon(name: string): string | null {
   return atlas.value?.elements.find((e) => e.name === name)?.icon ?? null
 }
 
+interface MergedBadge {
+  key: string
+  name: string
+  icon: string | null
+  color: string
+  level: number | null
+  kind: 'element' | 'home' | 'role'
+}
+
+/** 把属性、家园等级与定位合并成一行：属性若自带家园等级则直接带上数字，再追加家园独占技能与定位图标。 */
+function mergedBadges(form: AniimoForm): MergedBadge[] {
+  const result: MergedBadge[] = []
+  for (const el of form.elements) {
+    const home = form.homes.find((h) => h.name === el)
+    result.push({
+      key: `el-${el}`,
+      name: el,
+      icon: home?.icon ?? elementIcon(el),
+      color: home?.color ?? elementColor(el, atlas.value?.elements),
+      level: home?.level ?? null,
+      kind: 'element',
+    })
+  }
+  for (const h of form.homes) {
+    if (form.elements.includes(h.name)) continue
+    result.push({
+      key: `home-${h.id ?? h.key}`,
+      name: h.name,
+      icon: h.icon,
+      color: h.color ?? '#7d8b99',
+      level: h.level,
+      kind: 'home',
+    })
+  }
+  for (const r of form.roles) {
+    result.push({ key: `role-${r}`, name: r, icon: roleIcon(r), color: '', level: null, kind: 'role' })
+  }
+  return result
+}
+
 function slideIndex(creature: AniimoCreature): number {
-  return slideMap.value[creature.id] ?? 0
+  const manual = slideMap.value[creature.id]
+  if (manual !== undefined) return manual
+  if (selectedForm.value) {
+    const idx = creature.forms.findIndex((f) => f.name === selectedForm.value)
+    if (idx >= 0) return idx
+  }
+  return 0
+}
+
+const selectedHomeDef = computed(() =>
+  selectedHome.value === '' ? null : (atlas.value?.homeAbilities.find((a) => a.id === selectedHome.value) ?? null),
+)
+
+function homeLevelOf(form: AniimoForm): number {
+  if (selectedHome.value === '') return 0
+  return form.homes.find((h) => h.id === selectedHome.value)?.level ?? 0
+}
+
+/** 拥有满级家园技能的形态：单满级用纯色描边，多满级用 conic-gradient 按比例均分描边。 */
+function maxHomeBorder(form: AniimoForm): string | null {
+  if (!atlas.value || !form.homes.length) return null
+  const maxLv = atlas.value.maxHomeLevel || 4
+  const top = form.homes.filter((h) => h.level >= maxLv)
+  if (!top.length) return null
+  if (top.length === 1) return top[0]!.color ?? '#7d8b99'
+  const step = 100 / top.length
+  const stops = top
+    .map((h, i) => `${h.color ?? '#7d8b99'} ${(i * step).toFixed(2)}% ${((i + 1) * step).toFixed(2)}%`)
+    .join(', ')
+  return `conic-gradient(${stops})`
 }
 
 function setSlide(creature: AniimoCreature, index: number, manual = false) {
@@ -162,6 +233,8 @@ const filtered = computed(() => {
     if (selectedRole.value && !c.forms.some((f) => f.roles.includes(selectedRole.value))) return false
     if (selectedStage.value && !c.forms.some((f) => f.stage === selectedStage.value)) return false
     if (selectedHabitat.value && !c.habitats.includes(selectedHabitat.value)) return false
+    if (selectedForm.value && !c.forms.some((f) => f.name === selectedForm.value)) return false
+    if (selectedHome.value !== '' && !c.forms.some((f) => f.homes.some((h) => h.id === selectedHome.value))) return false
     if (!kw) return true
     const haystack = [
       c.id,
@@ -184,6 +257,10 @@ const filtered = computed(() => {
   const sorted = [...list]
   if (sortBy.value === 'stats') sorted.sort((a, b) => b.totalStats - a.totalStats || a.sortOrder - b.sortOrder)
   else if (sortBy.value === 'forms') sorted.sort((a, b) => b.formCount - a.formCount || a.sortOrder - b.sortOrder)
+  else if (sortBy.value === 'homeLevel' && selectedHome.value !== '') {
+    const lv = (c: AniimoCreature) => Math.max(0, ...c.forms.map((f) => homeLevelOf(f)))
+    sorted.sort((a, b) => lv(b) - lv(a) || a.sortOrder - b.sortOrder)
+  }
   else sorted.sort((a, b) => a.sortOrder - b.sortOrder)
   return sorted
 })
@@ -203,11 +280,20 @@ const displayCards = computed<CardItem[]>(() => {
       if (selectedRole.value && !f.roles.includes(selectedRole.value)) return
       if (selectedStage.value && f.stage !== selectedStage.value) return
       if (selectedHabitat.value && !f.habitats.includes(selectedHabitat.value)) return
+      if (selectedForm.value && f.name !== selectedForm.value) return
+      if (selectedHome.value !== '' && !f.homes.some((h) => h.id === selectedHome.value)) return
       cards.push({ key: `${c.id}:${f.key}`, creature: c, form: f, formIndex: idx, multi: false })
     })
   }
   if (sortBy.value === 'stats') {
     cards.sort((a, b) => b.form.totalStats - a.form.totalStats || a.creature.sortOrder - b.creature.sortOrder || a.formIndex - b.formIndex)
+  } else if (sortBy.value === 'homeLevel' && selectedHome.value !== '') {
+    cards.sort(
+      (a, b) =>
+        homeLevelOf(b.form) - homeLevelOf(a.form) ||
+        a.creature.sortOrder - b.creature.sortOrder ||
+        a.formIndex - b.formIndex,
+    )
   }
   return cards
 })
@@ -215,7 +301,14 @@ const displayCards = computed<CardItem[]>(() => {
 const hasFilters = computed(
   () =>
     Boolean(
-      keyword.value || selectedAlbum.value || selectedElement.value || selectedRole.value || selectedStage.value || selectedHabitat.value,
+      keyword.value ||
+        selectedAlbum.value ||
+        selectedElement.value ||
+        selectedRole.value ||
+        selectedStage.value ||
+        selectedHabitat.value ||
+        selectedForm.value ||
+        selectedHome.value !== '',
     ),
 )
 
@@ -226,10 +319,17 @@ function resetFilters() {
   selectedRole.value = ''
   selectedStage.value = ''
   selectedHabitat.value = ''
+  selectedForm.value = ''
+  selectedHome.value = ''
+  if (sortBy.value === 'homeLevel') sortBy.value = 'number'
 }
 
-watch([keyword, selectedAlbum, selectedElement, selectedRole, selectedStage, selectedHabitat, sortBy], () => {
+watch([keyword, selectedAlbum, selectedElement, selectedRole, selectedStage, selectedHabitat, selectedForm, selectedHome, sortBy], () => {
   currentPage.value = 1
+})
+watch(selectedHome, (id) => {
+  if (id !== '') sortBy.value = 'homeLevel'
+  else if (sortBy.value === 'homeLevel') sortBy.value = 'number'
 })
 watch(viewMode, (mode) => {
   window.localStorage.setItem(VIEW_KEY, mode)
@@ -307,13 +407,29 @@ function jumpToCreature(id: string) {
           <el-select v-model="selectedStage" placeholder="全部阶段" clearable class="filter-select">
             <el-option v-for="s in atlas.stages" :key="s" :label="s" :value="s" />
           </el-select>
+          <el-select v-model="selectedForm" placeholder="全部形态" clearable filterable class="filter-select">
+            <el-option v-for="fn in atlas.formNames" :key="fn" :label="fn" :value="fn" />
+          </el-select>
+          <el-select v-model="selectedHome" placeholder="全部家园技能" clearable class="filter-select home-filter">
+            <el-option v-for="ha in atlas.homeAbilities" :key="ha.id" :label="ha.name" :value="ha.id">
+              <span class="home-select-opt">
+                <i :style="{ background: ha.color }"><img v-if="ha.icon" :src="ha.icon" :alt="ha.name" /></i>
+                {{ ha.name }}
+              </span>
+            </el-option>
+          </el-select>
           <el-select v-model="selectedHabitat" placeholder="全部分布区域" clearable filterable class="filter-select wide">
             <el-option v-for="h in atlas.habitats" :key="h" :label="h" :value="h" />
           </el-select>
-          <el-select v-model="sortBy" class="filter-select sort">
+          <el-select v-model="sortBy" class="filter-select sort-wide">
             <el-option label="按图鉴编号" value="number" />
             <el-option label="按六维总和" value="stats" />
             <el-option label="按形态数量" value="forms" />
+            <el-option
+              :label="selectedHomeDef ? `按「${selectedHomeDef.name}」等级` : '按家园技能等级（先选技能）'"
+              value="homeLevel"
+              :disabled="!selectedHomeDef"
+            />
           </el-select>
         </div>
 
@@ -429,6 +545,8 @@ function jumpToCreature(id: string) {
             :key="item.key"
             type="button"
             class="dex-card"
+            :class="{ 'has-max-home': !!maxHomeBorder(item.form) }"
+            :style="{ '--home-border': maxHomeBorder(item.form) ?? 'transparent' }"
             @click="openDetail(item)"
             @mouseenter="hoveredCards.add(item.creature.id)"
             @mouseleave="hoveredCards.delete(item.creature.id)"
@@ -469,31 +587,19 @@ function jumpToCreature(id: string) {
                 </h3>
                 <span class="card-total" title="六维属性总和">⚡ {{ item.form.totalStats }}</span>
               </div>
-              <div class="card-badges">
+              <div class="card-badges merged-row">
                 <span
-                  v-for="el in item.form.elements"
-                  :key="el"
-                  class="icon-dot el"
-                  :style="{ background: elementColor(el, atlas.elements) }"
-                  :title="el"
+                  v-for="b in mergedBadges(item.form)"
+                  :key="b.key"
+                  class="home-lv"
+                  :title="b.level !== null ? `${b.name} Lv.${b.level}` : b.name"
                 >
-                  <img v-if="elementIcon(el)" :src="elementIcon(el)!" :alt="el" />
-                </span>
-                <span v-for="r in item.form.roles" :key="r" class="icon-dot role" :title="r">
-                  <img v-if="roleIcon(r)" :src="roleIcon(r)!" :alt="r" />
+                  <i :class="{ role: b.kind === 'role' }" :style="b.kind === 'role' ? undefined : { background: b.color }">
+                    <img v-if="b.icon" :src="b.icon" :alt="b.name" />
+                  </i>
+                  <b v-if="b.level !== null">{{ b.level }}</b>
                 </span>
                 <span v-if="item.form.stage" class="mini-stage">{{ item.form.stage }}</span>
-              </div>
-              <div v-if="item.form.homes.length" class="card-homes" aria-label="家园能力">
-                <span
-                  v-for="h in item.form.homes"
-                  :key="h.id ?? h.key"
-                  class="home-lv"
-                  :title="`${h.name} Lv.${h.level}`"
-                >
-                  <i :style="{ background: h.color ?? '#7d8b99' }"><img v-if="h.icon" :src="h.icon" :alt="h.name" /></i>
-                  <b>{{ h.level }}</b>
-                </span>
               </div>
               <p class="card-habitats" :title="`${item.creature.album} · ${item.form.habitats.join(' · ')}`">
                 <span class="card-album" :class="{ tidal: item.creature.album === '潮音群岛' }">{{ item.creature.album }}</span>
@@ -599,7 +705,19 @@ function jumpToCreature(id: string) {
 .kw-input { width: 340px; max-width: 100%; }
 .filter-select { width: 140px; }
 .filter-select.wide { width: 180px; }
-.filter-select.sort { width: 140px; margin-left: auto; }
+.filter-select.home-filter { width: 150px; }
+.filter-select.sort, .filter-select.sort-wide { width: 150px; }
+.filter-select.sort-wide { width: 196px; margin-left: auto; }
+.home-select-opt { display: inline-flex; align-items: center; gap: 7px; }
+.home-select-opt i {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+.home-select-opt i img { width: 10px; height: 10px; filter: brightness(0) invert(1); }
 .filter-label { flex: 0 0 auto; min-width: 42px; font-size: 13px; font-weight: 700; color: var(--el-text-color-secondary); }
 .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
@@ -669,6 +787,17 @@ function jumpToCreature(id: string) {
   text-align: left;
   cursor: pointer;
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.dex-card.has-max-home {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--el-bg-color), var(--el-bg-color)) padding-box,
+    var(--home-border) border-box;
+}
+:global(html.dark) .dex-card.has-max-home {
+  background:
+    linear-gradient(#1d2430, #1d2430) padding-box,
+    var(--home-border) border-box;
 }
 .dex-card:hover {
   transform: translateY(-3px);
@@ -808,40 +937,26 @@ function jumpToCreature(id: string) {
 }
 .card-title-row h3 small { margin-left: 4px; font-size: 11px; font-weight: 600; color: var(--el-text-color-secondary); white-space: nowrap; }
 .card-total { font-size: 12px; font-weight: 700; color: #b48a2f; white-space: nowrap; }
-.card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; }
-.icon-dot {
-  width: 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-}
-.icon-dot.el img { width: 12px; height: 12px; }
-.icon-dot.role {
-  background: var(--el-fill-color);
-  border: 1px solid var(--el-border-color-lighter);
-}
-.icon-dot.role img { width: 12px; height: 12px; opacity: 0.8; }
-.mini-stage { font-size: 11px; color: var(--el-text-color-secondary); margin-left: auto; }
-.card-homes {
+.card-badges.merged-row {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-height: 18px;
-  margin-top: 7px;
+  gap: 7px;
+  margin-top: 8px;
 }
-.home-lv { display: inline-flex; align-items: center; gap: 3px; }
+.mini-stage { font-size: 11px; color: var(--el-text-color-secondary); margin-left: auto; white-space: nowrap; }
+.home-lv { display: inline-flex; align-items: center; gap: 2px; }
 .home-lv i {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
 }
-.home-lv i img { width: 10px; height: 10px; object-fit: contain; filter: brightness(0) invert(1); }
+.home-lv i img { width: 11px; height: 11px; object-fit: contain; filter: brightness(0) invert(1); }
+.home-lv i.role { background: var(--el-fill-color); border: 1px solid var(--el-border-color-lighter); }
+.home-lv i.role img { filter: none; opacity: 0.8; }
 .home-lv b { font-size: 12px; font-weight: 800; color: var(--el-text-color-regular); font-variant-numeric: tabular-nums; }
 .card-album {
   display: inline-block;

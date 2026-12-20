@@ -209,6 +209,8 @@ export interface AniimoAtlas {
   }
   stats: { speciesCount: number; formCount: number; equipmentCount: number }
   stages: string[]
+  formNames: string[]
+  maxHomeLevel: number
   habitats: string[]
   elements: AniimoElement[]
   roles: AniimoRole[]
