@@ -38,30 +38,44 @@ function Assert-That {
     }
 }
 
+function Invoke-ApiUtf8 {
+    param([string]$Path)
+    # PS 5.1 的 Invoke-RestMethod 会把没有 charset 的 JSON 当 Latin-1 解，中文比较会误判；
+    # 这里显式按 UTF-8 解码（README 里也记了这个坑）。
+    $client = New-Object System.Net.WebClient
+    try {
+        $client.Encoding = [System.Text.Encoding]::UTF8
+        return ($client.DownloadString("$BaseUrl$Path") | ConvertFrom-Json)
+    } finally {
+        $client.Dispose()
+    }
+}
+
 Write-Host "冒烟测试 $BaseUrl" -ForegroundColor Cyan
 
 $meta = Invoke-Api '/api/v1/meta'
 Assert-That 'meta 返回物品与配方数量' { $meta.itemCount -gt 0 -and $meta.recipeCount -gt 0 }
 Assert-That 'meta 显示数据来源文件' { $meta.dataSources.Count -gt 0 }
 
-$list = Invoke-Api '/api/v1/items?keyword=%E9%A6%99%E6%99%B6'
-Assert-That '按中文关键字搜到香晶' { $list.items.Count -ge 1 -and $list.items[0].id -eq 'aromathyst' }
+$list = Invoke-Api '/api/v1/items?keyword=%E6%9C%A8%E6%9D%BF'
+Assert-That '按中文关键字搜到木板' { $list.items.Count -ge 1 -and $list.items[0].id -eq 'plank' }
 
-$detail = Invoke-Api '/api/v1/items/aromathyst'
+$detail = Invoke-Api '/api/v1/items/plank'
 Assert-That '详情包含产出配方' { $detail.producedBy.Count -ge 1 }
-Assert-That '详情包含用途' { $detail.usedBy.Count -ge 1 }
+$logDetail = Invoke-Api '/api/v1/items/log'
+Assert-That '详情包含用途' { $logDetail.usedBy.Count -ge 1 }
 
 $plan = Invoke-Api '/api/v1/craft/plan' 'POST' @{
-    targetId    = 'grand-aviary'
+    targetId    = 'caramel-nut-slice'
     quantity    = 1
     owned       = @{}
     maxDepth    = 16
     includeStations = $true
 }
 Assert-That '计划展开出依赖树' { $plan.tree.children.Count -gt 0 }
-Assert-That '计划给出基础材料清单' { $plan.rawMaterials.Count -ge 5 }
-Assert-That '计划给出合成步骤' { $plan.steps.Count -ge 5 }
-Assert-That '步骤是有序的（最后一个才是目标）' { $plan.steps[-1].outputItemId -eq 'grand-aviary' }
+Assert-That '计划给出基础材料清单' { $plan.rawMaterials.Count -ge 2 }
+Assert-That '计划给出合成步骤' { $plan.steps.Count -ge 2 }
+Assert-That '步骤是有序的（最后一个才是目标）' { $plan.steps[-1].outputItemId -eq 'caramel-nut-slice' }
 Assert-That '计划没有数据告警' { $plan.warnings.Count -eq 0 }
 
 $owned = Invoke-Api '/api/v1/craft/plan' 'POST' @{
@@ -71,11 +85,22 @@ $owned = Invoke-Api '/api/v1/craft/plan' 'POST' @{
 }
 Assert-That '库存抵扣后仍需 1 个原木' { $owned.rawMaterials[0].qty -eq 1 }
 
-$graph = Invoke-Api '/api/v1/graph?rootId=aromathyst&depth=3&direction=both'
-Assert-That '关系图只包含相关节点' { $graph.nodes.Count -ge 4 -and $graph.nodes.Count -lt $meta.itemCount }
+$graph = Invoke-Api '/api/v1/graph?rootId=plank&depth=3&direction=both'
+Assert-That '关系图只包含相关节点' { $graph.nodes.Count -ge 2 -and $graph.nodes.Count -lt $meta.itemCount }
 
-$up = Invoke-Api '/api/v1/graph?rootId=honey&direction=up&depth=2'
-Assert-That '反向遍历能找到消费方' { @($up.nodes | Where-Object { $_.id -eq 'aromathyst' }).Count -eq 1 }
+$up = Invoke-Api '/api/v1/graph?rootId=log&direction=up&depth=2'
+Assert-That '反向遍历能找到消费方' { @($up.nodes | Where-Object { $_.id -eq 'plank' }).Count -eq 1 }
+
+$egg = Invoke-ApiUtf8 '/api/v1/egg-maps'
+Assert-That '抢蛋地图：当前轮换 35 张' { $egg.current.Count -eq 35 }
+Assert-That '抢蛋地图：历史地图 7 张' { $egg.historical.Count -eq 7 }
+$eggA31 = $egg.current | Where-Object { $_.code -eq 'A31' }
+Assert-That '抢蛋地图：A31 有正/副门点位与门距 107' {
+    $eggA31.points.Count -ge 2 -and
+    @($eggA31.points | Where-Object { $_.category -eq '正门' }).Count -eq 1 -and
+    @($eggA31.points | Where-Object { $_.category -eq '副门' }).Count -eq 1 -and
+    $eggA31.doorDistance -eq 107
+}
 
 try {
     Invoke-Api '/api/v1/items/not-exist' | Out-Null

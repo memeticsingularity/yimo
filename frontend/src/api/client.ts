@@ -1,4 +1,5 @@
 import type {
+  EggMapData,
   GraphPayload,
   ItemDetail,
   ItemList,
@@ -86,6 +87,10 @@ export const api = {
 
   stations(): Promise<StationDetail[]> {
     return request<StationDetail[]>('/api/v1/stations')
+  },
+
+  eggMaps(): Promise<EggMapData> {
+    return request<EggMapData>('/api/v1/egg-maps')
   },
 
   graph(params: { rootId?: string; depth?: number; direction?: 'down' | 'up' | 'both'; limit?: number }): Promise<GraphPayload> {

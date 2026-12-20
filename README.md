@@ -50,6 +50,20 @@ yimo/
 
 ## 快速开始
 
+### 0. 一键启动（推荐）
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start-all.ps1
+# 自动打开浏览器
+powershell -ExecutionPolicy Bypass -File scripts\start-all.ps1 -Open
+# 停止本项目的 8080 / 5173 进程
+powershell -ExecutionPolicy Bypass -File scripts\stop-all.ps1
+```
+
+`start-all.ps1` 会各开一个 PowerShell 窗口跑 `dev-backend.ps1` / `dev-frontend.ps1`，
+并轮询到后端 `/api/v1/meta` 和前端首页都就绪后打印地址（最长约 150 秒）。抢蛋地图入口是
+`http://localhost:5173/#egg`。端口已在监听时会自动跳过对应端。
+
 ### 1. 后端
 
 ```powershell
@@ -87,6 +101,17 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke-test.ps1
 
 顺带一提：PS 5.1 的 `Invoke-RestMethod` 会把没有 `charset` 的 JSON 当成 Latin-1 解码，
 所以直接 `Invoke-RestMethod` 看到的中文是乱码——接口本身返回的是正确的 UTF-8 字节，浏览器与 curl 都正常。
+
+## 抢蛋大作战地图
+
+站点顶部有「产物依赖图鉴 / 抢蛋大作战」两个页签，后者也可用 hash 直达：`/#egg`。
+
+- 数据来自千岛「伊莫图鉴」小程序的 `pages/egg-atlas/*`（内置 `y0` / `P7` / `G3` 数据），
+  完整链路、字段说明和校验记录见 [docs/egg-maps.md](docs/egg-maps.md)。
+- 当前轮换 **35 张 / 7626 点位**，历史地图 **7 张 / 206 点位**；数据文件 `backend/data/egg-maps.json`
+  由 `node scripts/extract-egg-maps.mjs` 导出，底图与图标在 `frontend/public/egg/`。
+- 后端接口 `GET /api/v1/egg-maps`；前端列表页做当前/历史、正门/副门、难度、另一扇门相对方位筛选，
+  详情页支持点位图层、宝箱品质/楼层、旧版点位切换和本地点位完成标记。
 
 ## 数据怎么加
 
@@ -146,6 +171,7 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 | GET | `/api/v1/graph?rootId=&depth=&direction=down\|up\|both&limit=` | 关系图切片，不带 `rootId` 给全量图 |
 | GET | `/api/v1/items/{id}/requirements` | **反向追溯**：产物 → 设施等级 → 组件等级 → 折算房车等级，附环境 / 耗时 / 能量 |
 | GET | `/api/v1/stations` · `/api/v1/stations/{id}` | 设施与组件详情：每级解锁、所需房车等级、该级可产配方 |
+| GET | `/api/v1/egg-maps` | 抢蛋大作战地图数据：当前轮换 / 历史地图 / 点位 / 类别 |
 | POST | `/api/v1/admin/reload` | 重新装载 `backend/data`（`yimo.allow-reload=true` 时可用） |
 
 合成计划请求体：
@@ -173,23 +199,23 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 6. **步骤排序**：对「用到的配方」做拓扑排序（先做底层材料），步骤里的 `runs` 与该配方总需求一致。
 7. **子图切片**：从目标节点做定向 BFS，只返回可达节点与它们的边——这就是「过滤掉不相关内容」。
 
-## 验证记录（搭建时实际跑过的）
+## 验证记录（2026-12-20 更新）
 
 | 项目 | 结果 |
 | --- | --- |
 | `mvn test` | 23 个测试全绿（CraftPlanner 8 / GraphService 6 / DataLoader 5 / RequirementsService 3 / 上下文 1） |
-| `scripts/smoke-test.ps1` | 14 项接口断言全绿，含 404 与库存抵扣 |
+| `scripts/smoke-test.ps1` | 17 项接口断言全绿（含 3 项抢蛋地图断言与 404 检查） |
 | `npm run build`（`vue-tsc -b` + `vite build`） | 通过，产出 `frontend/dist` |
-| `npm run dev` + `/api` 代理 | `http://localhost:5173` 正常返回页面，`/api/v1/meta` 经代理可达 |
-| 真实计划（`grand-aviary` ×1） | 37 次合成 / 13 步 / 10 种基础材料 / 约 31.7 分钟，拓扑序正确 |
-| 反向追溯（`caramel-nut-slice`） | 抓夹烹饪炉 5 级 → 房车 20 级；枫糖汁来自林地 3 级 → 房车 15 级；243 秒 / 45570 能量 |
-| 组件解锁（`coconut`） | 生态模块 Lv.8 → 房车 18 级；最高房车等级取全链 max = 18 |
+| `scripts/start-all.ps1` | 后端 8080 / 前端 5173 均就绪，页面与 `/api` 代理可达 |
+| `node scripts/extract-egg-maps.mjs` | 当前 35 张 / 7626 点位，历史 7 张 / 206 点位，底图 65 张，图标 9 个 |
+| 无头 Edge 冒烟（`/#egg`） | 首屏 9 张卡片、计数 35/35；A31 详情 278 点位；历史 7/7、新手 7/35、正门+困难 6/35；无页面错误 |
 
 ## 已知边界
 
-- 数据是示例性质（`version: 0.1.0-demo`，约 30 个物品 / 19 条配方），按伊莫家园的玩法结构手写，真实数值以后续补充为准；
+- 合成数据目前是 `version: 0.2.0` 的 7 个物品 / 4 条配方，仍在补充；
 - 目前一个配方只有一个产出物，`output` 单值；多种产出需要扩展 `OutputSpec`；
 - 工作站成本只展开一层（避免「造台需要台」的无意义递归）；
 - 未做鉴权与写入接口（数据走 git，不通过 API 改）；
 - 前端首包约 1.5 MB（gzip 487 kB），因为 Element Plus 是**全量引入**；后续要瘦身可以换
   `unplugin-vue-components` 按需引入，或把 ECharts 关系图做成异步分包。
+- 抢蛋地图的触摸手势、云端轮换覆盖等边界见 [docs/egg-maps.md](docs/egg-maps.md)。

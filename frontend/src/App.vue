@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Refresh } from '@element-plus/icons-vue'
 import { ApiError, api } from '@/api/client'
 import type { GraphPayload, ItemSummary, Meta, PlanResult } from '@/api/types'
 import CraftTree from '@/components/CraftTree.vue'
+import EggAtlas from '@/components/EggAtlas.vue'
 import GraphView from '@/components/GraphView.vue'
 import MaterialTable from '@/components/MaterialTable.vue'
 import StationPanel from '@/components/StationPanel.vue'
@@ -13,6 +14,9 @@ import StockEditor from '@/components/StockEditor.vue'
 import RequirementsPanel from '@/components/RequirementsPanel.vue'
 import { categoryLabel, formatSeconds, sourceLabel, sourceTagType } from '@/utils/labels'
 
+type ModuleKey = 'craft' | 'egg'
+
+const activeModule = ref<ModuleKey>('craft')
 const meta = ref<Meta | null>(null)
 const selectedId = ref('')
 const quantity = ref(1)
@@ -33,6 +37,29 @@ const activeTab = ref('materials')
 const dark = ref(false)
 const errorMessage = ref('')
 const catalogueFilter = ref('')
+
+const moduleLogo = computed(() => (activeModule.value === 'egg' ? '🥚' : '🕯️'))
+const moduleTitle = computed(() => (activeModule.value === 'egg' ? '伊莫 · 抢蛋大作战' : '伊莫 · 产物依赖图鉴'))
+const moduleSubtitle = computed(() =>
+  activeModule.value === 'egg'
+    ? '先认地图，再找蛋和金宝箱'
+    : '输入一个产物，只保留与它相关的配方、材料与合成顺序',
+)
+
+function applyHash() {
+  activeModule.value = window.location.hash === '#egg' ? 'egg' : 'craft'
+  document.title = activeModule.value === 'egg' ? '伊莫 · 抢蛋大作战' : '伊莫 · 产物依赖图鉴'
+}
+
+function switchModule(module: ModuleKey) {
+  const target = module === 'egg' ? '#egg' : '#craft'
+  activeModule.value = module
+  if (window.location.hash !== target) {
+    window.location.hash = target
+  } else {
+    applyHash()
+  }
+}
 
 const filteredCatalogue = computed(() => {
   const keyword = catalogueFilter.value.trim().toLowerCase()
@@ -154,12 +181,18 @@ watch([selectedId, quantity, includeStations, maxDepth, owned], () => {
 })
 
 onMounted(async () => {
+  applyHash()
+  window.addEventListener('hashchange', applyHash)
   dark.value = window.localStorage.getItem('yimo-dark') === '1'
   applyDark(dark.value)
   await bootstrap()
   if (catalogue.value.length > 0) {
     selectedId.value = catalogue.value[catalogue.value.length - 1]!.id
   }
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('hashchange', applyHash)
 })
 
 watch(dark, (value) => applyDark(value))
@@ -169,21 +202,45 @@ watch(dark, (value) => applyDark(value))
   <div class="app-shell">
     <header class="app-header">
       <div class="brand">
-        <span class="logo">🕯️</span>
+        <span class="logo">{{ moduleLogo }}</span>
         <div>
-          <h1>伊莫 · 产物依赖图鉴</h1>
-          <p class="subtitle">输入一个产物，只保留与它相关的配方、材料与合成顺序</p>
+          <h1>{{ moduleTitle }}</h1>
+          <p class="subtitle">{{ moduleSubtitle }}</p>
         </div>
       </div>
       <div class="header-actions">
-        <el-tag v-if="meta" size="small" type="info" effect="plain">
+        <el-tag v-if="activeModule === 'craft' && meta" size="small" type="info" effect="plain">
           {{ meta.version }} · {{ meta.itemCount }} 物品 / {{ meta.recipeCount }} 配方
         </el-tag>
-        <el-button size="small" :icon="Refresh" @click="reloadData">重载数据</el-button>
+        <el-button v-if="activeModule === 'craft'" size="small" :icon="Refresh" @click="reloadData">
+          重载数据
+        </el-button>
         <el-switch v-model="dark" active-text="深色" />
       </div>
     </header>
 
+    <nav class="module-nav" aria-label="站点模块">
+      <button
+        type="button"
+        class="module-tab"
+        :class="{ 'module-tab-active': activeModule === 'craft' }"
+        :aria-pressed="activeModule === 'craft'"
+        @click="switchModule('craft')"
+      >
+        🧪 产物依赖图鉴
+      </button>
+      <button
+        type="button"
+        class="module-tab"
+        :class="{ 'module-tab-active': activeModule === 'egg' }"
+        :aria-pressed="activeModule === 'egg'"
+        @click="switchModule('egg')"
+      >
+        🥚 抢蛋大作战
+      </button>
+    </nav>
+
+    <template v-if="activeModule === 'craft'">
     <section class="query-bar">
       <el-select
         v-model="selectedId"
@@ -350,6 +407,9 @@ watch(dark, (value) => applyDark(value))
       <span v-if="meta">数据文件：{{ meta.dataSources.join('、') }}</span>
       <span v-if="meta && meta.warnings.length > 0" class="footer-warn">数据告警 {{ meta.warnings.length }} 条</span>
     </footer>
+    </template>
+
+    <EggAtlas v-else />
   </div>
 </template>
 
@@ -398,6 +458,41 @@ h1 {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.module-nav {
+  display: flex;
+  gap: 8px;
+  padding: 5px;
+  align-self: flex-start;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px;
+  background: var(--el-fill-color-lighter);
+}
+
+.module-tab {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--el-text-color-regular);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.module-tab:hover {
+  background: var(--el-fill-color);
+}
+
+.module-tab-active {
+  background: var(--el-bg-color);
+  color: var(--el-color-primary);
+  box-shadow: 0 2px 8px rgba(20, 40, 60, 0.1);
 }
 
 .query-bar {

@@ -260,3 +260,69 @@ export interface StationDetail {
   maxLevel: number
   levels: StationLevelDetail[]
 }
+
+// ---------- 抢蛋大作战地图（千岛「伊莫图鉴」小程序导出数据） ----------
+
+export interface EggCategory {
+  name: string
+  short: string
+  color: string
+  ink: string
+}
+
+export interface EggOption {
+  value: string
+  label: string
+}
+
+export interface EggPoint {
+  id: string | number
+  realId?: string | number
+  category: string
+  x: number
+  y: number
+  tier?: string
+  nestChance?: number
+  fixedLoot?: string[]
+  maybe?: boolean
+  prototypeId?: string
+  quality?: number
+  floor?: number
+  second?: boolean
+  portalExit?: boolean
+}
+
+export interface EggLegacyMap {
+  id: string
+  code: string
+  difficulties: string[]
+  difficultyLabels: string[]
+  image: string
+  pointCount: number
+  points: EggPoint[]
+}
+
+export interface EggMap {
+  id: string
+  code: string
+  status: 'current' | 'out' | 'unlisted'
+  difficulties: string[]
+  difficultyLabels: string[]
+  doorDistance?: number | null
+  tide?: boolean
+  image: string
+  pointCount: number
+  points: EggPoint[]
+  legacy?: EggLegacyMap
+}
+
+export interface EggMapData {
+  schemaVersion: number
+  source: string
+  extractedAt: string
+  difficultyOptions: EggOption[]
+  directionOptions: EggOption[]
+  categories: EggCategory[]
+  current: EggMap[]
+  historical: EggMap[]
+}

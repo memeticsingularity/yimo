@@ -1,0 +1,113 @@
+# 抢蛋大作战地图模块
+
+站点入口：`http://localhost:5173/#egg`（顶部「产物依赖图鉴 / 抢蛋大作战」切换）。
+
+## 1. 模块在哪
+
+在 MuMu 模拟器里，千岛 App 的实际包名是 `tech.echoing.kuril`（v6.67.0），
+「伊莫图鉴」是它的小程序容器 EchoMini 里的小程序：
+
+| 项 | 值 |
+| --- | --- |
+| 小程序 appId | `echoKA6HmUQBF9ZbO38z` |
+| 小程序包目录 | `/data/data/tech.echoing.kuril/kuril_mini_app/mini_app_run/echoKA6HmUQBF9ZbO38z/<version>/main` |
+| 列表页 | `pages/egg-atlas/index`（标题「抢蛋小抄」） |
+| 详情页 | `pages/egg-atlas/detail`（标题「抢蛋地图详情」） |
+| 数据所在 | `logic.js` 内 `y0` / `P7` / `G3` 三个 `JSON.parse` 字面量 |
+| 数据来源标注 | `y0.source = client 4157649`；`G3.source = https://map.lcx.cab/ym/index.php`（capturedAt 2026-09-23） |
+| 旧版点位 | `P7`（30 张地图，1158 个点位，`categoryCounts` 与 `mapCount` 一致） |
+
+结论：页面不是运行时由接口下发，而是整个地图库（含点位）内置在小程序包里。需要更新时重新拉包 + 重跑导出脚本即可。
+
+### 拉包命令
+
+```powershell
+adb -s 127.0.0.1:16384 root
+adb -s 127.0.0.1:16384 pull `
+  /data/data/tech.echoing.kuril/kuril_mini_app/mini_app_run/echoKA6HmUQBF9ZbO38z `
+  work/qiandao_miniapp/echoKA6HmUQBF9ZbO38z
+node scripts/extract-egg-maps.mjs
+```
+
+脚本会自动取 `work/qiandao_miniapp/echoKA6HmUQBF9ZbO38z/` 下版本号最大的目录（当前是 `69`），
+也可以 `--miniapp work/qiandao_miniapp/echoKA6HmUQBF9ZbO38z/69` 指定。
+
+## 2. 数据模型
+
+导出脚本照搬小程序的合并逻辑：
+
+- `Q6()`：把宝箱 `[id, x, y, quality, floor?]` 数组展开成点位
+  （`category=宝箱`、`id=chest-<id>`、`quality=2..5`、`floor=1/2` 表示楼上），
+  与 `points` 合并，得到最终 `points` 与 `pointCount`。
+- `Z6()`：`current` = `y0.current` 的 35 张；`historical` = `P7` 旧版地图中
+  不在当前轮换里的 7 张（A43、A44、A46、A47、A51、A52、A60），状态按 `y0.out` 标为
+  `out`（已退出轮换）/ `unlisted`（轮换待核对）。
+- 当前地图中 A31–A60 的 23 张都带 `legacy`（旧版点位），详情页可以切换查看。
+- `difficulties`：`novice / hard / nightmare / chaos`（新手 / 困难 / 噩梦 / 混沌）；
+  `A31–A40` 固定 `nightmare/chaos`，旧版 A41–A60 沿用 G3 的 difficulty。
+- 方位：`a4()` 取当前门与另一扇门的坐标差，`|dx| > 10` / `|dy| > 10` 才计入对应方向，
+  所以一张图可以同时匹配「左上」两个方向。
+- 缩略图取景：`gatePreview` 把当前视角的门放大到 `100 / 0.67 = 149.25%` 后居中。
+- 坐标范围是 1024×1024 的地图画布（点位 `x / 10.24 %`）。
+
+### 数量（2026-12-20 抽取）
+
+| 项 | 数量 |
+| --- | --- |
+| 当前轮换地图 | 35 张 / 7626 点位（基础点位 423 + 宝箱 7203） |
+| 历史地图 | 7 张 / 206 点位 |
+| 当前地图附带的旧版点位 | 23 张 |
+| 旧版数据总量 | 30 张 / 1158 点位 |
+| 地图底图 | 65 张 webp |
+| 类别图标 | 9 个 webp |
+
+类别：正门、副门、蛋巢、钥匙房、宝箱、限时挑战、传送入口、传送出口、首领。
+
+## 3. 产物与接口
+
+导出脚本输出：
+
+- `backend/data/egg-maps.json`（1.6 MB，`schemaVersion` / `source` / `extractedAt` / `categories` /
+  `difficultyOptions` / `directionOptions` / `current` / `historical`）
+- `frontend/public/egg/maps/*.webp`（35 张当前 + 23 张旧版 + 7 张历史 = 65）
+- `frontend/public/egg/icons/*.webp`（9 个）
+
+后端：
+
+- `EggMapService`：读取 `yimo.data-dir` 下的 `egg-maps.json`（按 mtime 缓存），
+  找不到文件时回落到 classpath（`mvn package` 已把 `backend/data` 打进 jar）。
+- `GET /api/v1/egg-maps`：整份返回；筛选全部在前端做。
+- 与合成数据分开装载，不进入 `GameData` 的配方图；文件里的 `version` 等字段不会覆盖配方数据版本。
+
+前端：
+
+- `frontend/src/components/EggAtlas.vue`：列表页（35 张当前 / 7 张历史切换、正门/副门、
+  难度、另一扇门的相对方位、9 张一页分页、上次查看、门距）。
+- `frontend/src/components/EggMapDetail.vue`：详情弹层（地图拖拽/滚轮缩放/滑杆、
+  类别图层、宝箱品质/地面/楼上筛选、新版/旧版点位切换、点位说明、完成标记）。
+- `frontend/src/utils/egg.ts`：方位、缩略图取景、点位标题与说明等规则。
+- localStorage：`yimo:egg:last-map`（上次查看的地图 id）、`yimo:egg:progress`（已完成点位
+  `<code>:<realId>` 数组）。
+
+## 4. 已验证（2026-12-20）
+
+| 检查 | 结果 |
+| --- | --- |
+| `node scripts/extract-egg-maps.mjs` | 当前 35 / 7626，历史 7 / 206，底图 65，图标 9；正副门齐全性自检通过 |
+| 与截图核对 | A31 `doorDistance=107`，列表显示「门距 107 米」 |
+| `npm run build`（vue-tsc + vite） | 通过 |
+| `mvn -q -DskipTests compile` | 通过 |
+| `scripts/smoke-test.ps1` | 17 项全过（含 3 项抢蛋地图断言） |
+| `scripts/start-all.ps1` | 两个窗口启动，~150 秒内等就绪，8080 / 5173 均 OK |
+| 无头 Edge 打开 `/#egg` | 首屏 9 张卡片、计数 35/35；控制台无页面错误 |
+| 无头打开 A31 详情 | 278 个点位；切旧版后 42 个点位；完成标记 1/278 → 清除后 0/42 |
+| 无头切筛选 | 历史 7/7；当前轮换 + 新手 7/35；正门 + 困难 6/35 |
+
+## 5. 已知边界 / 未验证
+
+- 触屏双指缩放没有复刻（桌面是拖拽平移 + 滚轮/滑杆缩放）；小程序原版的双指手势和惯性未搬。
+- 不读小程序的云端同步字段 `eggRotation`：直接使用包内的标准朝向；
+  `yimo:egg:progress` 是浏览器本地存储，不跨设备同步。
+- 「当前轮换」按包内 `y0.current` 固定 35 张；没有实现小程序里云端下发轮换表覆盖内置数据的分支。
+- 历史地图只保留与 `P7` 有交集的 7 张；若小程序后续把某张当前地图移出轮换，
+  重新导出后 `historical` 会自动变化，页脚计数和 `smoke-test.ps1` 里的 35 / 7 断言需要同步改。
