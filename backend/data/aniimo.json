@@ -6,7 +6,7 @@
     "packageVersion": "69",
     "clientConfigVersion": "2026-10-12",
     "typeChartVerifiedAt": "2026-09-27",
-    "extractedAt": "2026-12-20T16:14:43.290Z"
+    "extractedAt": "2026-12-20T16:21:19.606Z"
   },
   "stats": {
     "speciesCount": 139,
@@ -106,9 +106,9 @@
       "icon": "/aniimo/icons/roles/输出.webp"
     },
     {
-      "name": "破防",
+      "name": "击破",
       "key": "Breaker",
-      "icon": "/aniimo/icons/roles/破防.webp"
+      "icon": "/aniimo/icons/roles/击破.webp"
     },
     {
       "name": "辅助",
@@ -121,9 +121,9 @@
       "icon": "/aniimo/icons/roles/治疗.webp"
     },
     {
-      "name": "聚能",
+      "name": "回能",
       "key": "Energy",
-      "icon": "/aniimo/icons/roles/聚能.webp"
+      "icon": "/aniimo/icons/roles/回能.webp"
     }
   ],
   "homeAbilities": [
@@ -952,6 +952,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "001-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1005100,
           "image": "/aniimo/creatures/001-Basic-Form.webp",
@@ -1395,6 +1396,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "001-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1005101,
           "image": "/aniimo/creatures/001-Highland-Form.webp",
@@ -1845,6 +1847,7 @@
         },
         {
           "key": "Mountain Woods Form",
+          "slug": "001-Mountain-Woods-Form",
           "name": "山林形态",
           "prototypeId": 1005104,
           "image": "/aniimo/creatures/001-Mountain-Woods-Form.webp",
@@ -2454,6 +2457,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "002-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1005200,
           "image": "/aniimo/creatures/002-Basic-Form.webp",
@@ -2950,6 +2954,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "002-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1005201,
           "image": "/aniimo/creatures/002-Highland-Form.webp",
@@ -3426,6 +3431,7 @@
         },
         {
           "key": "Mountain Woods Form",
+          "slug": "002-Mountain-Woods-Form",
           "name": "山林形态",
           "prototypeId": 1005204,
           "image": "/aniimo/creatures/002-Mountain-Woods-Form.webp",
@@ -4058,6 +4064,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "003-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1005300,
           "image": "/aniimo/creatures/003-Basic-Form.webp",
@@ -4554,6 +4561,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "003-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1005301,
           "image": "/aniimo/creatures/003-Highland-Form.webp",
@@ -5063,6 +5071,7 @@
         },
         {
           "key": "Thunderstorm Form",
+          "slug": "003-Thunderstorm-Form",
           "name": "雷雨形态",
           "prototypeId": 1005302,
           "image": "/aniimo/creatures/003-Thunderstorm-Form.webp",
@@ -5541,6 +5550,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "003-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1005303,
           "image": "/aniimo/creatures/003-Prismana-Form.webp",
@@ -6009,6 +6019,7 @@
         },
         {
           "key": "Mountain Woods Form",
+          "slug": "003-Mountain-Woods-Form",
           "name": "山林形态",
           "prototypeId": 1005304,
           "image": "/aniimo/creatures/003-Mountain-Woods-Form.webp",
@@ -6508,6 +6519,7 @@
         },
         {
           "key": "Umbrabow Form",
+          "slug": "003-Umbrabow-Form",
           "name": "黯虹形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/003-Umbrabow-Form.webp",
@@ -6880,6 +6892,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "004-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1005500,
           "image": "/aniimo/creatures/004-Basic-Form.webp",
@@ -7301,6 +7314,7 @@
         },
         {
           "key": "client-1005503",
+          "slug": "004-client-1005503",
           "name": "虹光形态",
           "prototypeId": 1005503,
           "image": "/aniimo/creatures/004-client-1005503.webp",
@@ -7826,6 +7840,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "005-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1001100,
           "image": "/aniimo/creatures/005-Basic-Form.webp",
@@ -8314,6 +8329,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "006-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1001200,
           "image": "/aniimo/creatures/006-Basic-Form.webp",
@@ -8745,6 +8761,7 @@
         },
         {
           "key": "Rainstorm Form",
+          "slug": "006-Rainstorm-Form",
           "name": "雷雨形态",
           "prototypeId": 1001201,
           "image": "/aniimo/creatures/006-Rainstorm-Form.webp",
@@ -9158,6 +9175,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "006-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1001202,
           "image": "/aniimo/creatures/006-Prismana-Form.webp",
@@ -9571,6 +9589,7 @@
         },
         {
           "key": "Umbrabow Form",
+          "slug": "006-Umbrabow-Form",
           "name": "黯虹形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/006-Umbrabow-Form.webp",
@@ -9965,6 +9984,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "007-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1018100,
           "image": "/aniimo/creatures/007-Basic-Form.webp",
@@ -10495,6 +10515,7 @@
         },
         {
           "key": "Beach Form",
+          "slug": "007-Beach-Form",
           "name": "沙滩形态",
           "prototypeId": 1018101,
           "image": "/aniimo/creatures/007-Beach-Form.webp",
@@ -11033,6 +11054,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "007-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1018103,
           "image": "/aniimo/creatures/007-Highland-Form.webp",
@@ -11744,6 +11766,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "008-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1018400,
           "image": "/aniimo/creatures/008-Basic-Form.webp",
@@ -12230,6 +12253,7 @@
         },
         {
           "key": "Beach Form",
+          "slug": "008-Beach-Form",
           "name": "沙滩形态",
           "prototypeId": 1018401,
           "image": "/aniimo/creatures/008-Beach-Form.webp",
@@ -12726,6 +12750,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "008-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1018403,
           "image": "/aniimo/creatures/008-Highland-Form.webp",
@@ -13388,6 +13413,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "009-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1018500,
           "image": "/aniimo/creatures/009-Basic-Form.webp",
@@ -13824,6 +13850,7 @@
         },
         {
           "key": "Beach Form",
+          "slug": "009-Beach-Form",
           "name": "沙滩形态",
           "prototypeId": 1018501,
           "image": "/aniimo/creatures/009-Beach-Form.webp",
@@ -14271,6 +14298,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "009-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1018502,
           "image": "/aniimo/creatures/009-Prismana-Form.webp",
@@ -14694,6 +14722,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "009-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1018503,
           "image": "/aniimo/creatures/009-Highland-Form.webp",
@@ -15145,6 +15174,7 @@
         },
         {
           "key": "Umbrabow Form",
+          "slug": "009-Umbrabow-Form",
           "name": "黯虹形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/009-Umbrabow-Form.webp",
@@ -15524,6 +15554,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "010-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1018700,
           "image": "/aniimo/creatures/010-Basic-Form.webp",
@@ -15950,6 +15981,7 @@
         },
         {
           "key": "Beach Form",
+          "slug": "010-Beach-Form",
           "name": "沙滩形态",
           "prototypeId": 1018701,
           "image": "/aniimo/creatures/010-Beach-Form.webp",
@@ -16386,6 +16418,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "010-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1018703,
           "image": "/aniimo/creatures/010-Highland-Form.webp",
@@ -16971,6 +17004,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "011-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1021100,
           "image": "/aniimo/creatures/011-Basic-Form.webp",
@@ -17338,6 +17372,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "011-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1021101,
           "image": "/aniimo/creatures/011-Highland-Form.webp",
@@ -17710,6 +17745,7 @@
         },
         {
           "key": "Forest Form",
+          "slug": "011-Forest-Form",
           "name": "森林形态",
           "prototypeId": 1021102,
           "image": "/aniimo/creatures/011-Forest-Form.webp",
@@ -18082,6 +18118,7 @@
         },
         {
           "key": "Grassland Form",
+          "slug": "011-Grassland-Form",
           "name": "草原形态",
           "prototypeId": 1021103,
           "image": "/aniimo/creatures/011-Grassland-Form.webp",
@@ -18457,6 +18494,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "011-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1021104,
           "image": "/aniimo/creatures/011-Prismana-Form.webp",
@@ -18822,6 +18860,7 @@
         },
         {
           "key": "Plateau Form",
+          "slug": "011-Plateau-Form",
           "name": "高原形态",
           "prototypeId": 1021105,
           "image": "/aniimo/creatures/011-Plateau-Form.webp",
@@ -19194,6 +19233,7 @@
         },
         {
           "key": "Mountain Woods Form",
+          "slug": "011-Mountain-Woods-Form",
           "name": "山林形态",
           "prototypeId": 1021106,
           "image": "/aniimo/creatures/011-Mountain-Woods-Form.webp",
@@ -19699,6 +19739,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "012-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1021200,
           "image": "/aniimo/creatures/012-Basic-Form.webp",
@@ -20098,6 +20139,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "012-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1021201,
           "image": "/aniimo/creatures/012-Highland-Form.webp",
@@ -20502,6 +20544,7 @@
         },
         {
           "key": "Forest Form",
+          "slug": "012-Forest-Form",
           "name": "森林形态",
           "prototypeId": 1021202,
           "image": "/aniimo/creatures/012-Forest-Form.webp",
@@ -20906,6 +20949,7 @@
         },
         {
           "key": "Grassland Form",
+          "slug": "012-Grassland-Form",
           "name": "草原形态",
           "prototypeId": 1021203,
           "image": "/aniimo/creatures/012-Grassland-Form.webp",
@@ -21310,6 +21354,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "012-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1021204,
           "image": "/aniimo/creatures/012-Prismana-Form.webp",
@@ -21707,6 +21752,7 @@
         },
         {
           "key": "Plateau Form",
+          "slug": "012-Plateau-Form",
           "name": "高原形态",
           "prototypeId": 1021205,
           "image": "/aniimo/creatures/012-Plateau-Form.webp",
@@ -22111,6 +22157,7 @@
         },
         {
           "key": "Mountain Woods Form",
+          "slug": "012-Mountain-Woods-Form",
           "name": "山林形态",
           "prototypeId": 1021206,
           "image": "/aniimo/creatures/012-Mountain-Woods-Form.webp",
@@ -22676,6 +22723,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "014-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1004100,
           "image": "/aniimo/creatures/014-Basic-Form.webp",
@@ -23100,6 +23148,7 @@
         },
         {
           "key": "Sea of Flowers Form",
+          "slug": "014-Sea-of-Flowers-Form",
           "name": "花海形态",
           "prototypeId": 1004101,
           "image": "/aniimo/creatures/014-Sea-of-Flowers-Form.webp",
@@ -23527,6 +23576,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "014-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": 1004102,
           "image": "/aniimo/creatures/014-Snowfield-Form.webp",
@@ -24107,6 +24157,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "015-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1004200,
           "image": "/aniimo/creatures/015-Basic-Form.webp",
@@ -24573,6 +24624,7 @@
         },
         {
           "key": "Sea of Flowers Form",
+          "slug": "015-Sea-of-Flowers-Form",
           "name": "花海形态",
           "prototypeId": 1004201,
           "image": "/aniimo/creatures/015-Sea-of-Flowers-Form.webp",
@@ -25015,6 +25067,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "015-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": 1004202,
           "image": "/aniimo/creatures/015-Snowfield-Form.webp",
@@ -25620,6 +25673,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "016-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1004300,
           "image": "/aniimo/creatures/016-Basic-Form.webp",
@@ -26107,6 +26161,7 @@
         },
         {
           "key": "Sea of Flowers Form",
+          "slug": "016-Sea-of-Flowers-Form",
           "name": "花海形态",
           "prototypeId": 1004301,
           "image": "/aniimo/creatures/016-Sea-of-Flowers-Form.webp",
@@ -26601,6 +26656,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "016-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": 1004302,
           "image": "/aniimo/creatures/016-Snowfield-Form.webp",
@@ -27095,6 +27151,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "016-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1004303,
           "image": "/aniimo/creatures/016-Prismana-Form.webp",
@@ -27709,6 +27766,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "017-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1004500,
           "image": "/aniimo/creatures/017-Basic-Form.webp",
@@ -28269,6 +28327,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "018-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1026100,
           "image": "/aniimo/creatures/018-Basic-Form.webp",
@@ -28741,6 +28800,7 @@
         },
         {
           "key": "Rainstorm Form",
+          "slug": "018-Rainstorm-Form",
           "name": "雷雨形态",
           "prototypeId": 1026101,
           "image": "/aniimo/creatures/018-Rainstorm-Form.webp",
@@ -29195,6 +29255,7 @@
         },
         {
           "key": "Cloudmist Form",
+          "slug": "018-Cloudmist-Form",
           "name": "云海形态",
           "prototypeId": 1026102,
           "image": "/aniimo/creatures/018-Cloudmist-Form.webp",
@@ -29634,6 +29695,7 @@
         },
         {
           "key": "Plateau Form",
+          "slug": "018-Plateau-Form",
           "name": "高原形态",
           "prototypeId": 1026105,
           "image": "/aniimo/creatures/018-Plateau-Form.webp",
@@ -30247,6 +30309,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "019-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1026200,
           "image": "/aniimo/creatures/019-Basic-Form.webp",
@@ -30749,6 +30812,7 @@
         },
         {
           "key": "Rainstorm Form",
+          "slug": "019-Rainstorm-Form",
           "name": "雷雨形态",
           "prototypeId": 1026201,
           "image": "/aniimo/creatures/019-Rainstorm-Form.webp",
@@ -31266,6 +31330,7 @@
         },
         {
           "key": "Cloudmist Form",
+          "slug": "019-Cloudmist-Form",
           "name": "云海形态",
           "prototypeId": 1026202,
           "image": "/aniimo/creatures/019-Cloudmist-Form.webp",
@@ -31766,6 +31831,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "019-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1026204,
           "image": "/aniimo/creatures/019-Prismana-Form.webp",
@@ -32250,6 +32316,7 @@
         },
         {
           "key": "Plateau Form",
+          "slug": "019-Plateau-Form",
           "name": "高原形态",
           "prototypeId": 1026205,
           "image": "/aniimo/creatures/019-Plateau-Form.webp",
@@ -32767,6 +32834,7 @@
         },
         {
           "key": "Umbrabow Form",
+          "slug": "019-Umbrabow-Form",
           "name": "黯虹形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/019-Umbrabow-Form.webp",
@@ -33124,6 +33192,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "020-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1026300,
           "image": "/aniimo/creatures/020-Basic-Form.webp",
@@ -33726,6 +33795,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "021-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1020100,
           "image": "/aniimo/creatures/021-Basic-Form.webp",
@@ -34134,6 +34204,7 @@
         },
         {
           "key": "Mountain Form",
+          "slug": "021-Mountain-Form",
           "name": "山地形态",
           "prototypeId": 1020101,
           "image": "/aniimo/creatures/021-Mountain-Form.webp",
@@ -34691,6 +34762,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "022-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1020300,
           "image": "/aniimo/creatures/022-Basic-Form.webp",
@@ -35128,6 +35200,7 @@
         },
         {
           "key": "Mountain Form",
+          "slug": "022-Mountain-Form",
           "name": "山地形态",
           "prototypeId": 1020301,
           "image": "/aniimo/creatures/022-Mountain-Form.webp",
@@ -35566,6 +35639,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "022-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1020302,
           "image": "/aniimo/creatures/022-Prismana-Form.webp",
@@ -35980,6 +36054,7 @@
         },
         {
           "key": "Umbrabow Form",
+          "slug": "022-Umbrabow-Form",
           "name": "黯虹形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/022-Umbrabow-Form.webp",
@@ -36345,6 +36420,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "023-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1020700,
           "image": "/aniimo/creatures/023-Basic-Form.webp",
@@ -36749,6 +36825,7 @@
         },
         {
           "key": "Mountain Form",
+          "slug": "023-Mountain-Form",
           "name": "山地形态",
           "prototypeId": 1020701,
           "image": "/aniimo/creatures/023-Mountain-Form.webp",
@@ -37305,6 +37382,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "024-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1016100,
           "image": "/aniimo/creatures/024-Basic-Form.webp",
@@ -37724,6 +37802,7 @@
         },
         {
           "key": "Mudflat Form",
+          "slug": "024-Mudflat-Form",
           "name": "滩涂形态",
           "prototypeId": 1016101,
           "image": "/aniimo/creatures/024-Mudflat-Form.webp",
@@ -38103,6 +38182,7 @@
         },
         {
           "key": "Beach Form",
+          "slug": "024-Beach-Form",
           "name": "沙滩形态",
           "prototypeId": 1016102,
           "image": "/aniimo/creatures/024-Beach-Form.webp",
@@ -38477,6 +38557,7 @@
         },
         {
           "key": "Bay Form",
+          "slug": "024-Bay-Form",
           "name": "海湾形态",
           "prototypeId": 1016103,
           "image": "/aniimo/creatures/024-Bay-Form.webp",
@@ -38995,6 +39076,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "025-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1016200,
           "image": "/aniimo/creatures/025-Basic-Form.webp",
@@ -39411,6 +39493,7 @@
         },
         {
           "key": "Mudflat Form",
+          "slug": "025-Mudflat-Form",
           "name": "滩涂形态",
           "prototypeId": 1016201,
           "image": "/aniimo/creatures/025-Mudflat-Form.webp",
@@ -39822,6 +39905,7 @@
         },
         {
           "key": "Beach Form",
+          "slug": "025-Beach-Form",
           "name": "沙滩形态",
           "prototypeId": 1016202,
           "image": "/aniimo/creatures/025-Beach-Form.webp",
@@ -40228,6 +40312,7 @@
         },
         {
           "key": "Bay Form",
+          "slug": "025-Bay-Form",
           "name": "海湾形态",
           "prototypeId": 1016203,
           "image": "/aniimo/creatures/025-Bay-Form.webp",
@@ -40782,6 +40867,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "026-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1016300,
           "image": "/aniimo/creatures/026-Basic-Form.webp",
@@ -41300,6 +41386,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "027-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1033100,
           "image": "/aniimo/creatures/027-Basic-Form.webp",
@@ -41637,6 +41724,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "027-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1033101,
           "image": "/aniimo/creatures/027-Highland-Form.webp",
@@ -41978,6 +42066,7 @@
         },
         {
           "key": "Forest Form",
+          "slug": "027-Forest-Form",
           "name": "森林形态",
           "prototypeId": 1033102,
           "image": "/aniimo/creatures/027-Forest-Form.webp",
@@ -42320,6 +42409,7 @@
         },
         {
           "key": "Sea of Flowers Form",
+          "slug": "027-Sea-of-Flowers-Form",
           "name": "花海形态",
           "prototypeId": 1033103,
           "image": "/aniimo/creatures/027-Sea-of-Flowers-Form.webp",
@@ -42774,6 +42864,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "028-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1033300,
           "image": "/aniimo/creatures/028-Basic-Form.webp",
@@ -43147,6 +43238,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "028-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1033301,
           "image": "/aniimo/creatures/028-Highland-Form.webp",
@@ -43525,6 +43617,7 @@
         },
         {
           "key": "Forest Form",
+          "slug": "028-Forest-Form",
           "name": "森林形态",
           "prototypeId": 1033302,
           "image": "/aniimo/creatures/028-Forest-Form.webp",
@@ -43905,6 +43998,7 @@
         },
         {
           "key": "Sea of Flowers Form",
+          "slug": "028-Sea-of-Flowers-Form",
           "name": "花海形态",
           "prototypeId": 1033303,
           "image": "/aniimo/creatures/028-Sea-of-Flowers-Form.webp",
@@ -44406,6 +44500,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "029-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1023100,
           "image": "/aniimo/creatures/029-Basic-Form.webp",
@@ -44875,6 +44970,7 @@
         },
         {
           "key": "Sea of Flowers Form",
+          "slug": "029-Sea-of-Flowers-Form",
           "name": "花海形态",
           "prototypeId": 1023101,
           "image": "/aniimo/creatures/029-Sea-of-Flowers-Form.webp",
@@ -45356,6 +45452,7 @@
         },
         {
           "key": "Nighttime Form",
+          "slug": "029-Nighttime-Form",
           "name": "夜晚形态",
           "prototypeId": 1023102,
           "image": "/aniimo/creatures/029-Nighttime-Form.webp",
@@ -45837,6 +45934,7 @@
         },
         {
           "key": "Mountain Woods Form",
+          "slug": "029-Mountain-Woods-Form",
           "name": "山林形态",
           "prototypeId": 1023103,
           "image": "/aniimo/creatures/029-Mountain-Woods-Form.webp",
@@ -46418,6 +46516,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "030-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1023200,
           "image": "/aniimo/creatures/030-Basic-Form.webp",
@@ -46908,6 +47007,7 @@
         },
         {
           "key": "Sea of Flowers Form",
+          "slug": "030-Sea-of-Flowers-Form",
           "name": "花海形态",
           "prototypeId": 1023201,
           "image": "/aniimo/creatures/030-Sea-of-Flowers-Form.webp",
@@ -47413,6 +47513,7 @@
         },
         {
           "key": "Nighttime Form",
+          "slug": "030-Nighttime-Form",
           "name": "夜晚形态",
           "prototypeId": 1023202,
           "image": "/aniimo/creatures/030-Nighttime-Form.webp",
@@ -47918,6 +48019,7 @@
         },
         {
           "key": "Mountain Woods Form",
+          "slug": "030-Mountain-Woods-Form",
           "name": "山林形态",
           "prototypeId": 1023203,
           "image": "/aniimo/creatures/030-Mountain-Woods-Form.webp",
@@ -48507,6 +48609,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "031-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1023300,
           "image": "/aniimo/creatures/031-Basic-Form.webp",
@@ -49045,6 +49148,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "032-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1044100,
           "image": "/aniimo/creatures/032-Basic-Form.webp",
@@ -49371,6 +49475,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "032-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/032-Snowfield-Form.webp",
@@ -49814,6 +49919,7 @@
         },
         {
           "key": "Coastal Form",
+          "slug": "032-Coastal-Form",
           "name": "海滨形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/032-Coastal-Form.webp",
@@ -50366,6 +50472,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "033-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1044300,
           "image": "/aniimo/creatures/033-Basic-Form.webp",
@@ -50730,6 +50837,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "033-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/033-Snowfield-Form.webp",
@@ -51241,6 +51349,7 @@
         },
         {
           "key": "Coastal Form",
+          "slug": "033-Coastal-Form",
           "name": "海滨形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/033-Coastal-Form.webp",
@@ -51749,6 +51858,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "033-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/033-Prismana-Form.webp",
@@ -52410,6 +52520,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "034-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1032100,
           "image": "/aniimo/creatures/034-Basic-Form.webp",
@@ -52804,6 +52915,7 @@
         },
         {
           "key": "Towerwood Form",
+          "slug": "034-Towerwood-Form",
           "name": "塔林形态",
           "prototypeId": 1032103,
           "image": "/aniimo/creatures/034-Towerwood-Form.webp",
@@ -53320,6 +53432,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "035-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1032300,
           "image": "/aniimo/creatures/035-Basic-Form.webp",
@@ -53751,6 +53864,7 @@
         },
         {
           "key": "Rainstorm Form",
+          "slug": "035-Rainstorm-Form",
           "name": "雷雨形态",
           "prototypeId": 1032301,
           "image": "/aniimo/creatures/035-Rainstorm-Form.webp",
@@ -54164,6 +54278,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "035-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1032302,
           "image": "/aniimo/creatures/035-Prismana-Form.webp",
@@ -54577,6 +54692,7 @@
         },
         {
           "key": "Towerwood Form",
+          "slug": "035-Towerwood-Form",
           "name": "塔林形态",
           "prototypeId": 1032303,
           "image": "/aniimo/creatures/035-Towerwood-Form.webp",
@@ -55013,6 +55129,7 @@
         },
         {
           "key": "Umbrabow Form",
+          "slug": "035-Umbrabow-Form",
           "name": "黯虹形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/035-Umbrabow-Form.webp",
@@ -55369,6 +55486,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "036-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1032400,
           "image": "/aniimo/creatures/036-Basic-Form.webp",
@@ -55840,6 +55958,7 @@
         },
         {
           "key": "client-1032402",
+          "slug": "036-client-1032402",
           "name": "虹光形态",
           "prototypeId": 1032402,
           "image": "/aniimo/creatures/036-client-1032402.webp",
@@ -56426,6 +56545,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "037-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1047100,
           "image": "/aniimo/creatures/037-Basic-Form.webp",
@@ -56704,6 +56824,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "037-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": 1047101,
           "image": "/aniimo/creatures/037-Snowfield-Form.webp",
@@ -56966,6 +57087,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "037-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1047102,
           "image": "/aniimo/creatures/037-Highland-Form.webp",
@@ -57218,6 +57340,7 @@
         },
         {
           "key": "Sea of Flowers Form",
+          "slug": "037-Sea-of-Flowers-Form",
           "name": "花海形态",
           "prototypeId": 1047103,
           "image": "/aniimo/creatures/037-Sea-of-Flowers-Form.webp",
@@ -57611,6 +57734,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "039-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1047500,
           "image": "/aniimo/creatures/039-Basic-Form.webp",
@@ -57900,6 +58024,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "039-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": 1047501,
           "image": "/aniimo/creatures/039-Snowfield-Form.webp",
@@ -58197,6 +58322,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "039-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1047502,
           "image": "/aniimo/creatures/039-Highland-Form.webp",
@@ -58484,6 +58610,7 @@
         },
         {
           "key": "Sea of Flowers Form",
+          "slug": "039-Sea-of-Flowers-Form",
           "name": "花海形态",
           "prototypeId": 1047503,
           "image": "/aniimo/creatures/039-Sea-of-Flowers-Form.webp",
@@ -58873,6 +59000,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "040-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1035100,
           "image": "/aniimo/creatures/040-Basic-Form.webp",
@@ -59388,6 +59516,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "041-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1035200,
           "image": "/aniimo/creatures/041-Basic-Form.webp",
@@ -59979,6 +60108,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "042-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1003100,
           "image": "/aniimo/creatures/042-Basic-Form.webp",
@@ -60380,6 +60510,7 @@
         },
         {
           "key": "Forest Form",
+          "slug": "042-Forest-Form",
           "name": "森林形态",
           "prototypeId": 1003101,
           "image": "/aniimo/creatures/042-Forest-Form.webp",
@@ -60769,6 +60900,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "042-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1003103,
           "image": "/aniimo/creatures/042-Highland-Form.webp",
@@ -61296,6 +61428,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "043-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1003200,
           "image": "/aniimo/creatures/043-Basic-Form.webp",
@@ -61727,6 +61860,7 @@
         },
         {
           "key": "Forest Form",
+          "slug": "043-Forest-Form",
           "name": "森林形态",
           "prototypeId": 1003201,
           "image": "/aniimo/creatures/043-Forest-Form.webp",
@@ -62173,6 +62307,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "043-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1003202,
           "image": "/aniimo/creatures/043-Prismana-Form.webp",
@@ -62586,6 +62721,7 @@
         },
         {
           "key": "Highland Form",
+          "slug": "043-Highland-Form",
           "name": "高地形态",
           "prototypeId": 1003203,
           "image": "/aniimo/creatures/043-Highland-Form.webp",
@@ -63033,6 +63169,7 @@
         },
         {
           "key": "Umbrabow Form",
+          "slug": "043-Umbrabow-Form",
           "name": "黯虹形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/043-Umbrabow-Form.webp",
@@ -63376,6 +63513,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "045-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1013100,
           "image": "/aniimo/creatures/045-Basic-Form.webp",
@@ -63751,6 +63889,7 @@
         },
         {
           "key": "Nighttime Form",
+          "slug": "045-Nighttime-Form",
           "name": "夜晚形态",
           "prototypeId": 1013102,
           "image": "/aniimo/creatures/045-Nighttime-Form.webp",
@@ -64264,6 +64403,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "046-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1013200,
           "image": "/aniimo/creatures/046-Basic-Form.webp",
@@ -64655,6 +64795,7 @@
         },
         {
           "key": "Nighttime Form",
+          "slug": "046-Nighttime-Form",
           "name": "夜晚形态",
           "prototypeId": 1013202,
           "image": "/aniimo/creatures/046-Nighttime-Form.webp",
@@ -65180,6 +65321,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "047-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1013300,
           "image": "/aniimo/creatures/047-Basic-Form.webp",
@@ -65605,6 +65747,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "047-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1013301,
           "image": "/aniimo/creatures/047-Prismana-Form.webp",
@@ -66015,6 +66158,7 @@
         },
         {
           "key": "Nighttime Form",
+          "slug": "047-Nighttime-Form",
           "name": "夜晚形态",
           "prototypeId": 1013302,
           "image": "/aniimo/creatures/047-Nighttime-Form.webp",
@@ -66560,6 +66704,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "048-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1022100,
           "image": "/aniimo/creatures/048-Basic-Form.webp",
@@ -66920,6 +67065,7 @@
         },
         {
           "key": "Mountain Woods Form",
+          "slug": "048-Mountain-Woods-Form",
           "name": "山林形态",
           "prototypeId": 1022102,
           "image": "/aniimo/creatures/048-Mountain-Woods-Form.webp",
@@ -67387,6 +67533,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "049-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1022200,
           "image": "/aniimo/creatures/049-Basic-Form.webp",
@@ -67804,6 +67951,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "049-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1022201,
           "image": "/aniimo/creatures/049-Prismana-Form.webp",
@@ -68198,6 +68346,7 @@
         },
         {
           "key": "Mountain Woods Form",
+          "slug": "049-Mountain-Woods-Form",
           "name": "山林形态",
           "prototypeId": 1022202,
           "image": "/aniimo/creatures/049-Mountain-Woods-Form.webp",
@@ -68613,6 +68762,7 @@
         },
         {
           "key": "Umbrabow Form",
+          "slug": "049-Umbrabow-Form",
           "name": "黯虹形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/049-Umbrabow-Form.webp",
@@ -68912,6 +69062,7 @@
       "forms": [
         {
           "key": "client-1051100",
+          "slug": "1051100-client-1051100",
           "name": "基础形态",
           "prototypeId": 1051100,
           "image": "/aniimo/creatures/1051100-client-1051100.webp",
@@ -69138,6 +69289,7 @@
         },
         {
           "key": "Valley Form",
+          "slug": "1051100-Valley-Form",
           "name": "山谷形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1051100-Valley-Form.webp",
@@ -69517,6 +69669,7 @@
         },
         {
           "key": "Coastal Form",
+          "slug": "1051100-Coastal-Form",
           "name": "海滨形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1051100-Coastal-Form.webp",
@@ -70005,6 +70158,7 @@
       "forms": [
         {
           "key": "client-1051200",
+          "slug": "1051200-client-1051200",
           "name": "基础形态",
           "prototypeId": 1051200,
           "image": "/aniimo/creatures/1051200-client-1051200.webp",
@@ -70269,6 +70423,7 @@
         },
         {
           "key": "Valley Form",
+          "slug": "1051200-Valley-Form",
           "name": "山谷形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1051200-Valley-Form.webp",
@@ -70716,6 +70871,7 @@
         },
         {
           "key": "Coastal Form",
+          "slug": "1051200-Coastal-Form",
           "name": "海滨形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1051200-Coastal-Form.webp",
@@ -71165,6 +71321,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "1051200-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1051200-Prismana-Form.webp",
@@ -71764,6 +71921,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "050-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1017100,
           "image": "/aniimo/creatures/050-Basic-Form.webp",
@@ -72113,6 +72271,7 @@
         },
         {
           "key": "Nighttime Form",
+          "slug": "050-Nighttime-Form",
           "name": "夜晚形态",
           "prototypeId": 1017101,
           "image": "/aniimo/creatures/050-Nighttime-Form.webp",
@@ -72616,6 +72775,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "051-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1017200,
           "image": "/aniimo/creatures/051-Basic-Form.webp",
@@ -73013,6 +73173,7 @@
         },
         {
           "key": "Nighttime Form",
+          "slug": "051-Nighttime-Form",
           "name": "夜晚形态",
           "prototypeId": 1017201,
           "image": "/aniimo/creatures/051-Nighttime-Form.webp",
@@ -73570,6 +73731,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "052-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1017300,
           "image": "/aniimo/creatures/052-Basic-Form.webp",
@@ -74032,6 +74194,7 @@
         },
         {
           "key": "Nighttime Form",
+          "slug": "052-Nighttime-Form",
           "name": "夜晚形态",
           "prototypeId": 1017301,
           "image": "/aniimo/creatures/052-Nighttime-Form.webp",
@@ -74675,6 +74838,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "053-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1017400,
           "image": "/aniimo/creatures/053-Basic-Form.webp",
@@ -75092,6 +75256,7 @@
         },
         {
           "key": "Nighttime Form",
+          "slug": "053-Nighttime-Form",
           "name": "夜晚形态",
           "prototypeId": 1017401,
           "image": "/aniimo/creatures/053-Nighttime-Form.webp",
@@ -75517,6 +75682,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "053-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1017402,
           "image": "/aniimo/creatures/053-Prismana-Form.webp",
@@ -76035,6 +76201,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "054-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1019100,
           "image": "/aniimo/creatures/054-Basic-Form.webp",
@@ -76502,6 +76669,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "055-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1019200,
           "image": "/aniimo/creatures/055-Basic-Form.webp",
@@ -76988,6 +77156,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "056-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1019400,
           "image": "/aniimo/creatures/056-Basic-Form.webp",
@@ -77405,6 +77574,7 @@
         },
         {
           "key": "Thunderstorm Form",
+          "slug": "056-Thunderstorm-Form",
           "name": "雷雨形态",
           "prototypeId": 1019401,
           "image": "/aniimo/creatures/056-Thunderstorm-Form.webp",
@@ -77806,6 +77976,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "056-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1019402,
           "image": "/aniimo/creatures/056-Prismana-Form.webp",
@@ -78205,6 +78376,7 @@
         },
         {
           "key": "Umbrabow Form",
+          "slug": "056-Umbrabow-Form",
           "name": "黯虹形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/056-Umbrabow-Form.webp",
@@ -78546,6 +78718,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "057-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1045100,
           "image": "/aniimo/creatures/057-Basic-Form.webp",
@@ -78952,6 +79125,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "057-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": 1045101,
           "image": "/aniimo/creatures/057-Snowfield-Form.webp",
@@ -79511,6 +79685,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "058-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1045300,
           "image": "/aniimo/creatures/058-Basic-Form.webp",
@@ -79936,6 +80111,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "058-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": 1045301,
           "image": "/aniimo/creatures/058-Snowfield-Form.webp",
@@ -80376,6 +80552,7 @@
         },
         {
           "key": "client-1045302",
+          "slug": "058-client-1045302",
           "name": "虹光形态",
           "prototypeId": 1045302,
           "image": "/aniimo/creatures/058-client-1045302.webp",
@@ -80915,6 +81092,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "059-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1045400,
           "image": "/aniimo/creatures/059-Basic-Form.webp",
@@ -81380,6 +81558,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "059-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": 1045401,
           "image": "/aniimo/creatures/059-Snowfield-Form.webp",
@@ -81974,6 +82153,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "060-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1029100,
           "image": "/aniimo/creatures/060-Basic-Form.webp",
@@ -82376,6 +82556,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "061-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1029300,
           "image": "/aniimo/creatures/061-Basic-Form.webp",
@@ -82723,6 +82904,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "061-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1029301,
           "image": "/aniimo/creatures/061-Prismana-Form.webp",
@@ -83207,6 +83389,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "062-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1002100,
           "image": "/aniimo/creatures/062-Basic-Form.webp",
@@ -83614,6 +83797,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "062-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": 1002101,
           "image": "/aniimo/creatures/062-Snowfield-Form.webp",
@@ -84041,6 +84225,7 @@
         },
         {
           "key": "Mountain Woods Form",
+          "slug": "062-Mountain-Woods-Form",
           "name": "山林形态",
           "prototypeId": 1002102,
           "image": "/aniimo/creatures/062-Mountain-Woods-Form.webp",
@@ -84606,6 +84791,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "063-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1002600,
           "image": "/aniimo/creatures/063-Basic-Form.webp",
@@ -85028,6 +85214,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "063-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": 1002601,
           "image": "/aniimo/creatures/063-Snowfield-Form.webp",
@@ -85465,6 +85652,7 @@
         },
         {
           "key": "Mountain Woods Form",
+          "slug": "063-Mountain-Woods-Form",
           "name": "山林形态",
           "prototypeId": 1002602,
           "image": "/aniimo/creatures/063-Mountain-Woods-Form.webp",
@@ -85887,6 +86075,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "063-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1002603,
           "image": "/aniimo/creatures/063-Prismana-Form.webp",
@@ -86283,6 +86472,7 @@
         },
         {
           "key": "Umbrabow Form",
+          "slug": "063-Umbrabow-Form",
           "name": "黯虹形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/063-Umbrabow-Form.webp",
@@ -86623,6 +86813,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "064-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1002700,
           "image": "/aniimo/creatures/064-Basic-Form.webp",
@@ -87040,6 +87231,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "064-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": 1002701,
           "image": "/aniimo/creatures/064-Snowfield-Form.webp",
@@ -87472,6 +87664,7 @@
         },
         {
           "key": "Mountain Woods Form",
+          "slug": "064-Mountain-Woods-Form",
           "name": "山林形态",
           "prototypeId": 1002702,
           "image": "/aniimo/creatures/064-Mountain-Woods-Form.webp",
@@ -88001,6 +88194,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "065-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1002400,
           "image": "/aniimo/creatures/065-Basic-Form.webp",
@@ -88357,6 +88551,7 @@
         },
         {
           "key": "Mountain Form",
+          "slug": "065-Mountain-Form",
           "name": "山地形态",
           "prototypeId": 1002401,
           "image": "/aniimo/creatures/065-Mountain-Form.webp",
@@ -88849,6 +89044,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "066-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1002200,
           "image": "/aniimo/creatures/066-Basic-Form.webp",
@@ -89252,6 +89448,7 @@
         },
         {
           "key": "Mountain Form",
+          "slug": "066-Mountain-Form",
           "name": "山地形态",
           "prototypeId": 1002201,
           "image": "/aniimo/creatures/066-Mountain-Form.webp",
@@ -89769,6 +89966,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "067-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1002300,
           "image": "/aniimo/creatures/067-Basic-Form.webp",
@@ -90168,6 +90366,7 @@
         },
         {
           "key": "Mountain Form",
+          "slug": "067-Mountain-Form",
           "name": "山地形态",
           "prototypeId": 1002301,
           "image": "/aniimo/creatures/067-Mountain-Form.webp",
@@ -90693,6 +90892,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "068-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1002500,
           "image": "/aniimo/creatures/068-Basic-Form.webp",
@@ -91097,6 +91297,7 @@
         },
         {
           "key": "client-1002503",
+          "slug": "068-client-1002503",
           "name": "虹光形态",
           "prototypeId": 1002503,
           "image": "/aniimo/creatures/068-client-1002503.webp",
@@ -91587,6 +91788,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "069-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1050100,
           "image": "/aniimo/creatures/069-Basic-Form.webp",
@@ -91942,6 +92144,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "070-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1050300,
           "image": "/aniimo/creatures/070-Basic-Form.webp",
@@ -92236,6 +92439,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "070-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1050301,
           "image": "/aniimo/creatures/070-Prismana-Form.webp",
@@ -92676,6 +92880,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "071-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1028100,
           "image": "/aniimo/creatures/071-Basic-Form.webp",
@@ -93201,6 +93406,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "072-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1028200,
           "image": "/aniimo/creatures/072-Basic-Form.webp",
@@ -93748,6 +93954,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "073-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1028300,
           "image": "/aniimo/creatures/073-Basic-Form.webp",
@@ -94170,6 +94377,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "073-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1028301,
           "image": "/aniimo/creatures/073-Prismana-Form.webp",
@@ -94559,6 +94767,7 @@
         },
         {
           "key": "Umbrabow Form",
+          "slug": "073-Umbrabow-Form",
           "name": "黯虹形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/073-Umbrabow-Form.webp",
@@ -94918,6 +95127,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "074-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1028400,
           "image": "/aniimo/creatures/074-Basic-Form.webp",
@@ -95443,6 +95653,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "075-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1028500,
           "image": "/aniimo/creatures/075-Basic-Form.webp",
@@ -95946,6 +96157,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "076-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1043100,
           "image": "/aniimo/creatures/076-Basic-Form.webp",
@@ -96343,6 +96555,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "077-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1043300,
           "image": "/aniimo/creatures/077-Basic-Form.webp",
@@ -96794,6 +97007,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "078-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1014100,
           "image": "/aniimo/creatures/078-Basic-Form.webp",
@@ -97328,6 +97542,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "079-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1014200,
           "image": "/aniimo/creatures/079-Basic-Form.webp",
@@ -97901,6 +98116,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "080-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1014300,
           "image": "/aniimo/creatures/080-Basic-Form.webp",
@@ -98402,6 +98618,7 @@
         },
         {
           "key": "Rainstorm Form",
+          "slug": "080-Rainstorm-Form",
           "name": "雷雨形态",
           "prototypeId": 1014301,
           "image": "/aniimo/creatures/080-Rainstorm-Form.webp",
@@ -98885,6 +99102,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "080-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1014302,
           "image": "/aniimo/creatures/080-Prismana-Form.webp",
@@ -99368,6 +99586,7 @@
         },
         {
           "key": "Umbrabow Form",
+          "slug": "080-Umbrabow-Form",
           "name": "黯虹形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/080-Umbrabow-Form.webp",
@@ -99695,6 +99914,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "081-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1048100,
           "image": "/aniimo/creatures/081-Basic-Form.webp",
@@ -100031,6 +100251,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "082-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1048300,
           "image": "/aniimo/creatures/082-Basic-Form.webp",
@@ -100377,6 +100598,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "083-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1012200,
           "image": "/aniimo/creatures/083-Basic-Form.webp",
@@ -100822,6 +101044,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "084-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1038100,
           "image": "/aniimo/creatures/084-Basic-Form.webp",
@@ -101237,6 +101460,7 @@
         },
         {
           "key": "Rainstorm Form",
+          "slug": "084-Rainstorm-Form",
           "name": "雷雨形态",
           "prototypeId": 1038103,
           "image": "/aniimo/creatures/084-Rainstorm-Form.webp",
@@ -101593,6 +101817,7 @@
         },
         {
           "key": "Grotto Form",
+          "slug": "084-Grotto-Form",
           "name": "溶洞形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/084-Grotto-Form.webp",
@@ -102052,6 +102277,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "085-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1038300,
           "image": "/aniimo/creatures/085-Basic-Form.webp",
@@ -102521,6 +102747,7 @@
         },
         {
           "key": "Rainstorm Form",
+          "slug": "085-Rainstorm-Form",
           "name": "雷雨形态",
           "prototypeId": 1038303,
           "image": "/aniimo/creatures/085-Rainstorm-Form.webp",
@@ -102941,6 +103168,7 @@
         },
         {
           "key": "Grotto Form",
+          "slug": "085-Grotto-Form",
           "name": "溶洞形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/085-Grotto-Form.webp",
@@ -103462,6 +103690,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "086-Basic-Form",
           "name": "基础形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/086-Basic-Form.webp",
@@ -103843,6 +104072,7 @@
         },
         {
           "key": "Tempest Form",
+          "slug": "086-Tempest-Form",
           "name": "风暴形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/086-Tempest-Form.webp",
@@ -104341,6 +104571,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "087-Basic-Form",
           "name": "基础形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/087-Basic-Form.webp",
@@ -104760,6 +104991,7 @@
         },
         {
           "key": "Tempest Form",
+          "slug": "087-Tempest-Form",
           "name": "风暴形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/087-Tempest-Form.webp",
@@ -105195,6 +105427,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "087-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/087-Prismana-Form.webp",
@@ -105722,6 +105955,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "088-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1058100,
           "image": "/aniimo/creatures/088-Basic-Form.webp",
@@ -106312,6 +106546,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "089-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1058300,
           "image": "/aniimo/creatures/089-Basic-Form.webp",
@@ -106882,6 +107117,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "089-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1058301,
           "image": "/aniimo/creatures/089-Prismana-Form.webp",
@@ -107401,6 +107637,7 @@
         },
         {
           "key": "client-1058302",
+          "slug": "089-client-1058302",
           "name": "风暴形态",
           "prototypeId": 1058302,
           "image": "/aniimo/creatures/089-client-1058302.webp",
@@ -108034,6 +108271,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "090-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1062100,
           "image": "/aniimo/creatures/090-Basic-Form.webp",
@@ -108450,6 +108688,7 @@
         },
         {
           "key": "Coastal Form",
+          "slug": "090-Coastal-Form",
           "name": "海滨形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/090-Coastal-Form.webp",
@@ -108898,6 +109137,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "091-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1062300,
           "image": "/aniimo/creatures/091-Basic-Form.webp",
@@ -109398,6 +109638,7 @@
         },
         {
           "key": "client-1062304",
+          "slug": "091-client-1062304",
           "name": "虹光形态",
           "prototypeId": 1062304,
           "image": "/aniimo/creatures/091-client-1062304.webp",
@@ -109858,6 +110099,7 @@
         },
         {
           "key": "Coastal Form",
+          "slug": "091-Coastal-Form",
           "name": "海滨形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/091-Coastal-Form.webp",
@@ -110401,6 +110643,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "092-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1042100,
           "image": "/aniimo/creatures/092-Basic-Form.webp",
@@ -110818,6 +111061,7 @@
         },
         {
           "key": "Seacliff Form",
+          "slug": "092-Seacliff-Form",
           "name": "海崖形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/092-Seacliff-Form.webp",
@@ -111285,6 +111529,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "093-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1042300,
           "image": "/aniimo/creatures/093-Basic-Form.webp",
@@ -111760,6 +112005,7 @@
         },
         {
           "key": "Seacliff Form",
+          "slug": "093-Seacliff-Form",
           "name": "海崖形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/093-Seacliff-Form.webp",
@@ -112183,6 +112429,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "093-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/093-Prismana-Form.webp",
@@ -112690,6 +112937,7 @@
       "forms": [
         {
           "key": "client-1021300",
+          "slug": "1021300-client-1021300",
           "name": "虹光形态",
           "prototypeId": 1021300,
           "image": "/aniimo/creatures/1021300-client-1021300.webp",
@@ -113152,6 +113400,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "038-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1047400,
           "image": "/aniimo/creatures/038-Basic-Form.webp",
@@ -113612,6 +113861,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "044-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1003300,
           "image": "/aniimo/creatures/044-Basic-Form.webp",
@@ -114017,6 +114267,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "044-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": 1003305,
           "image": "/aniimo/creatures/044-Prismana-Form.webp",
@@ -114490,6 +114741,7 @@
       "forms": [
         {
           "key": "client-6999300",
+          "slug": "6999300-client-6999300",
           "name": "基础形态",
           "prototypeId": 6999300,
           "image": "/aniimo/creatures/6999300-client-6999300.webp",
@@ -114673,6 +114925,7 @@
         },
         {
           "key": "client-6999301",
+          "slug": "6999300-client-6999301",
           "name": "虹光形态",
           "prototypeId": 6999301,
           "image": "/aniimo/creatures/6999300-client-6999301.webp",
@@ -114920,6 +115173,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "9997-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1037300,
           "image": "/aniimo/creatures/9997-Basic-Form.webp",
@@ -115365,6 +115619,7 @@
       "forms": [
         {
           "key": "client-1037100",
+          "slug": "1037100-client-1037100",
           "name": "基础形态",
           "prototypeId": 1037100,
           "image": "/aniimo/creatures/1037100-client-1037100.webp",
@@ -115785,6 +116040,7 @@
       "forms": [
         {
           "key": "client-1036300",
+          "slug": "1036300-client-1036300",
           "name": "基础形态",
           "prototypeId": 1036300,
           "image": "/aniimo/creatures/1036300-client-1036300.webp",
@@ -116224,6 +116480,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "9998-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1036100,
           "image": "/aniimo/creatures/9998-Basic-Form.webp",
@@ -116689,6 +116946,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1022300-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1022300,
           "image": "/aniimo/creatures/1022300-Basic-Form.webp",
@@ -117256,6 +117514,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1039100-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1039100,
           "image": "/aniimo/creatures/1039100-Basic-Form.webp",
@@ -117793,6 +118052,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1039300-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1039300,
           "image": "/aniimo/creatures/1039300-Basic-Form.webp",
@@ -118296,6 +118556,7 @@
         },
         {
           "key": "client-1039301",
+          "slug": "1039300-client-1039301",
           "name": "虹光形态",
           "prototypeId": 1039301,
           "image": "/aniimo/creatures/1039300-client-1039301.webp",
@@ -118847,6 +119108,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1040100-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1040100,
           "image": "/aniimo/creatures/1040100-Basic-Form.webp",
@@ -119252,6 +119514,7 @@
         },
         {
           "key": "Reefspire Form",
+          "slug": "1040100-Reefspire-Form",
           "name": "礁林形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1040100-Reefspire-Form.webp",
@@ -119726,6 +119989,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1040300-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1040300,
           "image": "/aniimo/creatures/1040300-Basic-Form.webp",
@@ -120245,6 +120509,7 @@
         },
         {
           "key": "client-1040302",
+          "slug": "1040300-client-1040302",
           "name": "虹光形态",
           "prototypeId": 1040302,
           "image": "/aniimo/creatures/1040300-client-1040302.webp",
@@ -120725,6 +120990,7 @@
         },
         {
           "key": "client-1040303",
+          "slug": "1040300-client-1040303",
           "name": "雨天形态",
           "prototypeId": 1040303,
           "image": "/aniimo/creatures/1040300-client-1040303.webp",
@@ -121205,6 +121471,7 @@
         },
         {
           "key": "Reefspire Form",
+          "slug": "1040300-Reefspire-Form",
           "name": "礁林形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1040300-Reefspire-Form.webp",
@@ -121781,6 +122048,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1044400-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1044400,
           "image": "/aniimo/creatures/1044400-Basic-Form.webp",
@@ -122253,6 +122521,7 @@
         },
         {
           "key": "client-1044403",
+          "slug": "1044400-client-1044403",
           "name": "虹光形态",
           "prototypeId": 1044403,
           "image": "/aniimo/creatures/1044400-client-1044403.webp",
@@ -122783,6 +123052,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1054100-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1054100,
           "image": "/aniimo/creatures/1054100-Basic-Form.webp",
@@ -123294,6 +123564,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1054300-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1054300,
           "image": "/aniimo/creatures/1054300-Basic-Form.webp",
@@ -123768,6 +124039,7 @@
         },
         {
           "key": "client-1054302",
+          "slug": "1054300-client-1054302",
           "name": "雨天形态",
           "prototypeId": 1054302,
           "image": "/aniimo/creatures/1054300-client-1054302.webp",
@@ -124204,6 +124476,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "1054300-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1054300-Prismana-Form.webp",
@@ -124739,6 +125012,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1057100-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1057100,
           "image": "/aniimo/creatures/1057100-Basic-Form.webp",
@@ -125347,6 +125621,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1057300-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1057300,
           "image": "/aniimo/creatures/1057300-Basic-Form.webp",
@@ -125972,6 +126247,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1057400-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1057400,
           "image": "/aniimo/creatures/1057400-Basic-Form.webp",
@@ -126437,6 +126713,7 @@
         },
         {
           "key": "client-1057403",
+          "slug": "1057400-client-1057403",
           "name": "虹光形态",
           "prototypeId": 1057403,
           "image": "/aniimo/creatures/1057400-client-1057403.webp",
@@ -126976,6 +127253,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1059100-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1059100,
           "image": "/aniimo/creatures/1059100-Basic-Form.webp",
@@ -127401,6 +127679,7 @@
         },
         {
           "key": "Mountain Form",
+          "slug": "1059100-Mountain-Form",
           "name": "山地形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1059100-Mountain-Form.webp",
@@ -127791,6 +128070,7 @@
         },
         {
           "key": "Springwater Form",
+          "slug": "1059100-Springwater-Form",
           "name": "温泉形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1059100-Springwater-Form.webp",
@@ -128280,6 +128560,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1059300-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1059300,
           "image": "/aniimo/creatures/1059300-Basic-Form.webp",
@@ -128740,6 +129021,7 @@
         },
         {
           "key": "Mountain Form",
+          "slug": "1059300-Mountain-Form",
           "name": "山地形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1059300-Mountain-Form.webp",
@@ -129176,6 +129458,7 @@
         },
         {
           "key": "Springwater Form",
+          "slug": "1059300-Springwater-Form",
           "name": "温泉形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1059300-Springwater-Form.webp",
@@ -129718,6 +130001,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1059400-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1059400,
           "image": "/aniimo/creatures/1059400-Basic-Form.webp",
@@ -130210,6 +130494,7 @@
         },
         {
           "key": "client-1059403",
+          "slug": "1059400-client-1059403",
           "name": "虹光形态",
           "prototypeId": 1059403,
           "image": "/aniimo/creatures/1059400-client-1059403.webp",
@@ -130773,6 +131058,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1060100-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1060100,
           "image": "/aniimo/creatures/1060100-Basic-Form.webp",
@@ -131297,6 +131583,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1060300-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1060300,
           "image": "/aniimo/creatures/1060300-Basic-Form.webp",
@@ -131880,6 +132167,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1061100-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1061100,
           "image": "/aniimo/creatures/1061100-Basic-Form.webp",
@@ -132316,6 +132604,7 @@
         },
         {
           "key": "Valley Form",
+          "slug": "1061100-Valley-Form",
           "name": "山谷形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1061100-Valley-Form.webp",
@@ -132689,6 +132978,7 @@
         },
         {
           "key": "Springwater Form",
+          "slug": "1061100-Springwater-Form",
           "name": "温泉形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1061100-Springwater-Form.webp",
@@ -133177,6 +133467,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1061300-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1061300,
           "image": "/aniimo/creatures/1061300-Basic-Form.webp",
@@ -133628,6 +133919,7 @@
         },
         {
           "key": "Valley Form",
+          "slug": "1061300-Valley-Form",
           "name": "山谷形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1061300-Valley-Form.webp",
@@ -134044,6 +134336,7 @@
         },
         {
           "key": "Springwater Form",
+          "slug": "1061300-Springwater-Form",
           "name": "温泉形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1061300-Springwater-Form.webp",
@@ -134577,6 +134870,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1061400-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1061400,
           "image": "/aniimo/creatures/1061400-Basic-Form.webp",
@@ -135099,6 +135393,7 @@
         },
         {
           "key": "client-1061403",
+          "slug": "1061400-client-1061403",
           "name": "虹光形态",
           "prototypeId": 1061403,
           "image": "/aniimo/creatures/1061400-client-1061403.webp",
@@ -135692,6 +135987,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1063100-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1063100,
           "image": "/aniimo/creatures/1063100-Basic-Form.webp",
@@ -136182,6 +136478,7 @@
         },
         {
           "key": "Coraldune Form",
+          "slug": "1063100-Coraldune-Form",
           "name": "海原形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1063100-Coraldune-Form.webp",
@@ -136630,6 +136927,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "1063100-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1063100-Snowfield-Form.webp",
@@ -137178,6 +137476,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1063300-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1063300,
           "image": "/aniimo/creatures/1063300-Basic-Form.webp",
@@ -137704,6 +138003,7 @@
         },
         {
           "key": "client-1063303",
+          "slug": "1063300-client-1063303",
           "name": "虹光形态",
           "prototypeId": 1063303,
           "image": "/aniimo/creatures/1063300-client-1063303.webp",
@@ -138182,6 +138482,7 @@
         },
         {
           "key": "Coraldune Form",
+          "slug": "1063300-Coraldune-Form",
           "name": "海原形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1063300-Coraldune-Form.webp",
@@ -138692,6 +138993,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "1063300-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1063300-Snowfield-Form.webp",
@@ -139302,6 +139604,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1065100-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1065100,
           "image": "/aniimo/creatures/1065100-Basic-Form.webp",
@@ -139734,6 +140037,7 @@
         },
         {
           "key": "client-1065101",
+          "slug": "1065100-client-1065101",
           "name": "瀑布形态",
           "prototypeId": 1065101,
           "image": "/aniimo/creatures/1065100-client-1065101.webp",
@@ -140134,6 +140438,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "1065100-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1065100-Snowfield-Form.webp",
@@ -140546,6 +140851,7 @@
         },
         {
           "key": "Coastal Form",
+          "slug": "1065100-Coastal-Form",
           "name": "海滨形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1065100-Coastal-Form.webp",
@@ -141069,6 +141375,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1065300-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1065300,
           "image": "/aniimo/creatures/1065300-Basic-Form.webp",
@@ -141547,6 +141854,7 @@
         },
         {
           "key": "client-1065301",
+          "slug": "1065300-client-1065301",
           "name": "瀑布形态",
           "prototypeId": 1065301,
           "image": "/aniimo/creatures/1065300-client-1065301.webp",
@@ -141985,6 +142293,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "1065300-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1065300-Snowfield-Form.webp",
@@ -142443,6 +142752,7 @@
         },
         {
           "key": "Coastal Form",
+          "slug": "1065300-Coastal-Form",
           "name": "海滨形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/1065300-Coastal-Form.webp",
@@ -143008,6 +143318,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1069100-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1069100,
           "image": "/aniimo/creatures/1069100-Basic-Form.webp",
@@ -143436,6 +143747,7 @@
         },
         {
           "key": "client-1069102",
+          "slug": "1069100-client-1069102",
           "name": "风暴形态",
           "prototypeId": 1069102,
           "image": "/aniimo/creatures/1069100-client-1069102.webp",
@@ -143947,6 +144259,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1069300-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1069300,
           "image": "/aniimo/creatures/1069300-Basic-Form.webp",
@@ -144441,6 +144754,7 @@
         },
         {
           "key": "client-1069301",
+          "slug": "1069300-client-1069301",
           "name": "虹光形态",
           "prototypeId": 1069301,
           "image": "/aniimo/creatures/1069300-client-1069301.webp",
@@ -144892,6 +145206,7 @@
         },
         {
           "key": "client-1069302",
+          "slug": "1069300-client-1069302",
           "name": "风暴形态",
           "prototypeId": 1069302,
           "image": "/aniimo/creatures/1069300-client-1069302.webp",
@@ -145443,6 +145758,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "1071300-Basic-Form",
           "name": "基础形态",
           "prototypeId": 1071300,
           "image": "/aniimo/creatures/1071300-Basic-Form.webp",
@@ -145985,6 +146301,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "10007185-Basic-Form",
           "name": "基础形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007185-Basic-Form.webp",
@@ -146376,6 +146693,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "10007185-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007185-Prismana-Form.webp",
@@ -146875,6 +147193,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "10007209-Basic-Form",
           "name": "基础形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007209-Basic-Form.webp",
@@ -147385,6 +147704,7 @@
       "forms": [
         {
           "key": "Prismana Form",
+          "slug": "10007276-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007276-Prismana-Form.webp",
@@ -147836,6 +148156,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "10007272-Basic-Form",
           "name": "基础形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007272-Basic-Form.webp",
@@ -148194,6 +148515,7 @@
         },
         {
           "key": "Coraldune Form",
+          "slug": "10007272-Coraldune-Form",
           "name": "海原形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007272-Coraldune-Form.webp",
@@ -148653,6 +148975,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "10007274-Basic-Form",
           "name": "基础形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007274-Basic-Form.webp",
@@ -149048,6 +149371,7 @@
         },
         {
           "key": "Coraldune Form",
+          "slug": "10007274-Coraldune-Form",
           "name": "海原形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007274-Coraldune-Form.webp",
@@ -149561,6 +149885,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "10007285-Basic-Form",
           "name": "基础形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007285-Basic-Form.webp",
@@ -149921,6 +150246,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "10007285-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007285-Snowfield-Form.webp",
@@ -150399,6 +150725,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "10007287-Basic-Form",
           "name": "基础形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007287-Basic-Form.webp",
@@ -150801,6 +151128,7 @@
         },
         {
           "key": "Snowfield Form",
+          "slug": "10007287-Snowfield-Form",
           "name": "雪地形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007287-Snowfield-Form.webp",
@@ -151319,6 +151647,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "10007289-Basic-Form",
           "name": "基础形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007289-Basic-Form.webp",
@@ -151721,6 +152050,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "10007289-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007289-Prismana-Form.webp",
@@ -152232,6 +152562,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "10007291-Basic-Form",
           "name": "基础形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007291-Basic-Form.webp",
@@ -152672,6 +153003,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "10007292-Basic-Form",
           "name": "基础形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007292-Basic-Form.webp",
@@ -153071,6 +153403,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "10007292-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007292-Prismana-Form.webp",
@@ -153574,6 +153907,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "10007294-Basic-Form",
           "name": "基础形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007294-Basic-Form.webp",
@@ -153963,6 +154297,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "10007294-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007294-Prismana-Form.webp",
@@ -154474,6 +154809,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "10007296-Basic-Form",
           "name": "基础形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007296-Basic-Form.webp",
@@ -154859,6 +155195,7 @@
         },
         {
           "key": "Coraldune Form",
+          "slug": "10007296-Coraldune-Form",
           "name": "海原形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007296-Coraldune-Form.webp",
@@ -155255,6 +155592,7 @@
         },
         {
           "key": "Nighttime Form",
+          "slug": "10007296-Nighttime-Form",
           "name": "夜晚形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007296-Nighttime-Form.webp",
@@ -155751,6 +156089,7 @@
       "forms": [
         {
           "key": "Basic Form",
+          "slug": "10007301-Basic-Form",
           "name": "基础形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007301-Basic-Form.webp",
@@ -156192,6 +156531,7 @@
         },
         {
           "key": "Coraldune Form",
+          "slug": "10007301-Coraldune-Form",
           "name": "海原形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007301-Coraldune-Form.webp",
@@ -156646,6 +156986,7 @@
         },
         {
           "key": "Nighttime Form",
+          "slug": "10007301-Nighttime-Form",
           "name": "夜晚形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007301-Nighttime-Form.webp",
@@ -157100,6 +157441,7 @@
         },
         {
           "key": "Prismana Form",
+          "slug": "10007301-Prismana-Form",
           "name": "虹光形态",
           "prototypeId": null,
           "image": "/aniimo/creatures/10007301-Prismana-Form.webp",

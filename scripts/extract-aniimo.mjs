@@ -208,10 +208,19 @@ async function main() {
     color: el.color,
     icon: registerPackedIcon(el.icon, `icons/elements/${el.name}.webp`, 64),
   }))
-  const roles = n0.roles.map((role) => ({
+  // 注意：n0.roles 里的旧译名「破防 / 聚能」与实际条目数据（O2.forms.roles）的「击破 / 回能」不一致，
+  // 这里按实际数据命名并复用同一套 occupation 雪碧图图标
+  const ROLE_DEFS = [
+    { name: '输出', key: 'Attacker', sprite: '/game/ui/ui_img_filter_occupation_output.png' },
+    { name: '击破', key: 'Breaker', sprite: '/game/ui/ui_img_filter_occupation_break.png' },
+    { name: '辅助', key: 'Support', sprite: '/game/ui/ui_img_filter_occupation_assist.png' },
+    { name: '治疗', key: 'Healer', sprite: '/game/ui/ui_img_filter_occupation_treatment.png' },
+    { name: '回能', key: 'Energy', sprite: '/game/ui/ui_img_filter_occupation_energy.png' },
+  ]
+  const roles = ROLE_DEFS.map((role) => ({
     name: role.name,
     key: role.key,
-    icon: registerPackedIcon(role.icon, `icons/roles/${role.name}.webp`, 64),
+    icon: registerPackedIcon(role.sprite, `icons/roles/${role.name}.webp`, 64),
   }))
 
   // 家园技能字典（与小程序 logic.js 内 e5 完全一致），图标统一用白色剪影放在对应主题色圆底上
@@ -406,6 +415,7 @@ async function main() {
 
       forms.push({
         key: f.key,
+        slug,
         name: f.name,
         prototypeId: f.clientPrototypeId ?? profile?.speciesId ?? null,
         image: `/aniimo/creatures/${slug}.webp`,

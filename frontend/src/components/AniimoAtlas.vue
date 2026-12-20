@@ -2,20 +2,30 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 import { ApiError, api } from '@/api/client'
-import type { AniimoAtlas, AniimoCreature } from '@/api/aniimo'
+import type { AniimoAtlas, AniimoCreature, AniimoForm } from '@/api/aniimo'
 import AniimoDetail from '@/components/AniimoDetail.vue'
 import AniimoTypeChart from '@/components/AniimoTypeChart.vue'
 import { elementColor, elementSoftBg } from '@/utils/aniimo'
 
 const ROWS_KEY = 'yimo:aniimo:rows-per-page'
+const VIEW_KEY = 'yimo:aniimo:view-mode'
 const savedRows = (() => {
   const raw = window.localStorage.getItem(ROWS_KEY)
   return raw === '2' || raw === '3' || raw === '4' ? Number(raw) : ('auto' as const)
 })()
 
+interface CardItem {
+  key: string
+  creature: AniimoCreature
+  form: AniimoForm
+  formIndex: number
+  multi: boolean
+}
+
 const atlas = ref<AniimoAtlas | null>(null)
 const loading = ref(true)
 const errorMessage = ref('')
+const viewMode = ref<'species' | 'forms'>(window.localStorage.getItem(VIEW_KEY) === 'forms' ? 'forms' : 'species')
 
 const keyword = ref('')
 const selectedAlbum = ref('')
@@ -32,13 +42,19 @@ const autoRows = ref(2)
 const rowsOverride = ref<'auto' | number>(savedRows)
 const currentPage = ref(1)
 let resizeObserver: ResizeObserver | undefined
+let carouselTimer: number | undefined
+
+// 物种模式下的多形态轮播状态：creatureId -> 当前形态下标
+const slideMap = ref<Record<string, number>>({})
+const hoveredCards = new Set<string>()
+const holdUntil: Record<string, number> = {}
 
 const rowsPerPage = computed(() => (rowsOverride.value === 'auto' ? autoRows.value : rowsOverride.value))
 const pageSize = computed(() => Math.max(1, columns.value * rowsPerPage.value))
-const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / pageSize.value)))
+const totalPages = computed(() => Math.max(1, Math.ceil(displayCards.value.length / pageSize.value)))
 const pagedList = computed(() => {
   const start = (currentPage.value - 1) * pageSize.value
-  return filtered.value.slice(start, start + pageSize.value)
+  return displayCards.value.slice(start, start + pageSize.value)
 })
 
 function updateLayout() {
@@ -48,7 +64,7 @@ function updateLayout() {
   const minW = isMobile ? 156 : 196
   columns.value = Math.max(1, Math.floor((width + gap) / (minW + gap)))
   const firstCard = gridEl.value?.querySelector<HTMLElement>('.dex-card')
-  const cardH = firstCard?.getBoundingClientRect().height || (isMobile ? 232 : 262)
+  const cardH = firstCard?.getBoundingClientRect().height || (isMobile ? 250 : 286)
   // 扣除顶部导航/tab条、页头、筛选面板与底部分页器后，剩余高度能放下的完整行数
   const reserved = isMobile ? 390 : 380
   const minRows = !isMobile && window.innerHeight >= 700 ? 2 : 1
@@ -57,6 +73,43 @@ function updateLayout() {
 
 function roleIcon(name: string): string | null {
   return atlas.value?.roles.find((r) => r.name === name)?.icon ?? null
+}
+
+function elementIcon(name: string): string | null {
+  return atlas.value?.elements.find((e) => e.name === name)?.icon ?? null
+}
+
+function slideIndex(creature: AniimoCreature): number {
+  return slideMap.value[creature.id] ?? 0
+}
+
+function setSlide(creature: AniimoCreature, index: number, manual = false) {
+  const count = creature.forms.length
+  if (count <= 1) return
+  slideMap.value[creature.id] = ((index % count) + count) % count
+  if (manual) holdUntil[creature.id] = Date.now() + 8000
+}
+
+function stepSlide(creature: AniimoCreature, delta: number, event?: MouseEvent) {
+  event?.stopPropagation()
+  event?.preventDefault()
+  setSlide(creature, slideIndex(creature) + delta, true)
+}
+
+function pickSlide(creature: AniimoCreature, index: number, event: MouseEvent) {
+  event.stopPropagation()
+  event.preventDefault()
+  setSlide(creature, index, true)
+}
+
+function tickCarousel() {
+  if (viewMode.value !== 'species' || selectedCreature.value || document.visibilityState !== 'visible') return
+  const now = Date.now()
+  for (const item of pagedList.value) {
+    if (!item.multi || hoveredCards.has(item.creature.id)) continue
+    if ((holdUntil[item.creature.id] ?? 0) > now) continue
+    setSlide(item.creature, slideIndex(item.creature) + 1)
+  }
 }
 
 const selectedCreature = ref<AniimoCreature | null>(null)
@@ -83,11 +136,13 @@ onMounted(async () => {
     resizeObserver.observe(gridEl.value)
   }
   window.addEventListener('resize', updateLayout)
+  carouselTimer = window.setInterval(tickCarousel, 4000)
 })
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   window.removeEventListener('resize', updateLayout)
+  if (carouselTimer) window.clearInterval(carouselTimer)
 })
 
 const filtered = computed(() => {
@@ -133,6 +188,30 @@ const filtered = computed(() => {
   return sorted
 })
 
+const displayCards = computed<CardItem[]>(() => {
+  if (viewMode.value === 'species') {
+    return filtered.value.map((c) => {
+      const idx = slideIndex(c)
+      return { key: c.id, creature: c, form: c.forms[idx] ?? c.forms[0]!, formIndex: idx, multi: c.forms.length > 1 }
+    })
+  }
+  // 形态模式：把多形态全部展开，且元素/定位/阶段/区域筛选精确到单个形态
+  const cards: CardItem[] = []
+  for (const c of filtered.value) {
+    c.forms.forEach((f, idx) => {
+      if (selectedElement.value && !f.elements.includes(selectedElement.value)) return
+      if (selectedRole.value && !f.roles.includes(selectedRole.value)) return
+      if (selectedStage.value && f.stage !== selectedStage.value) return
+      if (selectedHabitat.value && !f.habitats.includes(selectedHabitat.value)) return
+      cards.push({ key: `${c.id}:${f.key}`, creature: c, form: f, formIndex: idx, multi: false })
+    })
+  }
+  if (sortBy.value === 'stats') {
+    cards.sort((a, b) => b.form.totalStats - a.form.totalStats || a.creature.sortOrder - b.creature.sortOrder || a.formIndex - b.formIndex)
+  }
+  return cards
+})
+
 const hasFilters = computed(
   () =>
     Boolean(
@@ -152,6 +231,11 @@ function resetFilters() {
 watch([keyword, selectedAlbum, selectedElement, selectedRole, selectedStage, selectedHabitat, sortBy], () => {
   currentPage.value = 1
 })
+watch(viewMode, (mode) => {
+  window.localStorage.setItem(VIEW_KEY, mode)
+  currentPage.value = 1
+  nextTick(() => updateLayout())
+})
 watch([totalPages, pageSize], () => {
   if (currentPage.value > totalPages.value) currentPage.value = totalPages.value
 })
@@ -168,12 +252,16 @@ function goPage(page: number) {
   }
 }
 
-function openDetail(creature: AniimoCreature) {
+function openDetail(item: CardItem) {
+  const { creature, form } = item
   selectedCreature.value = creature
   // 从虹光筛选进入时，直接定位到虹光形态页签
-  selectedFormKey.value = selectedAlbum.value.startsWith('prismana')
-    ? (creature.forms.find((f) => f.key === 'Prismana Form' || /虹光/.test(f.name))?.key ?? undefined)
-    : undefined
+  selectedFormKey.value =
+    viewMode.value === 'forms' || item.multi
+      ? form.key
+      : selectedAlbum.value.startsWith('prismana')
+        ? (creature.forms.find((f) => f.key === 'Prismana Form' || /虹光/.test(f.name))?.key ?? undefined)
+        : undefined
 }
 
 function jumpToCreature(id: string) {
@@ -195,6 +283,10 @@ function jumpToCreature(id: string) {
       </div>
       <div v-if="atlas" class="heading-actions">
         <span class="dex-count">{{ atlas.stats.speciesCount }} 只 · {{ atlas.stats.formCount }} 形态</span>
+        <div class="view-switch" role="tablist" aria-label="图鉴展示模式">
+          <button type="button" :class="{ active: viewMode === 'species' }" @click="viewMode = 'species'">🐾 物种</button>
+          <button type="button" :class="{ active: viewMode === 'forms' }" @click="viewMode = 'forms'">🧩 形态</button>
+        </div>
         <el-button size="small" plain type="primary" @click="showTypeChart = true">9×9 属性克制表</el-button>
       </div>
     </div>
@@ -316,7 +408,8 @@ function jumpToCreature(id: string) {
       <div ref="gridEl" class="dex-results">
         <div class="result-bar">
           <span>
-            共匹配 <strong>{{ filtered.length }}</strong> / {{ atlas.stats.speciesCount }} 只伊莫
+            <template v-if="viewMode === 'species'">共匹配 <strong>{{ filtered.length }}</strong> / {{ atlas.stats.speciesCount }} 只伊莫</template>
+            <template v-else>共展示 <strong>{{ displayCards.length }}</strong> / {{ atlas.stats.formCount }} 个形态</template>
             <em class="page-size-hint">· 每页 {{ pageSize }} 张（{{ columns }} 列 × {{ rowsPerPage }} 行）</em>
           </span>
           <div class="result-actions">
@@ -330,59 +423,92 @@ function jumpToCreature(id: string) {
           </div>
         </div>
 
-        <section v-if="filtered.length" class="dex-grid" :style="{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }">
+        <section v-if="displayCards.length" class="dex-grid" :style="{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }">
           <button
-            v-for="c in pagedList"
-            :key="c.id"
+            v-for="item in pagedList"
+            :key="item.key"
             type="button"
             class="dex-card"
-            @click="openDetail(c)"
+            @click="openDetail(item)"
+            @mouseenter="hoveredCards.add(item.creature.id)"
+            @mouseleave="hoveredCards.delete(item.creature.id)"
           >
             <div
               class="card-art"
-              :style="{ background: `radial-gradient(circle at 50% 60%, ${elementSoftBg(c.elements[0] ?? '火', atlas.elements)} 0%, #f5f8fc 75%)` }"
+              :style="{ background: `radial-gradient(circle at 50% 60%, ${elementSoftBg(item.form.elements[0] ?? '火', atlas.elements)} 0%, #f5f8fc 75%)` }"
             >
               <div class="card-badges-tl">
-                <span class="card-no">NO.{{ c.dexNumber }}</span>
-                <em v-if="c.seasonCollection" class="card-season" :class="c.seasonCollection.toLowerCase()">
-                  {{ c.seasonCollection }} 典藏
+                <span class="card-no">NO.{{ item.creature.dexNumber }}</span>
+                <em v-if="item.creature.seasonCollection" class="card-season" :class="item.creature.seasonCollection.toLowerCase()">
+                  {{ item.creature.seasonCollection }} 典藏
                 </em>
-                <em v-else-if="c.hasPrismana" class="card-prismana">🌈 虹光</em>
+                <em v-else-if="item.creature.hasPrismana" class="card-prismana">🌈 虹光</em>
               </div>
-              <span v-if="c.formCount > 1" class="card-forms">{{ c.formCount }} 形态</span>
-              <img :src="c.image" :alt="c.name" loading="lazy" />
+              <span v-if="item.multi" class="card-forms">{{ item.creature.formCount }} 形态</span>
+              <Transition name="card-slide" mode="out-in">
+                <img :key="item.form.image" :src="item.form.image" :alt="`${item.creature.name} ${item.form.name}`" loading="lazy" />
+              </Transition>
+              <template v-if="item.multi">
+                <button type="button" class="slide-arrow prev" aria-label="上一个形态" @click="stepSlide(item.creature, -1, $event)">‹</button>
+                <button type="button" class="slide-arrow next" aria-label="下一个形态" @click="stepSlide(item.creature, 1, $event)">›</button>
+                <div class="slide-dots" role="tablist" aria-label="切换形态">
+                  <i
+                    v-for="(f, idx) in item.creature.forms"
+                    :key="f.key"
+                    :class="{ active: idx === item.formIndex }"
+                    @click="pickSlide(item.creature, idx, $event)"
+                  />
+                </div>
+              </template>
             </div>
             <div class="card-body">
               <div class="card-title-row">
-                <h3>{{ c.name }}</h3>
-                <span class="card-total" title="六维属性总和">⚡ {{ c.totalStats }}</span>
+                <h3>
+                  {{ item.creature.name }}
+                  <small v-if="viewMode === 'forms' || item.form.key !== item.creature.defaultFormKey">{{ item.form.name }}</small>
+                </h3>
+                <span class="card-total" title="六维属性总和">⚡ {{ item.form.totalStats }}</span>
               </div>
               <div class="card-badges">
                 <span
-                  v-for="el in c.elements"
+                  v-for="el in item.form.elements"
                   :key="el"
-                  class="mini-el"
+                  class="icon-dot el"
                   :style="{ background: elementColor(el, atlas.elements) }"
-                >{{ el }}</span>
-                <span v-for="r in c.roles" :key="r" class="mini-role">
-                  <img v-if="roleIcon(r)" :src="roleIcon(r)!" :alt="r" />{{ r }}
+                  :title="el"
+                >
+                  <img v-if="elementIcon(el)" :src="elementIcon(el)!" :alt="el" />
                 </span>
-                <span v-if="c.stage" class="mini-stage">{{ c.stage }}</span>
+                <span v-for="r in item.form.roles" :key="r" class="icon-dot role" :title="r">
+                  <img v-if="roleIcon(r)" :src="roleIcon(r)!" :alt="r" />
+                </span>
+                <span v-if="item.form.stage" class="mini-stage">{{ item.form.stage }}</span>
               </div>
-              <p class="card-habitats" :title="`${c.album} · ${c.habitats.join(' · ')}`">
-                <span class="card-album" :class="{ tidal: c.album === '潮音群岛' }">{{ c.album }}</span>
-                {{ c.habitats.slice(0, 2).join(' · ') || '活动/进化获取' }}
+              <div v-if="item.form.homes.length" class="card-homes" aria-label="家园能力">
+                <span
+                  v-for="h in item.form.homes"
+                  :key="h.id ?? h.key"
+                  class="home-lv"
+                  :title="`${h.name} Lv.${h.level}`"
+                >
+                  <i :style="{ background: h.color ?? '#7d8b99' }"><img v-if="h.icon" :src="h.icon" :alt="h.name" /></i>
+                  <b>{{ h.level }}</b>
+                </span>
+              </div>
+              <p class="card-habitats" :title="`${item.creature.album} · ${item.form.habitats.join(' · ')}`">
+                <span class="card-album" :class="{ tidal: item.creature.album === '潮音群岛' }">{{ item.creature.album }}</span>
+                {{ item.form.habitats.slice(0, 2).join(' · ') || '活动/进化获取' }}
               </p>
             </div>
           </button>
         </section>
-        <el-empty v-else description="没有符合筛选条件的伊莫，试试清除筛选" />
+        <el-empty v-else description="没有符合筛选条件的伊莫或形态，试试清除筛选" />
 
-        <div v-if="filtered.length > pageSize" class="dex-pager">
+        <div v-if="displayCards.length > pageSize" class="dex-pager">
           <el-pagination
             :current-page="currentPage"
             :page-size="pageSize"
-            :total="filtered.length"
+            :total="displayCards.length"
             layout="prev, pager, next, jumper"
             background
             @current-change="goPage"
@@ -434,6 +560,29 @@ function jumpToCreature(id: string) {
 .heading-copy { flex: 1; min-width: 0; }
 .heading-actions { display: flex; align-items: center; gap: 12px; }
 .dex-count { font-size: 13px; font-weight: 700; color: var(--el-text-color-secondary); }
+.view-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--el-fill-color);
+}
+.view-switch button {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--el-text-color-regular);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.view-switch button.active {
+  background: var(--el-bg-color);
+  color: var(--el-color-primary);
+  font-weight: 800;
+  box-shadow: 0 1px 4px rgba(20, 40, 60, 0.12);
+}
 .loading-box { height: 320px; }
 
 .filter-panel {
@@ -543,6 +692,49 @@ function jumpToCreature(id: string) {
   transition: transform 0.2s ease;
 }
 .dex-card:hover .card-art img { transform: scale(1.05); }
+.card-slide-enter-active,
+.card-slide-leave-active { transition: opacity 0.18s ease, transform 0.18s ease; }
+.card-slide-enter-from { opacity: 0; transform: translateX(10px); }
+.card-slide-leave-to { opacity: 0; transform: translateX(-10px); }
+.slide-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: #3b5066;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  box-shadow: 0 2px 6px rgba(20, 35, 55, 0.15);
+}
+.slide-arrow.prev { left: 6px; }
+.slide-arrow.next { right: 6px; }
+.dex-card:hover .slide-arrow { opacity: 1; }
+.slide-dots {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+  transform: translateX(-50%);
+}
+.slide-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(90, 110, 130, 0.35);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.slide-dots i.active { width: 15px; background: #24445c; }
 .card-badges-tl {
   position: absolute;
   top: 9px;
@@ -607,25 +799,40 @@ function jumpToCreature(id: string) {
 .card-title-row h3 { margin: 0; font-size: 16px; font-weight: 800; color: var(--el-text-color-primary); }
 .card-total { font-size: 12px; font-weight: 700; color: #b48a2f; white-space: nowrap; }
 .card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; }
-.mini-el {
-  padding: 1px 8px;
-  border-radius: 999px;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-}
-.mini-role {
+.icon-dot {
+  width: 20px;
+  height: 20px;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--el-fill-color);
-  color: var(--el-text-color-regular);
-  font-size: 11px;
+  justify-content: center;
+  border-radius: 50%;
 }
-.mini-role img { width: 12px; height: 12px; opacity: 0.75; }
+.icon-dot.el img { width: 12px; height: 12px; }
+.icon-dot.role {
+  background: var(--el-fill-color);
+  border: 1px solid var(--el-border-color-lighter);
+}
+.icon-dot.role img { width: 12px; height: 12px; opacity: 0.8; }
 .mini-stage { font-size: 11px; color: var(--el-text-color-secondary); margin-left: auto; }
+.card-homes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 18px;
+  margin-top: 7px;
+}
+.home-lv { display: inline-flex; align-items: center; gap: 3px; }
+.home-lv i {
+  width: 17px;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+.home-lv i img { width: 10px; height: 10px; object-fit: contain; filter: brightness(0) invert(1); }
+.home-lv b { font-size: 12px; font-weight: 800; color: var(--el-text-color-regular); font-variant-numeric: tabular-nums; }
 .card-album {
   display: inline-block;
   margin-right: 4px;

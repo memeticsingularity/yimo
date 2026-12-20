@@ -116,6 +116,7 @@ export interface AniimoResearch {
 
 export interface AniimoForm {
   key: string
+  slug: string
   name: string
   prototypeId: number | string | null
   image: string
