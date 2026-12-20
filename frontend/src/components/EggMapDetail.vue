@@ -54,7 +54,10 @@ const pan = ref({ x: 0, y: 0 })
 const dragging = ref(false)
 const mapError = ref(false)
 const stageEl = ref<HTMLDivElement | null>(null)
+/** 地图底图实际是 1024×1024 的 raster；放大超过原始像素密度后切到 pixelated，避免插值发糊。 */
+const stageWidth = ref(0)
 let dragStart = { x: 0, y: 0, panX: 0, panY: 0 }
+let resizeObserver: ResizeObserver | undefined
 
 const view = computed(() => (legacyOn.value && props.map.legacy ? props.map.legacy : props.map))
 const allPoints = computed(() => view.value.points)
@@ -126,6 +129,8 @@ const zoomPercent = computed(() => Math.round(((zoom.value - MIN_ZOOM) / (MAX_ZO
 const canvasStyle = computed(() => ({
   transform: `translate(${pan.value.x}px, ${pan.value.y}px) scale(${zoom.value})`,
 }))
+
+const mapPixelated = computed(() => stageWidth.value * zoom.value > 1024 * 1.02)
 
 function resetView() {
   zoom.value = MIN_ZOOM
@@ -275,12 +280,22 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
+function updateStageWidth() {
+  stageWidth.value = stageEl.value?.clientWidth ?? 0
+}
+
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
+  updateStageWidth()
+  if (stageEl.value && typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(updateStageWidth)
+    resizeObserver.observe(stageEl.value)
+  }
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
+  resizeObserver?.disconnect()
 })
 </script>
 
@@ -318,6 +333,7 @@ onBeforeUnmount(() => {
               <div class="egg-canvas" :style="canvasStyle">
                 <img
                   class="egg-map-img"
+                  :class="{ 'egg-map-img-pixelated': mapPixelated }"
                   :src="mapImageUrl(imageFile)"
                   :alt="`地图 ${map.code} 大图`"
                   draggable="false"
@@ -679,6 +695,11 @@ onBeforeUnmount(() => {
   object-fit: fill;
   pointer-events: none;
   user-select: none;
+}
+
+/* 放大超过底图原始分辨率时用最近邻，避免被双线性插值糊成一片 */
+.egg-map-img-pixelated {
+  image-rendering: pixelated;
 }
 
 .egg-marker {

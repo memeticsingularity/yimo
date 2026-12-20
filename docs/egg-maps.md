@@ -99,6 +99,8 @@ node scripts/extract-egg-maps.mjs
   类别图层、宝箱品质/地面/楼上筛选——**品质默认只选「金」**、新版/旧版点位切换、点位说明、完成标记）。
   宝箱标记同时用两套颜色：**填充色=品质（绿/蓝/紫/金，与品质筛选按钮同色），边框色=楼层
   （地面白框、楼上橙框）**，侧栏有边框颜色图例。
+  底图只有 1024×1024，显示宽度超过原始像素密度（stageWidth × zoom > 1024）时给图片加
+  `image-rendering: pixelated`，避免放大后被双线性插值糊掉；缩小回 100% 会恢复平滑。
 - `frontend/src/utils/egg.ts`：方位、缩略图取景、点位标题与说明等规则。
 - 地图筛选条件：`/api/v1/local-config` 的 `eggMapFilters`，落在 gitignore 的
   `backend/local/settings.json`，每个 clone 独立（详见 [local-config.md](local-config.md)）。
@@ -125,6 +127,8 @@ node scripts/extract-egg-maps.mjs
 ## 5. 已知边界 / 未验证
 
 - 触屏双指缩放没有复刻（桌面是拖拽平移 + 滚轮/滑杆缩放）；小程序原版的双指手势和惯性未搬。
+- 地图底图源文件只有 1024×1024，放大后的 pixelated 只能让边缘更利，不能凭空增加细节；
+  想要真正高分辨率需要找到更高清的底图源重新导出。
 - 不读小程序的云端同步字段 `eggRotation`：直接使用包内的标准朝向；
   `yimo:egg:progress` 是浏览器本地存储，不跨设备同步。
 - 「当前轮换」按包内 `y0.current` 固定 35 张；没有实现小程序里云端下发轮换表覆盖内置数据的分支。
