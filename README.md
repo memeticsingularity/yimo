@@ -111,7 +111,8 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke-test.ps1
 - 当前轮换 **35 张 / 7626 点位**，历史地图 **7 张 / 206 点位**；数据文件 `backend/data/egg-maps.json`
   由 `node scripts/extract-egg-maps.mjs` 导出，底图与图标在 `frontend/public/egg/`。
 - 后端接口 `GET /api/v1/egg-maps`；前端列表页做当前/历史、正门/副门、难度、另一扇门相对方位筛选，
-  详情页支持点位图层、宝箱品质/楼层、旧版点位切换和本地点位完成标记。
+  有首领的地图卡片右上角带「首领」标识；详情页全屏展示，默认只显示金品质宝箱，
+  另有点位图层、品质/楼层筛选、旧版点位切换和本地点位完成标记。
 
 ## 数据怎么加
 

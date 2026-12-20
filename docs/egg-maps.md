@@ -82,9 +82,9 @@ node scripts/extract-egg-maps.mjs
 前端：
 
 - `frontend/src/components/EggAtlas.vue`：列表页（35 张当前 / 7 张历史切换、正门/副门、
-  难度、另一扇门的相对方位、9 张一页分页、上次查看、门距）。
-- `frontend/src/components/EggMapDetail.vue`：详情弹层（地图拖拽/滚轮缩放/滑杆、
-  类别图层、宝箱品质/地面/楼上筛选、新版/旧版点位切换、点位说明、完成标记）。
+  难度、另一扇门的相对方位、9 张一页分页、上次查看、门距；含首领的地图卡片右上角有「首领」标识）。
+- `frontend/src/components/EggMapDetail.vue`：全屏详情（地图拖拽/滚轮缩放/滑杆、
+  类别图层、宝箱品质/地面/楼上筛选——**品质默认只选「金」**、新版/旧版点位切换、点位说明、完成标记）。
 - `frontend/src/utils/egg.ts`：方位、缩略图取景、点位标题与说明等规则。
 - localStorage：`yimo:egg:last-map`（上次查看的地图 id）、`yimo:egg:progress`（已完成点位
   `<code>:<realId>` 数组）。
@@ -99,8 +99,8 @@ node scripts/extract-egg-maps.mjs
 | `mvn -q -DskipTests compile` | 通过 |
 | `scripts/smoke-test.ps1` | 17 项全过（含 3 项抢蛋地图断言） |
 | `scripts/start-all.ps1` | 两个窗口启动，~150 秒内等就绪，8080 / 5173 均 OK |
-| 无头 Edge 打开 `/#egg` | 首屏 9 张卡片、计数 35/35；控制台无页面错误 |
-| 无头打开 A31 详情 | 278 个点位；切旧版后 42 个点位；完成标记 1/278 → 清除后 0/42 |
+| 无头 Edge 打开 `/#egg` | 首屏 9 张卡片、计数 35/35；首领标识 3 个（A31/A33/A38）；控制台无页面错误 |
+| 无头打开 A31 详情 | 详情占满 1440×1000；默认品质为「金」，地图上 43 个点（278 总点位）；切旧版后 42 个点位；完成标记 1/278 → 清除后 0/42 |
 | 无头切筛选 | 历史 7/7；当前轮换 + 新手 7/35；正门 + 困难 6/35 |
 
 ## 5. 已知边界 / 未验证

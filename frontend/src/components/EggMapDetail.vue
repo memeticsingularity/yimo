@@ -41,7 +41,7 @@ function loadProgress(): Set<string> {
 
 const legacyOn = ref(false)
 const visible = ref<string[]>([])
-const chestQuality = ref(0)
+const chestQuality = ref(5)
 const floor = ref<FloorFilter>('all')
 const selected = ref<EggPoint | null>(null)
 const progress = ref<Set<string>>(loadProgress())
@@ -132,7 +132,7 @@ watch(
   [() => props.map.code, legacyOn],
   () => {
     visible.value = categoryChips.value.map((category) => category.name)
-    chestQuality.value = 0
+    chestQuality.value = 5
     floor.value = 'all'
     selected.value = null
     mapError.value = false
@@ -521,24 +521,27 @@ onBeforeUnmount(() => {
   inset: 0;
   z-index: 2000;
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   justify-content: center;
-  padding: 24px 16px;
-  overflow: auto;
+  padding: 0;
+  overflow: hidden;
   background: rgba(4, 9, 15, 0.78);
   backdrop-filter: blur(6px);
 }
 
 .egg-detail {
-  width: min(1240px, 100%);
-  padding: 22px 24px 24px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  width: 100%;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: auto;
+  padding: 20px 24px 24px;
+  border-radius: 0;
+  border: 0;
   background:
     radial-gradient(900px 420px at 85% -20%, rgba(70, 108, 160, 0.22), transparent 65%),
     #0f1724;
   color: #e8eef8;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  box-shadow: none;
 }
 
 .egg-detail-head {
@@ -624,7 +627,7 @@ onBeforeUnmount(() => {
 .egg-stage {
   position: relative;
   width: 100%;
-  max-width: 720px;
+  max-width: min(100%, calc(100vh - 200px));
   margin: 0 auto;
   aspect-ratio: 1 / 1;
   overflow: hidden;
@@ -750,7 +753,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: 720px;
+  max-width: min(100%, calc(100vh - 200px));
   margin: 12px auto 0;
 }
 
@@ -786,7 +789,7 @@ onBeforeUnmount(() => {
 }
 
 .egg-map-hint {
-  max-width: 720px;
+  max-width: min(100%, calc(100vh - 200px));
   margin: 8px auto 0;
   font-size: 12px;
   color: #8798b2;

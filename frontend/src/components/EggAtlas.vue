@@ -5,6 +5,7 @@ import type { EggMap, EggMapData } from '@/api/types'
 import EggMapDetail from '@/components/EggMapDetail.vue'
 import {
   assetUrl,
+  categoryIconUrl,
   difficultyBadge,
   gatePreviewStyle,
   mapImageUrl,
@@ -110,6 +111,10 @@ function cardStatus(map: EggMap): string {
     return `${map.tide ? '潮汐 · ' : ''}门距 ${map.doorDistance} 米`
   }
   return ''
+}
+
+function hasBoss(map: EggMap): boolean {
+  return map.points.some((point) => point.category === '首领')
 }
 
 onMounted(() => {
@@ -245,7 +250,7 @@ onMounted(() => {
           :key="`${map.status}:${map.code}`"
           type="button"
           class="egg-card"
-          :aria-label="`地图${Number(map.id)}，${map.code}，${difficultyBadge(map)}，查看交互大图`"
+          :aria-label="`地图${Number(map.id)}，${map.code}，${difficultyBadge(map)}${hasBoss(map) ? '，有首领' : ''}，查看交互大图`"
           @click="openMap(map)"
         >
           <span class="egg-card-art">
@@ -264,6 +269,10 @@ onMounted(() => {
             />
           </span>
           <span class="egg-card-label">{{ map.code }} · {{ difficultyBadge(map) }}</span>
+          <span v-if="hasBoss(map)" class="egg-card-boss" title="本图有首领">
+            <img :src="categoryIconUrl('首领')" alt="" aria-hidden="true" draggable="false" />
+            首领
+          </span>
           <span v-if="cardStatus(map)" class="egg-card-chip">{{ cardStatus(map) }}</span>
         </button>
       </div>
@@ -656,6 +665,30 @@ onMounted(() => {
   font-weight: 700;
   letter-spacing: 0.02em;
   backdrop-filter: blur(3px);
+}
+
+.egg-card-boss {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px 4px 6px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 122, 116, 0.65);
+  background: rgba(28, 6, 8, 0.78);
+  color: #ffb3ae;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  backdrop-filter: blur(3px);
+}
+
+.egg-card-boss img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
 }
 
 .egg-card-chip {
