@@ -1,4 +1,4 @@
-﻿# 一键启动站点：后端 8080 + 前端 5173（各开一个 PowerShell 窗口）
+﻿# 一键启动站点：后端 8201 + 前端 5201（各开一个 PowerShell 窗口）
 # 用法： powershell -ExecutionPolicy Bypass -File scripts\start-all.ps1 [-Open]
 param([switch]$Open)
 
@@ -33,16 +33,16 @@ function Test-HttpReady([string]$Url) {
     }
 }
 
-if (Test-TcpPort 8080) {
-    Write-Host '后端 8080 已在监听，跳过启动' -ForegroundColor Yellow
+if (Test-TcpPort 8201) {
+    Write-Host '后端 8201 已在监听，跳过启动' -ForegroundColor Yellow
 } else {
     Write-Host '启动后端（新窗口）……' -ForegroundColor Cyan
     $backendArgs = "-NoExit -ExecutionPolicy Bypass -File `"$backendScript`""
     Start-Process -FilePath $hostExe -WorkingDirectory $root -ArgumentList $backendArgs
 }
 
-if (Test-TcpPort 5173) {
-    Write-Host '前端 5173 已在监听，跳过启动' -ForegroundColor Yellow
+if (Test-TcpPort 5201) {
+    Write-Host '前端 5201 已在监听，跳过启动' -ForegroundColor Yellow
 } else {
     Write-Host '启动前端（新窗口）……' -ForegroundColor Cyan
     $frontendArgs = "-NoExit -ExecutionPolicy Bypass -File `"$frontendScript`""
@@ -54,23 +54,23 @@ $deadline = (Get-Date).AddSeconds(150)
 $backendReady = $false
 $frontendReady = $false
 while ((Get-Date) -lt $deadline -and -not ($backendReady -and $frontendReady)) {
-    if (-not $backendReady) { $backendReady = Test-HttpReady 'http://localhost:8080/api/v1/meta' }
-    if (-not $frontendReady) { $frontendReady = Test-HttpReady 'http://localhost:5173/' }
+    if (-not $backendReady) { $backendReady = Test-HttpReady 'http://localhost:8201/api/v1/meta' }
+    if (-not $frontendReady) { $frontendReady = Test-HttpReady 'http://localhost:5201/' }
     if (-not ($backendReady -and $frontendReady)) { Start-Sleep -Seconds 2 }
 }
 
 Write-Host ''
 if ($backendReady) {
-    Write-Host '  ✓ 后端  http://localhost:8080' -ForegroundColor Green
+    Write-Host '  ✓ 后端  http://localhost:8201' -ForegroundColor Green
 } else {
     Write-Host '  ✗ 后端未就绪：看后端窗口的报错，或手动运行 scripts\dev-backend.ps1' -ForegroundColor Red
 }
 if ($frontendReady) {
-    Write-Host '  ✓ 前端  http://localhost:5173' -ForegroundColor Green
-    Write-Host '    抢蛋地图： http://localhost:5173/#egg' -ForegroundColor Green
+    Write-Host '  ✓ 前端  http://localhost:5201' -ForegroundColor Green
+    Write-Host '    抢蛋地图： http://localhost:5201/#egg' -ForegroundColor Green
 } else {
     Write-Host '  ✗ 前端未就绪：看前端窗口的报错，或手动运行 scripts\dev-frontend.ps1' -ForegroundColor Red
 }
 if ($Open -and $frontendReady) {
-    Start-Process 'http://localhost:5173/'
+    Start-Process 'http://localhost:5201/'
 }

@@ -17,7 +17,7 @@ import java.util.List;
 public record YimoProperties(
         @DefaultValue("./data") String dataDir,
         @DefaultValue("false") boolean allowReload,
-        @DefaultValue({"http://localhost:5173", "http://127.0.0.1:5173"}) List<String> corsAllowedOrigins,
+        @DefaultValue({"http://localhost:5201", "http://127.0.0.1:5201"}) List<String> corsAllowedOrigins,
         @DefaultValue("./local") String localConfigDir
 ) {
 }

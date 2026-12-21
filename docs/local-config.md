@@ -17,7 +17,7 @@
 PATCH 示例：
 
 ```powershell
-curl.exe -X PATCH http://localhost:8080/api/v1/local-config `
+curl.exe -X PATCH http://localhost:8201/api/v1/local-config `
   -H "Content-Type: application/json" `
   -d '{"eggMapFilters":{"scope":"all","gate":"main","difficulty":"chaos","direction":"","dungeon":"s2","boss":"all"}}'
 ```

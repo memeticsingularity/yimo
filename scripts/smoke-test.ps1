@@ -1,7 +1,7 @@
-﻿# 接口冒烟测试：后端需已启动（默认 http://localhost:8080）
-# 用法： pwsh -File scripts/smoke-test.ps1 [-BaseUrl http://localhost:8080]
+﻿# 接口冒烟测试：后端需已启动（默认 http://localhost:8201）
+# 用法： pwsh -File scripts/smoke-test.ps1 [-BaseUrl http://localhost:8201]
 param(
-    [string]$BaseUrl = 'http://localhost:8080'
+    [string]$BaseUrl = 'http://localhost:8201'
 )
 
 $ErrorActionPreference = 'Stop'

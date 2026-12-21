@@ -1,4 +1,4 @@
-﻿# 启动后端（默认 http://localhost:8080）
+﻿# 启动后端（默认 http://localhost:8201）
 # 优先用 PATH 里的 mvn，其次用 IntelliJ 自带的 Maven，最后尝试 mvnw。
 $ErrorActionPreference = 'Stop'
 

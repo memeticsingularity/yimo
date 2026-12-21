@@ -1,4 +1,4 @@
-﻿# 启动前端 dev server（默认 http://localhost:5173，/api 已代理到 8080）
+﻿# 启动前端 dev server（默认 http://localhost:5201，/api 已代理到 8201）
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot

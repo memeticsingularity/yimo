@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class DataLoaderTest {
 
     private static YimoProperties props(String dataDir) {
-        return new YimoProperties(dataDir, true, List.of("http://localhost:5173"), "./local");
+        return new YimoProperties(dataDir, true, List.of("http://localhost:5201"), "./local");
     }
 
     @Test

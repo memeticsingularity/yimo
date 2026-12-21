@@ -10,11 +10,11 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
+    port: 5201,
     proxy: {
       // 前后端分离：开发期把 /api 代理到 Spring Boot，生产环境交给 Nginx
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:8201',
         changeOrigin: true,
       },
     },

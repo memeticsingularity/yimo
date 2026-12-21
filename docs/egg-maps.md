@@ -1,7 +1,7 @@
 # 抢蛋大作战地图模块
 
-站点入口：`http://localhost:5173/#egg` 是「抢蛋大作战」说明页，
-`http://localhost:5173/#egg-map` 是「抢蛋大作战 · 地图」（顶部「首页 / 产物依赖图鉴 /
+站点入口：`http://localhost:5201/#egg` 是「抢蛋大作战」说明页，
+`http://localhost:5201/#egg-map` 是「抢蛋大作战 · 地图」（顶部「首页 / 产物依赖图鉴 /
 抢蛋大作战 / 抢蛋大作战 · 地图」导航 + 已打开页面 tab 条；首页为 `#/home`，旧的 `#egg` 仍兼容）。
 
 ## 1. 模块在哪
@@ -131,7 +131,7 @@ python -X utf8 scripts/build-egg-boss-routes.py
 | `npm run build`（vue-tsc + vite） | 通过 |
 | `mvn -q -DskipTests compile` | 通过 |
 | `scripts/smoke-test.ps1` | 17 项全过（含 3 项抢蛋地图断言） |
-| `scripts/start-all.ps1` | 两个窗口启动，~150 秒内等就绪，8080 / 5173 均 OK |
+| `scripts/start-all.ps1` | 两个窗口启动，~150 秒内等就绪，8201 / 5201 均 OK |
 | 无头 Edge 打开首页 | 默认首页；统计 7 物品 / 4 配方 / 6 工作站 / 42 地图 / 7832 点位；4 张入口卡片；顶部导航 + tab 条可用 |
 | 无头 Edge 打开 `/#/egg` 说明页 | 9 个点位图例、4 步用法、地图入口；无地图卡片 |
 | 无头 Edge 打开 `/#/egg-map` 地图页 | 无说明块；筛选条 6 组同一行；ALL 默认 42/42；失落地宫 S2 10/42、S1 32/42；首领有 13/42、首领无 29/42；首屏 9 张卡片；首领标识 3 个（A31/A33/A38）；滚动后顶部 nav + tab 条仍贴着顶部；控制台无页面错误 |

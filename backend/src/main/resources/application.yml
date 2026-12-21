@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8201
   # 前后端分离：前端 dev server 通过 proxy 访问 /api，无需 CORS；这里也为直连场景放行本地前端
 spring:
   application:
@@ -14,8 +14,8 @@ yimo:
   allow-reload: true
   # 允许跨域访问的前端地址
   cors-allowed-origins:
-    - http://localhost:5173
-    - http://127.0.0.1:5173
+    - http://localhost:5201
+    - http://127.0.0.1:5201
   # 本地私有配置目录（已加入 .gitignore，不进仓库）
   local-config-dir: ./local
 

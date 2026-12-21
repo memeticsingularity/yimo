@@ -1,7 +1,7 @@
-﻿# 停止本项目的开发服务（只处理命令行里带项目路径 / 明显是本项目的 8080、5173 监听进程）
+﻿# 停止本项目的开发服务（只处理命令行里带项目路径 / 明显是本项目的 8201、5201 监听进程）
 $ErrorActionPreference = 'Stop'
 $root = (Split-Path -Parent $PSScriptRoot).ToLowerInvariant()
-$ports = 8080, 5173
+$ports = 8201, 5201
 $stopped = 0
 
 foreach ($port in $ports) {

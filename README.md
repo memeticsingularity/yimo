@@ -56,20 +56,20 @@ yimo/
 powershell -ExecutionPolicy Bypass -File scripts\start-all.ps1
 # 自动打开浏览器
 powershell -ExecutionPolicy Bypass -File scripts\start-all.ps1 -Open
-# 停止本项目的 8080 / 5173 进程
+# 停止本项目的 8201 / 5201 进程
 powershell -ExecutionPolicy Bypass -File scripts\stop-all.ps1
 ```
 
 `start-all.ps1` 会各开一个 PowerShell 窗口跑 `dev-backend.ps1` / `dev-frontend.ps1`，
 并轮询到后端 `/api/v1/meta` 和前端首页都就绪后打印地址（最长约 150 秒）。抢蛋地图入口是
-`http://localhost:5173/#egg`。端口已在监听时会自动跳过对应端。
+`http://localhost:5201/#egg`。端口已在监听时会自动跳过对应端。
 
 ### 1. 后端
 
 ```powershell
 cd backend
 mvn spring-boot:run          # 没装 Maven 就用 .\mvnw.cmd spring-boot:run，或直接在 IDEA 里运行 YimoWikiApplication
-# 启动后 http://localhost:8080/api/v1/meta
+# 启动后 http://localhost:8201/api/v1/meta
 ```
 
 仓库里带 Maven Wrapper（`backend/mvnw.cmd`），不装 Maven 也能构建；
@@ -80,10 +80,10 @@ mvn spring-boot:run          # 没装 Maven 就用 .\mvnw.cmd spring-boot:run，
 ```powershell
 cd frontend
 npm install
-npm run dev                  # http://localhost:5173
+npm run dev                  # http://localhost:5201
 ```
 
-Vite 已把 `/api` 代理到 `http://localhost:8080`，所以前端不需要配 CORS。
+Vite 已把 `/api` 代理到 `http://localhost:8201`，所以前端不需要配 CORS。
 若前后端分开部署，构建前设置 `VITE_API_BASE=https://your-api-host`，并同步 `yimo.cors-allowed-origins`。
 
 ### 3. 测试
@@ -129,7 +129,7 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke-test.ps1
 
 ## 伊莫图鉴
 
-顶部导航「🐾 伊莫图鉴」或首页卡片直达 `http://localhost:5173/#/aniimo`：
+顶部导航「🐾 伊莫图鉴」或首页卡片直达 `http://localhost:5201/#/aniimo`：
 
 - 从 MuMu 模拟器的千岛「伊莫图鉴」小程序包导出 **139 只伊莫 / 342 个形态**（约 3.6 MB 数据 +
   342 张裁边 WebP 立绘、210 个图鉴头像、九元素/定位/家园/装备图标），完整链路与字段说明见
@@ -247,7 +247,7 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 | `scripts/smoke-test.ps1` | 22 项接口断言全绿（含抢蛋地图、伊莫图鉴与本地配置接口断言） |
 | 伊莫图鉴导出与无头验收（`node scripts/extract-aniimo.mjs`） | 139 只伊莫 / 342 形态立绘；首页统计 139 伊莫；小炭犬六维 382、3 形态切换与 9×9 克制表通过 |
 | `npm run build`（`vue-tsc -b` + `vite build`） | 通过，产出 `frontend/dist` |
-| `scripts/start-all.ps1` | 后端 8080 / 前端 5173 均就绪，页面与 `/api` 代理可达 |
+| `scripts/start-all.ps1` | 后端 8201 / 前端 5201 均就绪，页面与 `/api` 代理可达 |
 | `node scripts/extract-egg-maps.mjs` | 当前 35 张 / 7626 点位，历史 7 张 / 206 点位，底图 65 张，图标 9 个 |
 | 无头 Edge 冒烟（首页 / 顶部导航） | 默认进入首页，统计 7 物品 / 4 配方 / 6 工作站 / 42 地图 / 7832 点位；4 张入口卡片；顶部导航与 tab 条可切换/关闭页面 |
 | 无头 Edge 冒烟（`/#/egg` 说明页） | 9 个点位图例、4 步用法、地图入口按钮；无地图卡片 |
