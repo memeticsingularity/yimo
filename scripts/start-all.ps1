@@ -72,5 +72,11 @@ if ($frontendReady) {
     Write-Host '  ✗ 前端未就绪：看前端窗口的报错，或手动运行 scripts\dev-frontend.ps1' -ForegroundColor Red
 }
 if ($Open -and $frontendReady) {
-    Start-Process 'http://localhost:5201/'
+    $edge = $null
+    foreach ($c in @(
+        (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'),
+        (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\Application\msedge.exe')
+    )) { if ($c -and (Test-Path -LiteralPath $c)) { $edge = $c; break } }
+    if ($edge) { Start-Process -FilePath $edge -ArgumentList @('http://localhost:5201/') } else { Start-Process 'http://localhost:5201/' }
 }
