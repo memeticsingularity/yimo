@@ -28,6 +28,9 @@ public class SettingsController {
     private static final Set<String> GATES = Set.of("main", "sub");
     private static final Set<String> DUNGEONS = Set.of("all", "s1", "s2");
     private static final Set<String> BOSSES = Set.of("all", "yes", "no");
+    private static final Set<String> EXIT_CATS = Set.of("", "single", "singleBlocked", "double", "quad");
+    private static final Set<String> EXIT_FORMS =
+            Set.of("", "上", "下", "左", "右", "ud", "lr", "ul", "ur", "dl", "dr");
 
     private final LocalConfigService configService;
     private final EggMapService eggMapService;
@@ -51,7 +54,8 @@ public class SettingsController {
         stored.put("scope", normalized.scope());
         stored.put("gate", normalized.gate());
         stored.put("difficulty", normalized.difficulty());
-        stored.put("direction", normalized.direction());
+        stored.put("exitCat", normalized.exitCat());
+        stored.put("exitForm", normalized.exitForm());
         stored.put("dungeon", normalized.dungeon());
         stored.put("boss", normalized.boss());
         configService.replaceEggMapFilters(stored);
@@ -65,7 +69,8 @@ public class SettingsController {
         String scope = blankTo(body.scope(), "all");
         String gate = blankTo(body.gate(), "main");
         String difficulty = blankTo(body.difficulty(), "");
-        String direction = blankTo(body.direction(), "");
+        String exitCat = blankTo(body.exitCat(), "");
+        String exitForm = blankTo(body.exitForm(), "");
         String dungeon = blankTo(body.dungeon(), "all");
         String boss = blankTo(body.boss(), "all");
 
@@ -73,10 +78,11 @@ public class SettingsController {
         requireOneOf("gate", gate, GATES);
         requireOneOf("dungeon", dungeon, DUNGEONS);
         requireOneOf("boss", boss, BOSSES);
+        requireOneOf("exitCat", exitCat, EXIT_CATS);
+        requireOneOf("exitForm", exitForm, EXIT_FORMS);
         JsonNode meta = eggMapService.meta();
         requireOption("difficulty", difficulty, optionValues(meta.path("difficultyOptions")));
-        requireOption("direction", direction, optionValues(meta.path("directionOptions")));
-        return new EggMapFiltersDto(scope, gate, difficulty, direction, dungeon, boss);
+        return new EggMapFiltersDto(scope, gate, difficulty, exitCat, exitForm, dungeon, boss);
     }
 
     private static EggMapFiltersDto toDto(Map<String, Object> stored) {
@@ -84,7 +90,8 @@ public class SettingsController {
                 stringOr(stored.get("scope"), "all"),
                 stringOr(stored.get("gate"), "main"),
                 stringOr(stored.get("difficulty"), ""),
-                stringOr(stored.get("direction"), ""),
+                stringOr(stored.get("exitCat"), ""),
+                stringOr(stored.get("exitForm"), ""),
                 stringOr(stored.get("dungeon"), "all"),
                 stringOr(stored.get("boss"), "all")
         );

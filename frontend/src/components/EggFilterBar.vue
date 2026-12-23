@@ -34,8 +34,34 @@ const bossOptions: { value: EggMapFilters['boss']; label: string }[] = [
   { value: 'no', label: '无' },
 ]
 
-/** 方向标签跟随视角：选正门时看副门，选副门时看正门。 */
-const directionLabel = computed(() => (props.modelValue.gate === 'main' ? '副门相对位置' : '正门相对位置'))
+/** 出口方向两级筛选：先选类别（几边能走），再选形态（具体方向/组合）。 */
+const exitCatOptions: { value: EggMapFilters['exitCat']; label: string }[] = [
+  { value: '', label: '不限' },
+  { value: 'single', label: '单通' },
+  { value: 'singleBlocked', label: '单禁' },
+  { value: 'double', label: '双通' },
+  { value: 'quad', label: '四方厅' },
+]
+
+const exitFormOptions = computed<{ value: string; label: string }[]>(() => {
+  switch (props.modelValue.exitCat) {
+    case 'single':
+      return ['上', '右', '下', '左'].map((d) => ({ value: d, label: `${d}通` }))
+    case 'singleBlocked':
+      return ['上', '右', '下', '左'].map((d) => ({ value: d, label: `${d}禁` }))
+    case 'double':
+      return [
+        { value: 'ud', label: '上下' },
+        { value: 'lr', label: '左右' },
+        { value: 'ul', label: '上左' },
+        { value: 'ur', label: '上右' },
+        { value: 'dl', label: '下左' },
+        { value: 'dr', label: '下右' },
+      ]
+    default:
+      return []
+  }
+})
 
 /** 统一更新一个字段：浅拷贝一个新对象，避免子组件直接修改 props。 */
 function setFilter<K extends keyof EggMapFilters>(key: K, value: EggMapFilters[K]) {
@@ -98,15 +124,30 @@ function setFilter<K extends keyof EggMapFilters>(key: K, value: EggMapFilters[K
     </div>
 
     <div class="egg-filter-group">
-      <span class="egg-filter-label">{{ directionLabel }}</span>
+      <span class="egg-filter-label">出口方向</span>
       <button
-        v-for="option in data?.directionOptions ?? []"
+        v-for="option in exitCatOptions"
         :key="option.value || 'all'"
         type="button"
         class="egg-filter-chip"
-        :class="{ 'egg-filter-chip-active': modelValue.direction === option.value }"
-        :aria-pressed="modelValue.direction === option.value"
-        @click="setFilter('direction', option.value)"
+        :class="{ 'egg-filter-chip-active': modelValue.exitCat === option.value }"
+        :aria-pressed="modelValue.exitCat === option.value"
+        @click="setFilter('exitCat', option.value)"
+      >
+        {{ option.label }}
+      </button>
+    </div>
+
+    <div v-if="exitFormOptions.length > 0" class="egg-filter-group">
+      <span class="egg-filter-label">形态</span>
+      <button
+        v-for="option in exitFormOptions"
+        :key="option.value"
+        type="button"
+        class="egg-filter-chip"
+        :class="{ 'egg-filter-chip-active': modelValue.exitForm === option.value }"
+        :aria-pressed="modelValue.exitForm === option.value"
+        @click="setFilter('exitForm', option.value)"
       >
         {{ option.label }}
       </button>

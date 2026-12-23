@@ -40,8 +40,10 @@ public class EggMapService {
 
     private static final String MAIN_GATE = "正门";
     private static final String SUB_GATE = "副门";
-    private static final double DIRECTION_THRESHOLD = 10;
     private static final int MAX_PAGE_SIZE = 60;
+    private static final Set<String> EXIT_CATS = Set.of("", "single", "singleBlocked", "double", "quad");
+    private static final Set<String> EXIT_FORMS =
+            Set.of("", "上", "下", "左", "右", "ud", "lr", "ul", "ur", "dl", "dr");
 
     private final YimoProperties properties;
     private volatile Snapshot cache;
@@ -97,19 +99,21 @@ public class EggMapService {
      * 地图列表：服务端筛选 + 分页，只返回卡片摘要（含门坐标与首领路线概要，不含点位）。
      *
      * @param scope      all / current / historical
-     * @param gate       main / sub，同时决定「另一扇门相对位置」的视角
+     * @param gate       main / sub，同时决定出口方向按哪扇门的入口房间判定
      * @param difficulty 难度 value，空表示不限
-     * @param direction  另一扇门相对方位 value，空表示不限
+     * @param exitCat    出口方向类别（单通/单禁/双通/四方厅），空表示不限
+     * @param exitForm   出口形态（方向或组合编码），空表示不限
      * @param dungeon    all / s1 / s2
      * @param boss       all / yes / no
      */
-    public JsonNode list(String scope, String gate, String difficulty, String direction,
+    public JsonNode list(String scope, String gate, String difficulty, String exitCat, String exitForm,
                          String dungeon, String boss, int page, int pageSize) {
         JsonNode root = current();
         String scopeValue = blankTo(scope, "all").toLowerCase(Locale.ROOT);
         String gateValue = blankTo(gate, "main").toLowerCase(Locale.ROOT);
         String difficultyValue = blankTo(difficulty, "");
-        String directionValue = blankTo(direction, "");
+        String exitCatValue = blankTo(exitCat, "");
+        String exitFormValue = blankTo(exitForm, "");
         String dungeonValue = blankTo(dungeon, "all").toLowerCase(Locale.ROOT);
         String bossValue = blankTo(boss, "all").toLowerCase(Locale.ROOT);
 
@@ -117,8 +121,9 @@ public class EggMapService {
         requireOneOf("gate", gateValue, Set.of("main", "sub"));
         requireOneOf("dungeon", dungeonValue, Set.of("all", "s1", "s2"));
         requireOneOf("boss", bossValue, Set.of("all", "yes", "no"));
+        requireOneOf("exitCat", exitCatValue, EXIT_CATS);
+        requireOneOf("exitForm", exitFormValue, EXIT_FORMS);
         requireOption("difficulty", difficultyValue, optionValues(root.path("difficultyOptions")));
-        requireOption("direction", directionValue, optionValues(root.path("directionOptions")));
         if (page < 1) {
             throw new IllegalArgumentException("page 必须从 1 开始");
         }
@@ -133,8 +138,14 @@ public class EggMapService {
             if (!difficultyValue.isEmpty() && !containsText(map.path("difficulties"), difficultyValue)) {
                 continue;
             }
-            if (!directionValue.isEmpty() && !relativeDirections(map, gateValue).contains(directionValue)) {
-                continue;
+            if (!exitCatValue.isEmpty()) {
+                JsonNode exit = map.path("gateExits").path(gateValue);
+                if (!exitCatValue.equals(exit.path("cat").asText(""))) {
+                    continue;
+                }
+                if (!exitFormValue.isEmpty() && !exitFormValue.equals(exit.path("form").asText(""))) {
+                    continue;
+                }
             }
             if (!"all".equals(dungeonValue) && !dungeonSeason(map).equals(dungeonValue)) {
                 continue;
@@ -243,24 +254,6 @@ public class EggMapService {
             }
         }
         return null;
-    }
-
-    private List<String> relativeDirections(JsonNode map, String gate) {
-        JsonNode from = gatePoint(map, gate);
-        JsonNode other = gatePoint(map, "sub".equals(gate) ? "main" : "sub");
-        if (from == null || other == null) {
-            return List.of();
-        }
-        double dx = other.path("x").asDouble() - from.path("x").asDouble();
-        double dy = other.path("y").asDouble() - from.path("y").asDouble();
-        List<String> result = new ArrayList<>(2);
-        if (Math.abs(dx) > DIRECTION_THRESHOLD) {
-            result.add(dx < 0 ? "left" : "right");
-        }
-        if (Math.abs(dy) > DIRECTION_THRESHOLD) {
-            result.add(dy < 0 ? "up" : "down");
-        }
-        return result;
     }
 
     private boolean hasBoss(JsonNode map) {

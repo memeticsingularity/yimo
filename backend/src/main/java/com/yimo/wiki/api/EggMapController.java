@@ -37,12 +37,13 @@ public class EggMapController {
     public JsonNode list(@RequestParam(required = false) String scope,
                          @RequestParam(required = false) String gate,
                          @RequestParam(required = false) String difficulty,
-                         @RequestParam(required = false) String direction,
+                         @RequestParam(required = false) String exitCat,
+                         @RequestParam(required = false) String exitForm,
                          @RequestParam(required = false) String dungeon,
                          @RequestParam(required = false) String boss,
                          @RequestParam(defaultValue = "1") int page,
                          @RequestParam(defaultValue = "9") int pageSize) {
-        return eggMapService.list(scope, gate, difficulty, direction, dungeon, boss, page, pageSize);
+        return eggMapService.list(scope, gate, difficulty, exitCat, exitForm, dungeon, boss, page, pageSize);
     }
 
     @GetMapping("/{id}")

@@ -80,7 +80,7 @@ public class LocalConfigService {
     }
 
     /**
-     * 读取抢蛋地图筛选条件，只返回该设置资源的六个字段；
+     * 读取抢蛋地图筛选条件，只返回该设置资源的七个字段；
      * 文件里没有或字段缺失时用默认值补齐。
      */
     public synchronized Map<String, Object> eggMapFilters() {
@@ -88,7 +88,8 @@ public class LocalConfigService {
         filters.put("scope", "all");
         filters.put("gate", "main");
         filters.put("difficulty", "");
-        filters.put("direction", "");
+        filters.put("exitCat", "");
+        filters.put("exitForm", "");
         filters.put("dungeon", "all");
         filters.put("boss", "all");
         Object saved = current().get("eggMapFilters");

@@ -31,7 +31,8 @@ const errorMessage = ref('')
 const scope = ref<EggMapFilters['scope']>('all')
 const gate = ref<EggMapFilters['gate']>('main')
 const difficulty = ref('')
-const direction = ref('')
+const exitCat = ref<EggMapFilters['exitCat']>('')
+const exitForm = ref('')
 const dungeonFilter = ref<EggMapFilters['dungeon']>('all')
 const bossFilter = ref<EggMapFilters['boss']>('all')
 
@@ -44,7 +45,8 @@ const filters = computed<EggMapFilters>({
     scope: scope.value,
     gate: gate.value,
     difficulty: difficulty.value,
-    direction: direction.value,
+    exitCat: exitCat.value,
+    exitForm: exitForm.value,
     dungeon: dungeonFilter.value,
     boss: bossFilter.value,
   }),
@@ -52,7 +54,8 @@ const filters = computed<EggMapFilters>({
     scope.value = value.scope
     gate.value = value.gate
     difficulty.value = value.difficulty
-    direction.value = value.direction
+    exitCat.value = value.exitCat
+    exitForm.value = value.exitForm
     dungeonFilter.value = value.dungeon
     bossFilter.value = value.boss
   },
@@ -88,7 +91,8 @@ async function fetchMaps() {
       scope: scope.value,
       gate: gate.value,
       difficulty: difficulty.value || undefined,
-      direction: direction.value || undefined,
+      exitCat: exitCat.value || undefined,
+      exitForm: exitForm.value || undefined,
       dungeon: dungeonFilter.value,
       boss: bossFilter.value,
       page: page.value,
@@ -128,10 +132,15 @@ function scheduleFetch() {
   }, 80)
 }
 
-watch([scope, gate, difficulty, direction, dungeonFilter, bossFilter], () => {
+watch([scope, gate, difficulty, exitCat, exitForm, dungeonFilter, bossFilter], () => {
   page.value = 1
   scheduleSave()
   scheduleFetch()
+})
+
+/** 切换出口类别后，上一类别的形态不再适用，回到「不限形态」。 */
+watch(exitCat, () => {
+  exitForm.value = ''
 })
 
 watch(page, () => {
@@ -183,9 +192,12 @@ function restoreFilters(saved: Partial<EggMapFilters>) {
   if (typeof saved.difficulty === 'string' && difficultyValues.has(saved.difficulty)) {
     difficulty.value = saved.difficulty
   }
-  const directionValues = new Set((meta.value?.directionOptions ?? []).map((item) => item.value))
-  if (typeof saved.direction === 'string' && directionValues.has(saved.direction)) {
-    direction.value = saved.direction
+  const exitCatValues: EggMapFilters['exitCat'][] = ['', 'single', 'singleBlocked', 'double', 'quad']
+  if (exitCatValues.includes(saved.exitCat as EggMapFilters['exitCat'])) {
+    exitCat.value = saved.exitCat as EggMapFilters['exitCat']
+  }
+  if (typeof saved.exitForm === 'string') {
+    exitForm.value = saved.exitForm
   }
   if (saved.dungeon === 'all' || saved.dungeon === 's1' || saved.dungeon === 's2') {
     dungeonFilter.value = saved.dungeon
@@ -245,7 +257,8 @@ function resetFilters() {
   scope.value = 'all'
   gate.value = 'main'
   difficulty.value = ''
-  direction.value = ''
+  exitCat.value = ''
+  exitForm.value = ''
   dungeonFilter.value = 'all'
   bossFilter.value = 'all'
 }

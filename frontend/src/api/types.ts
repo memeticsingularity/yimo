@@ -307,6 +307,15 @@ export interface EggRouteStep {
   m: number
 }
 
+/** 由 scripts/build-egg-gate-exits.py 生成的入口房间「出门可通行方向」。 */
+export interface EggGateExit {
+  /** single=单通 / singleBlocked=单禁 / double=双通 / quad=四方厅 */
+  cat: 'single' | 'singleBlocked' | 'double' | 'quad'
+  /** 单通=唯一通路方向；单禁=被挡方向；双通=组合编码 ud/lr/ul/ur/dl/dr；四方厅为空 */
+  form: string
+  openDirs: string[]
+}
+
 /** 由 scripts/build-egg-boss-routes.py 生成的「入口门 → 首领房」最短步行路线。 */
 export interface EggBossRoute {
   gate: 'main' | 'sub'
@@ -355,6 +364,7 @@ export interface EggMap extends EggMapSummary {
   points: EggPoint[]
   legacy?: EggLegacyMap
   bossRoutes?: Partial<Record<'main' | 'sub', EggBossRoute>>
+  gateExits?: Partial<Record<'main' | 'sub', EggGateExit>>
 }
 
 export interface EggMapMeta {
@@ -390,7 +400,8 @@ export interface EggMapQuery {
   scope?: 'all' | 'current' | 'historical'
   gate?: 'main' | 'sub'
   difficulty?: string
-  direction?: string
+  exitCat?: string
+  exitForm?: string
   dungeon?: 'all' | 's1' | 's2'
   boss?: 'all' | 'yes' | 'no'
   page?: number
@@ -401,7 +412,8 @@ export interface EggMapFilters {
   scope: 'all' | 'current' | 'historical'
   gate: 'main' | 'sub'
   difficulty: string
-  direction: string
+  exitCat: '' | 'single' | 'singleBlocked' | 'double' | 'quad'
+  exitForm: string
   dungeon: 'all' | 's1' | 's2'
   boss: 'all' | 'yes' | 'no'
 }

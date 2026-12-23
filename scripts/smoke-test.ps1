@@ -150,7 +150,8 @@ Assert-That '抢蛋地图筛选设置响应就是筛选条件本身' {
     $null -ne $eggFilters.scope -and
     $null -ne $eggFilters.gate -and
     $null -ne $eggFilters.difficulty -and
-    $null -ne $eggFilters.direction -and
+    $null -ne $eggFilters.exitCat -and
+    $null -ne $eggFilters.exitForm -and
     $null -ne $eggFilters.dungeon -and
     $null -ne $eggFilters.boss
 }
@@ -158,7 +159,8 @@ $eggFiltersSaved = Invoke-Api '/api/settings/egg-map-filters' 'PUT' @{
     scope      = $eggFilters.scope
     gate       = $eggFilters.gate
     difficulty = $eggFilters.difficulty
-    direction  = $eggFilters.direction
+    exitCat    = $eggFilters.exitCat
+    exitForm   = $eggFilters.exitForm
     dungeon    = $eggFilters.dungeon
     boss       = $eggFilters.boss
 }
@@ -166,7 +168,8 @@ Assert-That '抢蛋地图筛选设置 PUT 原样返回并幂等' {
     $eggFiltersSaved.scope -eq $eggFilters.scope -and
     $eggFiltersSaved.gate -eq $eggFilters.gate -and
     $eggFiltersSaved.difficulty -eq $eggFilters.difficulty -and
-    $eggFiltersSaved.direction -eq $eggFilters.direction -and
+    $eggFiltersSaved.exitCat -eq $eggFilters.exitCat -and
+    $eggFiltersSaved.exitForm -eq $eggFilters.exitForm -and
     $eggFiltersSaved.dungeon -eq $eggFilters.dungeon -and
     $eggFiltersSaved.boss -eq $eggFilters.boss
 }

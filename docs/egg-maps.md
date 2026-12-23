@@ -43,6 +43,13 @@ python -X utf8 scripts/build-egg-boss-routes.py
 `bossRoutes.main / bossRoutes.sub`（含平滑折线 `path`、分段 `steps`、距离对比与
 「开局往左到第一个大房间后，一路往上到底」式口诀 `tip`）。
 
+`scripts/build-egg-gate-exits.py` 用同样的严格亮地板做限步 BFS（半径 280px），统计每个入口房间
+上下左右四个方向的真实连通情况，归并为两级筛选维度写回 `gateExits.main / sub`：
+`cat` = single(单通) / singleBlocked(单禁，即三岔) / double(双通) / quad(四方厅)，
+`form` = 单通的通路方向 / 单禁的被挡方向 / 双通的方向组合（ud/lr/ul/ur/dl/dr）。
+列表页「出口方向」筛选条按当前视角门（正门/副门）服务端过滤；旧「副门相对位置」筛选已隐藏
+（方位在战争迷雾中不可见，出口方向才是进图第一眼能确认的信息）。
+
 ## 2. 数据模型
 
 导出脚本照搬小程序的合并逻辑：
