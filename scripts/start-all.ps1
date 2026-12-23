@@ -71,7 +71,7 @@ if ($frontendReady) {
 } else {
     Write-Host '  ✗ 前端未就绪：看前端窗口的报错，或手动运行 scripts\dev-frontend.ps1' -ForegroundColor Red
 }
-if ($Open -and $frontendReady) {
+if ($frontendReady) {
     $edge = $null
     foreach ($c in @(
         (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'),
