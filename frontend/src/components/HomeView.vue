@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { ApiError, api } from '@/api/client'
-import type { AniimoAtlas } from '@/api/aniimo'
-import type { EggMapData, Meta } from '@/api/types'
+import type { AniimoMeta } from '@/api/aniimo'
+import type { EggMapMeta, Meta } from '@/api/types'
 
 /** 首页：拉一次 meta + 伊莫图鉴 + 抢蛋数据，展示站点统计和各模块入口卡片。 */
 const emit = defineEmits<{ navigate: [module: 'aniimo' | 'craft' | 'egg' | 'egg-map'] }>()
 
 const meta = ref<Meta | null>(null)
-const aniimo = ref<AniimoAtlas | null>(null)
-const egg = ref<EggMapData | null>(null)
+const aniimo = ref<AniimoMeta | null>(null)
+const egg = ref<EggMapMeta | null>(null)
 const loading = ref(true)
 const errorMessage = ref('')
 
@@ -22,7 +22,11 @@ function describeError(error: unknown): string {
 
 onMounted(async () => {
   try {
-    const [metaInfo, aniimoInfo, eggInfo] = await Promise.all([api.meta(), api.aniimo(), api.eggMaps()])
+    const [metaInfo, aniimoInfo, eggInfo] = await Promise.all([
+      api.meta(),
+      api.aniimoMeta(),
+      api.eggMapsMeta(),
+    ])
     meta.value = metaInfo
     aniimo.value = aniimoInfo
     egg.value = eggInfo
@@ -34,16 +38,9 @@ onMounted(async () => {
 })
 
 const eggMapCount = computed(() =>
-  egg.value ? egg.value.current.length + egg.value.historical.length : null,
+  egg.value ? egg.value.counts.totalMaps : null,
 )
-const eggPointCount = computed(() =>
-  egg.value
-    ? [...egg.value.current, ...egg.value.historical].reduce(
-        (sum, map) => sum + (map.pointCount ?? map.points.length),
-        0,
-      )
-    : null,
-)
+const eggPointCount = computed(() => egg.value?.counts.totalPoints ?? null)
 
 const stats = computed(() => [
   { label: '伊莫', value: aniimo.value?.stats.speciesCount ?? '—' },
@@ -108,7 +105,7 @@ const stats = computed(() => [
         <h2>抢蛋大作战</h2>
         <p>先认地图，再找蛋和金宝箱。按门、难度与相对方位筛选，查看点位与首领。</p>
         <p class="home-card-meta">
-          {{ egg?.current.length ?? '—' }} 张当前轮换 · {{ egg?.historical.length ?? '—' }} 张历史 ·
+          {{ egg?.counts.currentMaps ?? '—' }} 张当前轮换 · {{ egg?.counts.historicalMaps ?? '—' }} 张历史 ·
           {{ eggPointCount ?? '—' }} 个点位
         </p>
         <span class="home-card-link">进入 →</span>
@@ -122,7 +119,7 @@ const stats = computed(() => [
         <h2>抢蛋大作战 · 地图</h2>
         <p>不解释，直接查。只保留筛选与结果，点卡片看全屏大图和点位。</p>
         <p class="home-card-meta">
-          {{ egg?.current.length ?? '—' }} 张当前轮换 · {{ egg?.historical.length ?? '—' }} 张历史
+          {{ egg?.counts.currentMaps ?? '—' }} 张当前轮换 · {{ egg?.counts.historicalMaps ?? '—' }} 张历史
         </p>
         <span class="home-card-link">进入 →</span>
       </button>

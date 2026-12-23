@@ -54,7 +54,7 @@ $deadline = (Get-Date).AddSeconds(150)
 $backendReady = $false
 $frontendReady = $false
 while ((Get-Date) -lt $deadline -and -not ($backendReady -and $frontendReady)) {
-    if (-not $backendReady) { $backendReady = Test-HttpReady 'http://localhost:8201/api/v1/meta' }
+    if (-not $backendReady) { $backendReady = Test-HttpReady 'http://localhost:8201/api/meta' }
     if (-not $frontendReady) { $frontendReady = Test-HttpReady 'http://localhost:5201/' }
     if (-not ($backendReady -and $frontendReady)) { Start-Sleep -Seconds 2 }
 }

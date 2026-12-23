@@ -10,7 +10,7 @@ spring:
 yimo:
   # 数据目录：存在则优先读取（可热重载），不存在时回落到 jar 内 classpath:/data
   data-dir: ./data
-  # 是否开放 POST /api/v1/admin/reload（仅建议在本地/开发环境开启）
+  # 是否开放 POST /api/admin/reload（仅建议在本地/开发环境开启）
   allow-reload: true
   # 允许跨域访问的前端地址
   cors-allowed-origins:

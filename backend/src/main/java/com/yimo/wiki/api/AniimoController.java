@@ -1,22 +1,24 @@
 package com.yimo.wiki.api;
 
 import com.yimo.wiki.data.AniimoService;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 伊莫图鉴：139 只伊莫（342 个形态）的立绘、六维、技能、特性、进化、
- * 推荐装备、共鸣升星、研究手册以及 9×9 属性克制表。
+ * 伊莫图鉴（生物图鉴）模块。
  *
- * <p>列表页与详情弹层共用同一份整包数据（与抢蛋地图一致），筛选在前端即时完成；
- * 另外提供 {@code /{id}} 便于直接按编号取单只伊莫。</p>
+ * <ul>
+ *   <li>{@code GET /api/creatures/meta}：筛选项、属性克制表、编号索引与统计</li>
+ *   <li>{@code GET /api/creatures}：按条件筛选/排序/分页的生物或形态卡片</li>
+ *   <li>{@code GET /api/creatures/{id}}：单只伊莫完整资料（技能、装备、研究等）</li>
+ * </ul>
  */
 @RestController
-@RequestMapping("/api/v1/aniimo")
+@RequestMapping("/api/creatures")
 public class AniimoController {
 
     private final AniimoService aniimoService;
@@ -25,17 +27,37 @@ public class AniimoController {
         this.aniimoService = aniimoService;
     }
 
+    @GetMapping("/meta")
+    public JsonNode meta() {
+        return aniimoService.meta();
+    }
+
     @GetMapping
-    public JsonNode atlas() {
-        return aniimoService.current();
+    public JsonNode list(@RequestParam(required = false) String keyword,
+                         @RequestParam(required = false) String album,
+                         @RequestParam(required = false) String element,
+                         @RequestParam(required = false) String role,
+                         @RequestParam(required = false) String stage,
+                         @RequestParam(required = false) String habitat,
+                         @RequestParam(required = false) String form,
+                         @RequestParam(required = false) Integer home,
+                         @RequestParam(required = false) String traversal,
+                         @RequestParam(required = false) String explore,
+                         @RequestParam(required = false) String sortBy,
+                         @RequestParam(required = false) String viewMode,
+                         @RequestParam(defaultValue = "1") int page,
+                         @RequestParam(defaultValue = "9") int pageSize) {
+        return aniimoService.list(new AniimoService.Query(
+                keyword, album, element, role, stage, habitat, form, home,
+                traversal, explore, sortBy, viewMode, page, pageSize));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<JsonNode> creature(@PathVariable String id) {
+    public JsonNode detail(@PathVariable String id) {
         JsonNode creature = aniimoService.findById(id);
         if (creature == null) {
-            return ResponseEntity.notFound().build();
+            throw new ItemNotFoundException("没有这只伊莫：" + id);
         }
-        return ResponseEntity.ok(creature);
+        return creature;
     }
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { EggMapData, EggMapFilters } from '@/api/types'
+import type { EggMapFilters, EggMapMeta } from '@/api/types'
 
 /**
  * 抢蛋地图的筛选条。
@@ -11,7 +11,7 @@ import type { EggMapData, EggMapFilters } from '@/api/types'
  */
 const props = defineProps<{
   modelValue: EggMapFilters
-  data: EggMapData | null
+  data: EggMapMeta | null
   matchedCount: number
   totalCount: number
 }>()

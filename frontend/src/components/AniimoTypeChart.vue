@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { AniimoAtlas } from '@/api/aniimo'
+import type { AniimoMeta } from '@/api/aniimo'
 import { elementColor, elementSoftBg } from '@/utils/aniimo'
 
 const props = defineProps<{
   modelValue: boolean
-  atlas: AniimoAtlas
+  atlas: AniimoMeta
   focusElement?: string | null
 }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()

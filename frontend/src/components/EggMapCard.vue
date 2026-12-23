@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { EggMap } from '@/api/types'
+import type { EggMapSummary } from '@/api/types'
 import {
   assetUrl,
   categoryIconUrl,
@@ -19,14 +19,14 @@ import {
  * 首领图左下角按当前视角门显示开局方向箭头与简短走法。
  */
 const props = defineProps<{
-  map: EggMap
+  map: EggMapSummary
   gate: GateSide
   lastViewed: string
 }>()
 
-const emit = defineEmits<{ open: [map: EggMap] }>()
+const emit = defineEmits<{ open: [map: EggMapSummary] }>()
 
-const hasBoss = computed(() => props.map.points.some((point) => point.category === '首领'))
+const hasBoss = computed(() => props.map.hasBoss)
 const bossRoute = computed(() => props.map.bossRoutes?.[props.gate])
 const previewStyle = computed(() => gatePreviewStyle(props.map, props.gate))
 const gateIcon = computed(() =>

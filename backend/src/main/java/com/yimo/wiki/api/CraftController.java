@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 核心接口：告诉我做这个产物需要哪些东西。
  */
 @RestController
-@RequestMapping("/api/v1/craft")
+@RequestMapping("/api/craft")
 public class CraftController {
 
     private final CraftPlanner planner;

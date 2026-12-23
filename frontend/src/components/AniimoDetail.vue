@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import type { AniimoAtlas, AniimoCreature, AniimoEvolution, AniimoForm } from '@/api/aniimo'
+import type { AniimoCreature, AniimoEvolution, AniimoForm, AniimoMeta } from '@/api/aniimo'
 import { QUALITY_META, STAT_DEFS, elementColor, elementSoftBg } from '@/utils/aniimo'
 import AniimoTypeChart from '@/components/AniimoTypeChart.vue'
 
 const props = defineProps<{
   creature: AniimoCreature
-  atlas: AniimoAtlas
+  atlas: AniimoMeta
   initialFormKey?: string
 }>()
 const emit = defineEmits<{ close: []; selectCreature: [id: string] }>()
@@ -45,21 +45,11 @@ const form = computed<AniimoForm>(
 
 const primaryColor = computed(() => elementColor(form.value.elements[0] ?? '火', props.atlas.elements))
 
-/** 六维条形图以全图鉴单项最高值（约 140）为满格，保留和小程序一致的视觉比例。 */
-const statScaleMax = computed(() => {
-  let max = 120
-  for (const c of props.atlas.creatures) {
-    for (const f of c.forms) {
-      for (const s of Object.values(f.stats)) {
-        if (typeof s === 'number' && s > max && s <= 200) max = s
-      }
-    }
-  }
-  return max
-})
+/** 六维条形图以全图鉴单项最高值（约 140）为满格，比例尺由 meta 接口提供。 */
+const statScaleMax = computed(() => Math.max(120, props.atlas.maxStatsValue ?? 120))
 
-const knownIds = computed(() => new Set(props.atlas.creatures.map((c) => c.id)))
-const dexById = computed(() => new Map(props.atlas.creatures.map((c) => [c.id, c.dexNumber])))
+const knownIds = computed(() => new Set(props.atlas.creatureIndex.map((c) => c.id)))
+const dexById = computed(() => new Map(props.atlas.creatureIndex.map((c) => [c.id, c.dexNumber])))
 function evoLabel(evo: AniimoEvolution): string {
   const dex = dexById.value.get(evo.id)
   return dex ? `NO.${dex} ${evo.name}` : `${evo.id} ${evo.name}`

@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
 import { ApiError, api } from '@/api/client'
-import type { AniimoAtlas, AniimoCreature, AniimoForm } from '@/api/aniimo'
+import type {
+  AniimoCreature,
+  AniimoCreatureSummary,
+  AniimoFormSummary,
+  AniimoListCard,
+  AniimoMeta,
+} from '@/api/aniimo'
 import AniimoDetail from '@/components/AniimoDetail.vue'
 import AniimoTypeChart from '@/components/AniimoTypeChart.vue'
 import { elementColor, elementSoftBg } from '@/utils/aniimo'
@@ -44,14 +51,19 @@ function loadSavedFilters(): SavedAtlasFilters | null {
 
 interface CardItem {
   key: string
-  creature: AniimoCreature
-  form: AniimoForm
+  creature: AniimoCreatureSummary
+  form: AniimoFormSummary
   formIndex: number
   multi: boolean
 }
 
-const atlas = ref<AniimoAtlas | null>(null)
+const meta = ref<AniimoMeta | null>(null)
+const items = ref<AniimoListCard[]>([])
+const total = ref(0)
+const totalPages = ref(1)
 const loading = ref(true)
+const listLoading = ref(false)
+const listError = ref('')
 const errorMessage = ref('')
 const viewMode = ref<'species' | 'forms'>(window.localStorage.getItem(VIEW_KEY) === 'forms' ? 'forms' : 'species')
 
@@ -70,6 +82,8 @@ const sortBy = ref<'number' | 'stats' | 'forms' | 'homeLevel' | 'traversalLevel'
 /** 数据恢复完再允许写回，避免初始化阶段把上次保存的筛选覆盖掉。 */
 const filtersReady = ref(false)
 let filterSaveTimer: number | undefined
+let listTimer: number | undefined
+let listReady = false
 
 // Element Plus 的 el-select 清空时会赋 undefined，统一转成 '' 避免严格比较把全部数据过滤掉
 const activeHomeId = computed(() => (typeof selectedHome.value === 'number' ? selectedHome.value : null))
@@ -90,10 +104,28 @@ const holdUntil: Record<string, number> = {}
 
 const rowsPerPage = computed(() => (rowsOverride.value === 'auto' ? autoRows.value : rowsOverride.value))
 const pageSize = computed(() => Math.max(1, columns.value * rowsPerPage.value))
-const totalPages = computed(() => Math.max(1, Math.ceil(displayCards.value.length / pageSize.value)))
-const pagedList = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value
-  return displayCards.value.slice(start, start + pageSize.value)
+
+/** 把服务端返回的卡片映射成模板要用的形态；物种模式的轮播下标在本地维护。 */
+const pagedList = computed<CardItem[]>(() => {
+  if (viewMode.value === 'species') {
+    return items.value.map((card) => {
+      const idx = slideIndex(card.creature)
+      return {
+        key: card.key,
+        creature: card.creature,
+        form: card.creature.forms[idx] ?? card.form,
+        formIndex: idx,
+        multi: card.creature.forms.length > 1,
+      }
+    })
+  }
+  return items.value.map((card) => ({
+    key: card.key,
+    creature: card.creature,
+    form: card.form,
+    formIndex: card.formIndex,
+    multi: false,
+  }))
 })
 
 function updateLayout() {
@@ -111,11 +143,11 @@ function updateLayout() {
 }
 
 function roleIcon(name: string): string | null {
-  return atlas.value?.roles.find((r) => r.name === name)?.icon ?? null
+  return meta.value?.roles.find((r) => r.name === name)?.icon ?? null
 }
 
 function elementIcon(name: string): string | null {
-  return atlas.value?.elements.find((e) => e.name === name)?.icon ?? null
+  return meta.value?.elements.find((e) => e.name === name)?.icon ?? null
 }
 
 interface MergedBadge {
@@ -128,25 +160,9 @@ interface MergedBadge {
   isMax: boolean
 }
 
-/** 各家园技能 / 移动能力的实际满级（例如制香、光最高只有 3 级，攀爬最高也是 3 级）。 */
-const homeMaxByName = computed(() => {
-  const map: Record<string, number> = {}
-  for (const c of atlas.value?.creatures ?? []) {
-    for (const f of c.forms) {
-      for (const h of f.homes) map[h.name] = Math.max(map[h.name] ?? 0, h.level)
-    }
-  }
-  return map
-})
-const travMaxByName = computed(() => {
-  const map: Record<string, number> = {}
-  for (const c of atlas.value?.creatures ?? []) {
-    for (const f of c.forms) {
-      for (const t of f.traversalSkills ?? []) map[t.name] = Math.max(map[t.name] ?? 0, t.level)
-    }
-  }
-  return map
-})
+/** 各家园技能 / 移动能力的实际满级由 meta 接口提供（例如制香、光最高只有 3 级）。 */
+const homeMaxByName = computed(() => meta.value?.homeMaxByName ?? {})
+const travMaxByName = computed(() => meta.value?.traversalMaxByName ?? {})
 
 function badgeIsMax(name: string, level: number | null): boolean {
   if (level === null) return false
@@ -155,7 +171,7 @@ function badgeIsMax(name: string, level: number | null): boolean {
 }
 
 /** 把属性、家园等级与定位合并成一行：属性若自带家园等级则直接带上数字，再追加家园独占技能与定位图标。 */
-function mergedBadges(form: AniimoForm): MergedBadge[] {
+function mergedBadges(form: AniimoFormSummary): MergedBadge[] {
   const result: MergedBadge[] = []
   for (const el of form.elements) {
     const home = form.homes.find((h) => h.name === el)
@@ -164,7 +180,7 @@ function mergedBadges(form: AniimoForm): MergedBadge[] {
       key: `el-${el}`,
       name: el,
       icon: home?.icon ?? elementIcon(el),
-      color: home?.color ?? elementColor(el, atlas.value?.elements),
+      color: home?.color ?? elementColor(el, meta.value?.elements),
       level: lv,
       kind: 'element',
       isMax: badgeIsMax(el, lv),
@@ -191,7 +207,7 @@ function mergedBadges(form: AniimoForm): MergedBadge[] {
   return result
 }
 
-function slideIndex(creature: AniimoCreature): number {
+function slideIndex(creature: AniimoCreatureSummary): number {
   const manual = slideMap.value[creature.id]
   if (manual !== undefined) return manual
   if (selectedForm.value) {
@@ -202,10 +218,10 @@ function slideIndex(creature: AniimoCreature): number {
 }
 
 const selectedHomeDef = computed(() =>
-  activeHomeId.value === null ? null : (atlas.value?.homeAbilities.find((a) => a.id === activeHomeId.value) ?? null),
+  activeHomeId.value === null ? null : (meta.value?.homeAbilities.find((a) => a.id === activeHomeId.value) ?? null),
 )
 const selectedTraversalDef = computed(() =>
-  selectedTraversal.value ? (atlas.value?.traversalAbilities.find((a) => a.id === selectedTraversal.value) ?? null) : null,
+  selectedTraversal.value ? (meta.value?.traversalAbilities.find((a) => a.id === selectedTraversal.value) ?? null) : null,
 )
 const sortSkillLabel = computed(() => {
   if (selectedHomeDef.value) return `按「${selectedHomeDef.value.name}」等级`
@@ -213,24 +229,11 @@ const sortSkillLabel = computed(() => {
   return ''
 })
 
-function homeLevelOf(form: AniimoForm): number {
-  if (activeHomeId.value === null) return 0
-  return form.homes.find((h) => h.id === activeHomeId.value)?.level ?? 0
-}
-function traversalLevelOf(form: AniimoForm): number {
-  if (!selectedTraversal.value) return 0
-  return form.traversalSkills?.find((t) => t.id === selectedTraversal.value)?.level ?? 0
-}
-function hasExploreSkill(form: AniimoForm): boolean {
-  if (!selectedExplore.value) return true
-  return form.explorationSkills.some((e) => e.name === selectedExplore.value)
-}
-
 /** 满级描边：优先跟随当前选中的家园/移动技能（按该技能实际满级判定）；未选技能时按各家园技能满级均分。 */
 function solidBorder(color: string): string {
   return `linear-gradient(${color}, ${color})`
 }
-function maxHomeBorder(form: AniimoForm): string | null {
+function maxHomeBorder(form: AniimoFormSummary): string | null {
   if (selectedHomeDef.value) {
     const hit = form.homes.some((h) => h.id === activeHomeId.value && h.level >= (homeMaxByName.value[h.name] ?? 4))
     return hit ? solidBorder(selectedHomeDef.value.color ?? '#7d8b99') : null
@@ -250,20 +253,20 @@ function maxHomeBorder(form: AniimoForm): string | null {
   return `conic-gradient(${stops})`
 }
 
-function setSlide(creature: AniimoCreature, index: number, manual = false) {
+function setSlide(creature: AniimoCreatureSummary, index: number, manual = false) {
   const count = creature.forms.length
   if (count <= 1) return
   slideMap.value[creature.id] = ((index % count) + count) % count
   if (manual) holdUntil[creature.id] = Date.now() + 8000
 }
 
-function stepSlide(creature: AniimoCreature, delta: number, event?: MouseEvent) {
+function stepSlide(creature: AniimoCreatureSummary, delta: number, event?: MouseEvent) {
   event?.stopPropagation()
   event?.preventDefault()
   setSlide(creature, slideIndex(creature) + delta, true)
 }
 
-function pickSlide(creature: AniimoCreature, index: number, event: MouseEvent) {
+function pickSlide(creature: AniimoCreatureSummary, index: number, event: MouseEvent) {
   event.stopPropagation()
   event.preventDefault()
   setSlide(creature, index, true)
@@ -288,31 +291,91 @@ function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
+let listSequence = 0
+/** 服务端筛选/排序/分页后只返回当前页卡片。 */
+async function fetchList() {
+  if (!meta.value) return
+  const sequence = ++listSequence
+  listLoading.value = true
+  listError.value = ''
+  try {
+    const result = await api.aniimoList({
+      keyword: keyword.value.trim() || undefined,
+      album: selectedAlbum.value || undefined,
+      element: selectedElement.value || undefined,
+      role: selectedRole.value || undefined,
+      stage: selectedStage.value || undefined,
+      habitat: selectedHabitat.value || undefined,
+      form: selectedForm.value || undefined,
+      home: activeHomeId.value ?? undefined,
+      traversal: selectedTraversal.value || undefined,
+      explore: selectedExplore.value || undefined,
+      sortBy: sortBy.value,
+      viewMode: viewMode.value,
+      page: currentPage.value,
+      pageSize: pageSize.value,
+    })
+    if (sequence !== listSequence) return
+    items.value = result.items
+    total.value = result.total
+    totalPages.value = result.totalPages
+  } catch (error) {
+    if (sequence === listSequence) {
+      listError.value = describeError(error)
+    }
+  } finally {
+    if (sequence === listSequence) {
+      listLoading.value = false
+    }
+  }
+}
+
+function scheduleList(delay = 120) {
+  if (!listReady) return
+  window.clearTimeout(listTimer)
+  listTimer = window.setTimeout(() => {
+    void fetchList()
+  }, delay)
+}
+
+function goPage(page: number) {
+  currentPage.value = page
+  const top = document.querySelector('.result-bar')?.getBoundingClientRect().top
+  if (top !== undefined && top < 110) {
+    window.scrollTo({ top: window.scrollY + top - 120, behavior: 'smooth' })
+  }
+}
+
 onMounted(async () => {
   try {
-    atlas.value = await api.aniimo()
-    await nextTick()
-    updateLayout()
+    meta.value = await api.aniimoMeta()
     const saved = loadSavedFilters()
     if (saved) {
       restoreFilters(saved)
     }
+    loading.value = false
+    await nextTick()
+    if (gridEl.value) {
+      resizeObserver = new ResizeObserver(() => updateLayout())
+      resizeObserver.observe(gridEl.value)
+    }
+    window.addEventListener('resize', updateLayout)
+    updateLayout()
+    await fetchList()
+    listReady = true
+    carouselTimer = window.setInterval(tickCarousel, 4000)
   } catch (error) {
     errorMessage.value = describeError(error)
+    loading.value = false
   } finally {
     filtersReady.value = true
-    loading.value = false
   }
-  if (gridEl.value) {
-    resizeObserver = new ResizeObserver(() => updateLayout())
-    resizeObserver.observe(gridEl.value)
-  }
-  window.addEventListener('resize', updateLayout)
-  carouselTimer = window.setInterval(tickCarousel, 4000)
 })
 
 onBeforeUnmount(() => {
   window.clearTimeout(filterSaveTimer)
+  window.clearTimeout(listTimer)
+  listSequence++
   writeFilters()
   resizeObserver?.disconnect()
   window.removeEventListener('resize', updateLayout)
@@ -338,9 +401,9 @@ function writeFilters() {
   window.localStorage.setItem(FILTER_KEY, JSON.stringify(payload))
 }
 
-/** 把上次保存的筛选恢复到各 ref；逐项对照当前数据校验，非法值直接忽略。 */
+/** 把上次保存的筛选恢复到各 ref；逐项对照 meta 里的选项校验，非法值直接忽略。 */
 function restoreFilters(saved: SavedAtlasFilters) {
-  const data = atlas.value
+  const data = meta.value
   if (!data) return
   if (typeof saved.keyword === 'string' && saved.keyword.length <= 50) {
     keyword.value = saved.keyword
@@ -361,7 +424,7 @@ function restoreFilters(saved: SavedAtlasFilters) {
   if (data.habitats.includes(saved.habitat)) {
     selectedHabitat.value = saved.habitat
   }
-  if (data.creatures.some((c) => c.forms.some((f) => f.name === saved.form))) {
+  if (data.formNames.includes(saved.form)) {
     selectedForm.value = saved.form
   }
   // 家园 / 移动技能互斥，先恢复家园（它的 watcher 会清掉移动技能并设 sortBy）
@@ -373,7 +436,7 @@ function restoreFilters(saved: SavedAtlasFilters) {
   ) {
     selectedTraversal.value = saved.traversal
   }
-  if (data.creatures.some((c) => c.forms.some((f) => f.explorationSkills.some((e) => e.name === saved.explore)))) {
+  if (data.explorationSkillNames.includes(saved.explore)) {
     selectedExplore.value = saved.explore
   }
   // 排序依赖当前选中的技能，没选中对应技能时退回编号排序
@@ -392,103 +455,6 @@ function scheduleFilterSave() {
   window.clearTimeout(filterSaveTimer)
   filterSaveTimer = window.setTimeout(writeFilters, 300)
 }
-
-const filtered = computed(() => {
-  if (!atlas.value) return []
-  const kw = keyword.value.trim().toLowerCase()
-  const list = atlas.value.creatures.filter((c) => {
-    if (selectedAlbum.value === 'prismana') {
-      if (!c.hasPrismana) return false
-    } else if (selectedAlbum.value === 'prismana-S1' || selectedAlbum.value === 'prismana-S2') {
-      if (!c.prismanaSeasons.includes(selectedAlbum.value.slice(-2) as 'S1' | 'S2')) return false
-    } else if (selectedAlbum.value === 'event-S1' || selectedAlbum.value === 'event-S2') {
-      if (c.seasonCollection !== selectedAlbum.value.slice(-2)) return false
-    } else if (selectedAlbum.value && c.album !== selectedAlbum.value) {
-      return false
-    }
-    if (selectedElement.value && !c.forms.some((f) => f.elements.includes(selectedElement.value))) return false
-    if (selectedRole.value && !c.forms.some((f) => f.roles.includes(selectedRole.value))) return false
-    if (selectedStage.value && !c.forms.some((f) => f.stage === selectedStage.value)) return false
-    if (selectedHabitat.value && !c.habitats.includes(selectedHabitat.value)) return false
-    if (selectedForm.value && !c.forms.some((f) => f.name === selectedForm.value)) return false
-    if (activeHomeId.value !== null && !c.forms.some((f) => f.homes.some((h) => h.id === activeHomeId.value))) return false
-    if (selectedTraversal.value && !c.forms.some((f) => f.traversalSkills?.some((t) => t.id === selectedTraversal.value))) return false
-    if (selectedExplore.value && !c.forms.some((f) => f.explorationSkills.some((e) => e.name === selectedExplore.value))) return false
-    if (!kw) return true
-    const haystack = [
-      c.id,
-      c.dexNumber,
-      c.name,
-      ...c.aliases,
-      ...c.habitats,
-      ...c.forms.flatMap((f) => [
-        f.name,
-        ...f.skills.map((s) => s.name),
-        ...f.traits.map((t) => t.name),
-        ...f.homes.map((h) => h.name),
-        ...f.recommendedStats,
-      ]),
-    ]
-      .join(' ')
-      .toLowerCase()
-    return haystack.includes(kw)
-  })
-  const sorted = [...list]
-  if (sortBy.value === 'stats') sorted.sort((a, b) => b.totalStats - a.totalStats || a.sortOrder - b.sortOrder)
-  else if (sortBy.value === 'forms') sorted.sort((a, b) => b.formCount - a.formCount || a.sortOrder - b.sortOrder)
-  else if (sortBy.value === 'homeLevel' && activeHomeId.value !== null) {
-    const lv = (c: AniimoCreature) => Math.max(0, ...c.forms.map((f) => homeLevelOf(f)))
-    sorted.sort((a, b) => lv(b) - lv(a) || a.sortOrder - b.sortOrder)
-  }
-  else if (sortBy.value === 'traversalLevel' && selectedTraversal.value) {
-    const lv = (c: AniimoCreature) => Math.max(0, ...c.forms.map((f) => traversalLevelOf(f)))
-    sorted.sort((a, b) => lv(b) - lv(a) || a.sortOrder - b.sortOrder)
-  }
-  else sorted.sort((a, b) => a.sortOrder - b.sortOrder)
-  return sorted
-})
-
-const displayCards = computed<CardItem[]>(() => {
-  if (viewMode.value === 'species') {
-    return filtered.value.map((c) => {
-      const idx = slideIndex(c)
-      return { key: c.id, creature: c, form: c.forms[idx] ?? c.forms[0]!, formIndex: idx, multi: c.forms.length > 1 }
-    })
-  }
-  // 形态模式：把多形态全部展开，且元素/定位/阶段/区域筛选精确到单个形态
-  const cards: CardItem[] = []
-  for (const c of filtered.value) {
-    c.forms.forEach((f, idx) => {
-      if (selectedElement.value && !f.elements.includes(selectedElement.value)) return
-      if (selectedRole.value && !f.roles.includes(selectedRole.value)) return
-      if (selectedStage.value && f.stage !== selectedStage.value) return
-      if (selectedHabitat.value && !f.habitats.includes(selectedHabitat.value)) return
-      if (selectedForm.value && f.name !== selectedForm.value) return
-      if (activeHomeId.value !== null && !f.homes.some((h) => h.id === activeHomeId.value)) return
-      if (selectedTraversal.value && !f.traversalSkills?.some((t) => t.id === selectedTraversal.value)) return
-      if (!hasExploreSkill(f)) return
-      cards.push({ key: `${c.id}:${f.key}`, creature: c, form: f, formIndex: idx, multi: false })
-    })
-  }
-  if (sortBy.value === 'stats') {
-    cards.sort((a, b) => b.form.totalStats - a.form.totalStats || a.creature.sortOrder - b.creature.sortOrder || a.formIndex - b.formIndex)
-  } else if (sortBy.value === 'homeLevel' && activeHomeId.value !== null) {
-    cards.sort(
-      (a, b) =>
-        homeLevelOf(b.form) - homeLevelOf(a.form) ||
-        a.creature.sortOrder - b.creature.sortOrder ||
-        a.formIndex - b.formIndex,
-    )
-  } else if (sortBy.value === 'traversalLevel' && selectedTraversal.value) {
-    cards.sort(
-      (a, b) =>
-        traversalLevelOf(b.form) - traversalLevelOf(a.form) ||
-        a.creature.sortOrder - b.creature.sortOrder ||
-        a.formIndex - b.formIndex,
-    )
-  }
-  return cards
-})
 
 const hasFilters = computed(
   () =>
@@ -520,13 +486,31 @@ function resetFilters() {
   if (sortBy.value === 'homeLevel' || sortBy.value === 'traversalLevel') sortBy.value = 'number'
 }
 
+watch(keyword, () => {
+  currentPage.value = 1
+  scheduleFilterSave()
+  scheduleList(280)
+})
 watch(
-  [keyword, selectedAlbum, selectedElement, selectedRole, selectedStage, selectedHabitat, selectedForm, selectedHome, selectedTraversal, selectedExplore, sortBy],
+  [selectedAlbum, selectedElement, selectedRole, selectedStage, selectedHabitat, selectedForm, selectedHome, selectedTraversal, selectedExplore],
   () => {
     currentPage.value = 1
     scheduleFilterSave()
+    scheduleList()
   },
 )
+watch(sortBy, () => {
+  currentPage.value = 1
+  scheduleFilterSave()
+  scheduleList()
+})
+watch(currentPage, () => {
+  scheduleList(0)
+})
+watch(pageSize, () => {
+  currentPage.value = 1
+  scheduleList()
+})
 watch(selectedHome, (id) => {
   if (typeof id === 'number') {
     selectedTraversal.value = ''
@@ -547,26 +531,15 @@ watch(viewMode, (mode) => {
   window.localStorage.setItem(VIEW_KEY, mode)
   currentPage.value = 1
   nextTick(() => updateLayout())
-})
-watch([totalPages, pageSize], () => {
-  if (currentPage.value > totalPages.value) currentPage.value = totalPages.value
+  scheduleList()
 })
 watch(rowsOverride, (val) => {
   window.localStorage.setItem(ROWS_KEY, String(val))
   currentPage.value = 1
 })
 
-function goPage(page: number) {
-  currentPage.value = page
-  const top = document.querySelector('.result-bar')?.getBoundingClientRect().top
-  if (top !== undefined && top < 110) {
-    window.scrollTo({ top: window.scrollY + top - 120, behavior: 'smooth' })
-  }
-}
-
-function openDetail(item: CardItem) {
+async function openDetail(item: CardItem) {
   const { creature, form } = item
-  selectedCreature.value = creature
   // 从虹光筛选进入时，直接定位到虹光形态页签
   selectedFormKey.value =
     viewMode.value === 'forms' || item.multi
@@ -574,16 +547,24 @@ function openDetail(item: CardItem) {
       : selectedAlbum.value.startsWith('prismana')
         ? (creature.forms.find((f) => f.key === 'Prismana Form' || /虹光/.test(f.name))?.key ?? undefined)
         : undefined
+  try {
+    selectedCreature.value = await api.aniimoCreature(creature.id)
+  } catch (error) {
+    ElMessage.error(`详情加载失败：${describeError(error)}`)
+  }
 }
 
-function jumpToCreature(id: string) {
-  const target = atlas.value?.creatures.find((c) => c.id === id)
-  if (target) {
+async function jumpToCreature(id: string) {
+  try {
+    const target = await api.aniimoCreature(id)
     selectedCreature.value = target
     selectedFormKey.value = target.defaultFormKey
+  } catch (error) {
+    ElMessage.error(`详情加载失败：${describeError(error)}`)
   }
 }
 </script>
+
 
 <template>
   <div class="aniimo-page">
@@ -593,8 +574,8 @@ function jumpToCreature(id: string) {
         <h1>伊莫图鉴</h1>
         <p>查看伊莫的立绘、多形态、六维属性、技能特性、进化链与推荐装备。</p>
       </div>
-      <div v-if="atlas" class="heading-actions">
-        <span class="dex-count">{{ atlas.stats.speciesCount }} 只 · {{ atlas.stats.formCount }} 形态</span>
+      <div v-if="meta" class="heading-actions">
+        <span class="dex-count">{{ meta.stats.speciesCount }} 只 · {{ meta.stats.formCount }} 形态</span>
         <div class="view-switch" role="tablist" aria-label="图鉴展示模式">
           <button type="button" :class="{ active: viewMode === 'species' }" @click="viewMode = 'species'">🐾 物种</button>
           <button type="button" :class="{ active: viewMode === 'forms' }" @click="viewMode = 'forms'">🧩 形态</button>
@@ -606,7 +587,7 @@ function jumpToCreature(id: string) {
     <el-alert v-if="errorMessage" type="error" :title="errorMessage" show-icon :closable="false" />
     <div v-else-if="loading" v-loading="true" class="loading-box" />
 
-    <template v-else-if="atlas">
+    <template v-else-if="meta">
       <section class="filter-panel">
         <div class="filter-row top-row">
           <el-input
@@ -617,10 +598,10 @@ function jumpToCreature(id: string) {
             class="kw-input"
           />
           <el-select v-model="selectedForm" placeholder="全部形态" clearable filterable class="filter-select">
-            <el-option v-for="fn in atlas.formNames" :key="fn" :label="fn" :value="fn" />
+            <el-option v-for="fn in meta.formNames" :key="fn" :label="fn" :value="fn" />
           </el-select>
           <el-select v-model="selectedHabitat" placeholder="全部分布区域" clearable filterable class="filter-select wide">
-            <el-option v-for="h in atlas.habitats" :key="h" :label="h" :value="h" />
+            <el-option v-for="h in meta.habitats" :key="h" :label="h" :value="h" />
           </el-select>
           <el-select v-model="sortBy" class="filter-select sort-wide">
             <el-option label="按图鉴编号" value="number" />
@@ -685,7 +666,7 @@ function jumpToCreature(id: string) {
           <div class="chip-group">
             <button type="button" class="chip" :class="{ active: !selectedStage }" @click="selectedStage = ''">全部</button>
             <button
-              v-for="s in atlas.stages"
+              v-for="s in meta.stages"
               :key="s"
               type="button"
               class="chip"
@@ -700,12 +681,12 @@ function jumpToCreature(id: string) {
           <div class="chip-group">
             <button type="button" class="chip" :class="{ active: !selectedElement }" @click="selectedElement = ''">全部</button>
             <button
-              v-for="el in atlas.elements"
+              v-for="el in meta.elements"
               :key="el.name"
               type="button"
               class="chip el-chip"
               :class="{ active: selectedElement === el.name }"
-              :style="{ '--c': elementColor(el.name, atlas.elements), '--bg': elementSoftBg(el.name, atlas.elements) }"
+              :style="{ '--c': elementColor(el.name, meta.elements), '--bg': elementSoftBg(el.name, meta.elements) }"
               @click="selectedElement = selectedElement === el.name ? '' : el.name"
             >
               <img v-if="el.icon" :src="el.icon" :alt="el.name" />
@@ -719,7 +700,7 @@ function jumpToCreature(id: string) {
           <div class="chip-group">
             <button type="button" class="chip" :class="{ active: !selectedRole }" @click="selectedRole = ''">全部</button>
             <button
-              v-for="role in atlas.roles"
+              v-for="role in meta.roles"
               :key="role.name"
               type="button"
               class="chip role-chip"
@@ -737,7 +718,7 @@ function jumpToCreature(id: string) {
           <div class="chip-group">
             <button type="button" class="chip" :class="{ active: activeHomeId === null }" @click="selectedHome = ''">全部</button>
             <button
-              v-for="ha in atlas.homeAbilities"
+              v-for="ha in meta.homeAbilities"
               :key="ha.id"
               type="button"
               class="chip home-chip"
@@ -761,7 +742,7 @@ function jumpToCreature(id: string) {
               @click="selectedTraversal = ''; selectedExplore = ''"
             >全部</button>
             <button
-              v-for="ta in atlas.traversalAbilities"
+              v-for="ta in meta.traversalAbilities"
               :key="ta.id"
               type="button"
               class="chip home-chip"
@@ -774,7 +755,7 @@ function jumpToCreature(id: string) {
             </button>
             <span class="chip-divider" aria-hidden="true" />
             <button
-              v-for="ex in atlas.explorationSkillNames"
+              v-for="ex in meta.explorationSkillNames"
               :key="ex"
               type="button"
               class="chip"
@@ -785,11 +766,12 @@ function jumpToCreature(id: string) {
         </div>
       </section>
 
-      <div ref="gridEl" class="dex-results">
+      <div ref="gridEl" v-loading="listLoading" class="dex-results">
+        <el-alert v-if="listError" type="error" :title="listError" show-icon :closable="false" />
         <div class="result-bar">
           <span>
-            <template v-if="viewMode === 'species'">共匹配 <strong>{{ filtered.length }}</strong> / {{ atlas.stats.speciesCount }} 只伊莫</template>
-            <template v-else>共展示 <strong>{{ displayCards.length }}</strong> / {{ atlas.stats.formCount }} 个形态</template>
+            <template v-if="viewMode === 'species'">共匹配 <strong>{{ total }}</strong> / {{ meta.stats.speciesCount }} 只伊莫</template>
+            <template v-else>共展示 <strong>{{ total }}</strong> / {{ meta.stats.formCount }} 个形态</template>
             <em class="page-size-hint">· 每页 {{ pageSize }} 张（{{ columns }} 列 × {{ rowsPerPage }} 行）</em>
           </span>
           <div class="result-actions">
@@ -803,7 +785,7 @@ function jumpToCreature(id: string) {
           </div>
         </div>
 
-        <section v-if="displayCards.length" class="dex-grid" :style="{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }">
+        <section v-if="pagedList.length" class="dex-grid" :style="{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }">
           <button
             v-for="item in pagedList"
             :key="item.key"
@@ -817,7 +799,7 @@ function jumpToCreature(id: string) {
           >
             <div
               class="card-art"
-              :style="{ background: `radial-gradient(circle at 50% 60%, ${elementSoftBg(item.form.elements[0] ?? '火', atlas.elements)} 0%, #f5f8fc 75%)` }"
+              :style="{ background: `radial-gradient(circle at 50% 60%, ${elementSoftBg(item.form.elements[0] ?? '火', meta.elements)} 0%, #f5f8fc 75%)` }"
             >
               <div class="card-badges-tl">
                 <span class="card-no">NO.{{ item.creature.dexNumber }}</span>
@@ -873,11 +855,11 @@ function jumpToCreature(id: string) {
         </section>
         <el-empty v-else description="没有符合筛选条件的伊莫或形态，试试清除筛选" />
 
-        <div v-if="displayCards.length > pageSize" class="dex-pager">
+        <div v-if="total > pageSize" class="dex-pager">
           <el-pagination
             :current-page="currentPage"
             :page-size="pageSize"
-            :total="displayCards.length"
+            :total="total"
             layout="prev, pager, next, jumper"
             background
             @current-change="goPage"
@@ -886,20 +868,20 @@ function jumpToCreature(id: string) {
       </div>
 
       <p class="data-foot">
-        数据来源：{{ atlas.source.app }}（包版本 {{ atlas.source.packageVersion }}）·
+        数据来源：{{ meta.source.app }}（包版本 {{ meta.source.packageVersion }}）·
         仅用于个人研究与学习，资源版权归原厂商所有。
       </p>
     </template>
 
     <AniimoDetail
-      v-if="selectedCreature && atlas"
+      v-if="selectedCreature && meta"
       :creature="selectedCreature"
-      :atlas="atlas"
+      :atlas="meta"
       :initial-form-key="selectedFormKey"
       @close="selectedCreature = null"
       @select-creature="jumpToCreature"
     />
-    <AniimoTypeChart v-if="atlas" v-model="showTypeChart" :atlas="atlas" />
+    <AniimoTypeChart v-if="meta" v-model="showTypeChart" :atlas="meta" />
   </div>
 </template>
 

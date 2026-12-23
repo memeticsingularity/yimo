@@ -1,4 +1,4 @@
-import type { EggMap, EggPoint } from '@/api/types'
+import type { EggMapSummary, EggPoint } from '@/api/types'
 
 /**
  * 「抢蛋大作战」地图工具函数。
@@ -35,14 +35,24 @@ export function categoryIconUrl(category: string): string {
 
 export type GateSide = 'main' | 'sub'
 
-export function gatePoint(map: EggMap, gate: GateSide): EggPoint | undefined {
-  return map.points.find((point) => point.category === (gate === 'sub' ? '副门' : '正门'))
+/** 列表摘要带 gatePoints 坐标；详情渲染时也有完整 points，两者都能取到门位置。 */
+export interface GateSource {
+  gatePoints?: Partial<Record<GateSide, { x: number; y: number }>>
+  points?: EggPoint[]
+}
+
+export function gatePoint(map: GateSource, gate: GateSide): { x: number; y: number } | undefined {
+  const fromSummary = map.gatePoints?.[gate]
+  if (fromSummary) {
+    return fromSummary
+  }
+  return map.points?.find((point) => point.category === (gate === 'sub' ? '副门' : '正门'))
 }
 
 export const DIRECTION_THRESHOLD = 10
 
 /** 另一扇门相对于当前视角门的方位。阈值与小程序一致：坐标差绝对值 > 10 才算一个方向。 */
-export function relativeDirections(map: EggMap, gate: GateSide): string[] {
+export function relativeDirections(map: GateSource, gate: GateSide): string[] {
   const from = gatePoint(map, gate)
   const other = gatePoint(map, gate === 'sub' ? 'main' : 'sub')
   if (!from || !other) {
@@ -64,7 +74,7 @@ export function relativeDirections(map: EggMap, gate: GateSide): string[] {
  * 缩略图取景：把当前视角的门放到卡片中央，并放大到 149.25%（100 / 0.67）。
  * 返回的样式直接贴在 <img> 上，卡片容器负责 overflow: hidden。
  */
-export function gatePreviewStyle(map: EggMap, gate: GateSide): Record<string, string> {
+export function gatePreviewStyle(map: GateSource, gate: GateSide): Record<string, string> {
   const point = gatePoint(map, gate)
   const x = point?.x ?? 512
   const y = point?.y ?? 512
@@ -77,7 +87,7 @@ export function gatePreviewStyle(map: EggMap, gate: GateSide): Record<string, st
   }
 }
 
-export function difficultyBadge(map: Pick<EggMap, 'difficultyLabels'>): string {
+export function difficultyBadge(map: Pick<EggMapSummary, 'difficultyLabels'>): string {
   return map.difficultyLabels.join('/')
 }
 
@@ -97,7 +107,7 @@ export function directionArrow(dir: string): string {
 }
 
 /** 失落地宫赛季：数据里带潮汐（tide）的是 S2 新增的「晶矿洞」，其余是 S1。 */
-export function dungeonSeason(map: Pick<EggMap, 'tide'>): 's1' | 's2' {
+export function dungeonSeason(map: Pick<EggMapSummary, 'tide'>): 's1' | 's2' {
   return map.tide ? 's2' : 's1'
 }
 

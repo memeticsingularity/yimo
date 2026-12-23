@@ -64,9 +64,13 @@ node scripts/extract-aniimo.mjs
 
 - `AniimoService`：与 `EggMapService` 同构，优先读 `yimo.data-dir` 下的 `aniimo.json`
   （按 mtime 缓存），找不到时回落到 jar 内 `classpath:/data/aniimo.json`。
-- `GET /api/v1/aniimo`：返回整包（元素、定位、克制矩阵、装备库、139 只伊莫全量资料），
-  列表筛选、形态切换均在浏览器本地完成。
-- `GET /api/v1/aniimo/{id}`：按编号返回单只伊莫（如 `/api/v1/aniimo/001`），不存在返回 404。
+- `GET /api/creatures/meta`：筛选项、元素 / 定位 / 家园 / 移动能力、9×9 克制矩阵、编号索引与
+  各技能满级 / 六维比例尺（不含完整生物列表）。
+- `GET /api/creatures`：**服务端筛选、排序、分页**，只返回卡片摘要（形态摘要不含技能、装备、
+  研究、生态观察、进化链与克制数据）；支持 `keyword` / `album` / `element` / `role` / `stage` /
+  `habitat` / `form` / `home` / `traversal` / `explore` / `sortBy` / `viewMode` / `page` / `pageSize`。
+- `GET /api/creatures/{id}`：按编号返回单只伊莫完整资料（如 `/api/creatures/001`），
+  进入详情弹层或跳转进化链时才请求，不存在返回 404。
 
 ## 3. 前端功能
 

@@ -323,7 +323,19 @@ export interface EggBossRoute {
   steps: EggRouteStep[]
 }
 
-export interface EggMap {
+/** 列表卡片需要的首领路线概要（不含折线与分段路标）。 */
+export type EggBossRouteSummary = Pick<
+  EggBossRoute,
+  'gate' | 'distanceM' | 'otherDistanceM' | 'closer' | 'tip' | 'entryDir' | 'shortTip'
+>
+
+export interface EggGatePoint {
+  x: number
+  y: number
+}
+
+/** 地图摘要：列表接口返回的卡片数据，不含点位与完整路线。 */
+export interface EggMapSummary {
   id: string
   code: string
   status: 'current' | 'out' | 'unlisted'
@@ -333,20 +345,56 @@ export interface EggMap {
   tide?: boolean
   image: string
   pointCount: number
+  hasBoss: boolean
+  gatePoints?: Partial<Record<'main' | 'sub', EggGatePoint>>
+  bossRoutes?: Partial<Record<'main' | 'sub', EggBossRouteSummary>>
+}
+
+/** 地图详情：只有进入详情页时才请求完整点位。 */
+export interface EggMap extends EggMapSummary {
   points: EggPoint[]
   legacy?: EggLegacyMap
   bossRoutes?: Partial<Record<'main' | 'sub', EggBossRoute>>
 }
 
-export interface EggMapData {
+export interface EggMapMeta {
   schemaVersion: number
   source: string
   extractedAt: string
   difficultyOptions: EggOption[]
   directionOptions: EggOption[]
   categories: EggCategory[]
-  current: EggMap[]
-  historical: EggMap[]
+  counts: {
+    currentMaps: number
+    historicalMaps: number
+    totalMaps: number
+    currentPoints: number
+    historicalPoints: number
+    totalPoints: number
+    s2CurrentMaps: number
+  }
+}
+
+export interface EggMapList {
+  page: number
+  pageSize: number
+  /** 当前筛选条件下命中的地图数。 */
+  total: number
+  totalPages: number
+  /** 仅按 scope 统计的地图数，用于显示「命中 / 总数」。 */
+  scopeTotal: number
+  items: EggMapSummary[]
+}
+
+export interface EggMapQuery {
+  scope?: 'all' | 'current' | 'historical'
+  gate?: 'main' | 'sub'
+  difficulty?: string
+  direction?: string
+  dungeon?: 'all' | 's1' | 's2'
+  boss?: 'all' | 'yes' | 'no'
+  page?: number
+  pageSize?: number
 }
 
 export interface EggMapFilters {
@@ -357,5 +405,3 @@ export interface EggMapFilters {
   dungeon: 'all' | 's1' | 's2'
   boss: 'all' | 'yes' | 'no'
 }
-
-export type LocalConfig = Record<string, unknown>

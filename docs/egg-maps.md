@@ -89,7 +89,11 @@ python -X utf8 scripts/build-egg-boss-routes.py
 
 - `EggMapService`：读取 `yimo.data-dir` 下的 `egg-maps.json`（按 mtime 缓存），
   找不到文件时回落到 classpath（`mvn package` 已把 `backend/data` 打进 jar）。
-- `GET /api/v1/egg-maps`：整份返回；筛选全部在前端做。
+- `GET /api/egg-maps/meta`：筛选项、类别与统计（不含地图明细）。
+- `GET /api/egg-maps`：**服务端筛选 + 分页**，只返回卡片摘要（门坐标、首领路线概要，不含点位）；
+  参数：`scope` / `gate` / `difficulty` / `direction` / `dungeon` / `boss` / `page` / `pageSize`。
+- `GET /api/egg-maps/{id}`：进入详情页时才请求，返回完整点位、旧版点位与首领路线折线；
+  支持按 id 或 code 查询。
 - 与合成数据分开装载，不进入 `GameData` 的配方图；文件里的 `version` 等字段不会覆盖配方数据版本。
 
 前端：
@@ -99,7 +103,8 @@ python -X utf8 scripts/build-egg-boss-routes.py
 - `frontend/src/components/EggGuide.vue`：抢蛋说明页（hero、进局提示、9 个点位图例、4 步用法、
   失落地宫 S1/S2 说明、数据统计与「打开抢蛋地图」入口）。
 - `frontend/src/components/EggAtlas.vue`：地图页（不含 hero / 说明，只有单行筛选条 + 结果）：
-  负责筛选状态、本地配置恢复/保存、分页和打开详情；筛选条、卡片、详情分别拆成
+  负责筛选状态、本地设置恢复/保存、向后端请求筛选分页结果，以及打开详情时再请求单图；
+  筛选条、卡片、详情分别拆成
   `EggFilterBar.vue` / `EggMapCard.vue` / `EggMapDetail.vue`。
   筛选条为 ALL / 当前 / 历史（默认 ALL）、失落地宫（ALL / S1 / S2）、初始位置正门/副门、
   另一扇门相对位置、难度、首领（ALL / 有 / 无）；9 张一页分页、上次查看、门距；
@@ -117,12 +122,12 @@ python -X utf8 scripts/build-egg-boss-routes.py
   底图只有 1024×1024，显示宽度超过原始像素密度（stageWidth × zoom > 1024）时给图片加
   `image-rendering: pixelated`，避免放大后被双线性插值糊掉；缩小回 100% 会恢复平滑。
 - `frontend/src/utils/egg.ts`：方位、缩略图取景、点位标题与说明等规则。
-- 地图筛选条件：`/api/v1/local-config` 的 `eggMapFilters`，落在 gitignore 的
+- 地图筛选条件：`GET/PUT /api/settings/egg-map-filters`，落在 gitignore 的
   `backend/local/settings.json`，每个 clone 独立（详见 [local-config.md](local-config.md)）。
 - localStorage：`yimo:egg:last-map`（上次查看的地图 id）、`yimo:egg:progress`（已完成点位
   `<code>:<realId>` 数组）、`yimo:open-tabs`（顶部 tab 条）。
 
-## 4. 已验证（2026-12-20）
+## 4. 已验证（2026-12-24）
 
 | 检查 | 结果 |
 | --- | --- |
@@ -130,14 +135,14 @@ python -X utf8 scripts/build-egg-boss-routes.py
 | 与截图核对 | A31 `doorDistance=107`，列表显示「门距 107 米」 |
 | `npm run build`（vue-tsc + vite） | 通过 |
 | `mvn -q -DskipTests compile` | 通过 |
-| `scripts/smoke-test.ps1` | 17 项全过（含 3 项抢蛋地图断言） |
+| `scripts/smoke-test.ps1` | 25 项全过（含抢蛋地图 meta / 列表筛选分页 / A31 详情 / 筛选设置 GET+PUT 断言） |
 | `scripts/start-all.ps1` | 两个窗口启动，~150 秒内等就绪，8201 / 5201 均 OK |
 | 无头 Edge 打开首页 | 默认首页；统计 7 物品 / 4 配方 / 6 工作站 / 42 地图 / 7832 点位；4 张入口卡片；顶部导航 + tab 条可用 |
 | 无头 Edge 打开 `/#/egg` 说明页 | 9 个点位图例、4 步用法、地图入口；无地图卡片 |
-| 无头 Edge 打开 `/#/egg-map` 地图页 | 无说明块；筛选条 6 组同一行；ALL 默认 42/42；失落地宫 S2 10/42、S1 32/42；首领有 13/42、首领无 29/42；首屏 9 张卡片；首领标识 3 个（A31/A33/A38）；滚动后顶部 nav + tab 条仍贴着顶部；控制台无页面错误 |
+| 无头 Edge 打开 `/#/egg-map` 地图页 | 无说明块；筛选条 6 组同一行；ALL 默认 42/42；失落地宫 S2 10/42；首屏 9 张卡片；筛选/翻页由 `GET /api/egg-maps?...` 服务端返回，点卡片才请求 `GET /api/egg-maps/{id}`；控制台无页面错误 |
 | 无头打开 A31 详情 | 详情占满 1440×1000 且为浅色；默认品质「金」，地图上 43 个点（楼上 19 / 地面 12 个金箱 + 非宝箱）；宝箱边框色白/橙、品质选中色与点位一致；切旧版后 42 个点位；完成标记 1/278 → 清除后 0/42 |
 | 无头切筛选 | 历史 7/7；当前轮换 + 新手 7/35；正门 + 困难 6/35 |
-| 本地配置记忆筛选 | S2 + 混沌后 PATCH `eggMapFilters` → `backend/local/settings.json`；刷新后恢复 10/42 且 S2/混沌高亮 |
+| 本地设置记忆筛选 | 选 S2 后 PUT `/api/settings/egg-map-filters` → `backend/local/settings.json`；刷新后 GET 恢复 10/42 且 S2 高亮 |
 
 ## 5. 已知边界 / 未验证
 

@@ -18,8 +18,9 @@ import java.util.Map;
  * {@code settings.json} 里。这个目录被 .gitignore 忽略，每个 clone 可以有自己的配置，
  * 不会进仓库。
  *
- * <p>PATCH 会做对象递归合并，前端只提交自己关心的 key（例如 {@code eggMapFilters}），
- * 不会覆盖同一文件里其他客户端保存的配置。</p>
+ * <p>对外通过设置资源接口读写：{@code GET / PUT /api/settings/egg-map-filters}
+ * 只暴露抢蛋地图筛选条件（文件里的 {@code eggMapFilters} 键），不会把整个配置袋子
+ * 返回给前端，也不会覆盖同一文件里其他设置。</p>
  */
 @Service
 public class LocalConfigService {
@@ -76,6 +77,41 @@ public class LocalConfigService {
         }
         write(config);
         return config;
+    }
+
+    /**
+     * 读取抢蛋地图筛选条件，只返回该设置资源的六个字段；
+     * 文件里没有或字段缺失时用默认值补齐。
+     */
+    public synchronized Map<String, Object> eggMapFilters() {
+        Map<String, Object> filters = new LinkedHashMap<>();
+        filters.put("scope", "all");
+        filters.put("gate", "main");
+        filters.put("difficulty", "");
+        filters.put("direction", "");
+        filters.put("dungeon", "all");
+        filters.put("boss", "all");
+        Object saved = current().get("eggMapFilters");
+        if (saved instanceof Map<?, ?> savedMap) {
+            for (String key : filters.keySet()) {
+                Object value = savedMap.get(key);
+                if (value instanceof String text) {
+                    filters.put(key, text);
+                }
+            }
+        }
+        return filters;
+    }
+
+    /** 整份替换抢蛋地图筛选条件，保留 settings.json 里其他设置不变。 */
+    public synchronized Map<String, Object> replaceEggMapFilters(Map<String, Object> filters) {
+        if (filters == null) {
+            throw new IllegalArgumentException("筛选条件不能为空");
+        }
+        Map<String, Object> config = current();
+        config.put("eggMapFilters", new LinkedHashMap<>(filters));
+        write(config);
+        return eggMapFilters();
     }
 
     private void write(Map<String, Object> config) {

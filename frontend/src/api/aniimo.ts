@@ -206,7 +206,8 @@ export interface AniimoCreature {
   typeMatchup: AniimoTypeMatchup
 }
 
-export interface AniimoAtlas {
+/** 图鉴元信息：筛选条、属性克制表、编号索引与各技能满级。 */
+export interface AniimoMeta {
   schemaVersion: number
   source: {
     app: string
@@ -228,6 +229,86 @@ export interface AniimoAtlas {
   explorationSkillNames: string[]
   seasons: { key: 'S1' | 'S2'; name: string; range: string }[]
   typeChart: { elements: string[]; matrix: Record<string, Record<string, number>> }
-  equipment: AniimoEquipment[]
-  creatures: AniimoCreature[]
+  /** 全图鉴单项属性最高值（详情六维条的比例尺）。 */
+  maxStatsValue: number
+  homeMaxByName: Record<string, number>
+  traversalMaxByName: Record<string, number>
+  creatureIndex: {
+    id: string
+    dexNumber: string
+    name: string
+    defaultFormKey: string
+    sortOrder: number
+  }[]
+}
+
+/** 列表卡片用的形态摘要：不含技能、装备、研究与升星等详情字段。 */
+export interface AniimoFormSummary {
+  key: string
+  name: string
+  image: string
+  elements: string[]
+  roles: string[]
+  stage: string | null
+  homes: AniimoHome[]
+  traversalSkills: AniimoTraversalSkill[]
+  habitats: string[]
+}
+
+/** 列表卡片用的伊莫摘要；forms 含全部形态摘要，供物种模式卡片轮播。 */
+export interface AniimoCreatureSummary {
+  id: string
+  dexNumber: string
+  album: string
+  hasPrismana: boolean
+  prismanaSeasons: ('S1' | 'S2')[]
+  seasonCollection: 'S1' | 'S2' | null
+  seasonEventTitle: string | null
+  sortOrder: number
+  name: string
+  stage: string | null
+  elements: string[]
+  roles: string[]
+  defaultFormKey: string
+  formCount: number
+  totalStats: number
+  image: string
+  head: string | null
+  habitats: string[]
+  forms: AniimoFormSummary[]
+}
+
+/** 列表接口返回的一张卡片。 */
+export interface AniimoListCard {
+  key: string
+  creature: AniimoCreatureSummary
+  form: AniimoFormSummary
+  formIndex: number
+  multi: boolean
+}
+
+export interface AniimoList {
+  viewMode: 'species' | 'forms'
+  page: number
+  pageSize: number
+  total: number
+  totalPages: number
+  items: AniimoListCard[]
+}
+
+export interface AniimoQuery {
+  keyword?: string
+  album?: string
+  element?: string
+  role?: string
+  stage?: string
+  habitat?: string
+  form?: string
+  home?: number
+  traversal?: string
+  explore?: string
+  sortBy?: 'number' | 'stats' | 'forms' | 'homeLevel' | 'traversalLevel'
+  viewMode?: 'species' | 'forms'
+  page?: number
+  pageSize?: number
 }

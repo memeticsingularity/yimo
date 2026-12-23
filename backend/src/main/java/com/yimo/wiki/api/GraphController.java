@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 关系图切片：只返回与目标连通的节点和边。
  */
 @RestController
-@RequestMapping("/api/v1/graph")
+@RequestMapping("/api/graph")
 public class GraphController {
 
     private final GraphService graphService;

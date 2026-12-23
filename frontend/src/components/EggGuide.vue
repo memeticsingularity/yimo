@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { ApiError, api } from '@/api/client'
-import type { EggMapData } from '@/api/types'
+import type { EggMapMeta } from '@/api/types'
 import { categoryIconUrl } from '@/utils/egg'
 
 /**
@@ -10,7 +10,7 @@ import { categoryIconUrl } from '@/utils/egg'
  */
 const emit = defineEmits<{ navigate: [module: 'egg-map'] }>()
 
-const data = ref<EggMapData | null>(null)
+const data = ref<EggMapMeta | null>(null)
 const loading = ref(true)
 const errorMessage = ref('')
 
@@ -35,7 +35,7 @@ function describeError(error: unknown): string {
 
 onMounted(async () => {
   try {
-    data.value = await api.eggMaps()
+    data.value = await api.eggMapsMeta()
   } catch (error) {
     errorMessage.value = describeError(error)
   } finally {
@@ -52,15 +52,8 @@ const legend = computed(() =>
     note: LEGEND_NOTES[category.name] ?? '',
   })),
 )
-const totalPoints = computed(() =>
-  data.value
-    ? [...data.value.current, ...data.value.historical].reduce(
-        (sum, map) => sum + (map.pointCount ?? map.points.length),
-        0,
-      )
-  : null,
-)
-const s2Count = computed(() => data.value?.current.filter((map) => map.tide).length ?? null)
+const totalPoints = computed(() => data.value?.counts.totalPoints ?? null)
+const s2Count = computed(() => data.value?.counts.s2CurrentMaps ?? null)
 </script>
 
 <template>
@@ -79,7 +72,7 @@ const s2Count = computed(() => data.value?.current.filter((map) => map.tide).len
       <h2 class="egg-hero-title">抢蛋大作战</h2>
       <p class="egg-hero-subtitle">先认地图，再找蛋和金宝箱。</p>
       <div class="egg-hero-meta">
-        <span class="egg-pill egg-pill-gold">{{ data?.current.length ?? '—' }} 张当前轮换地图</span>
+        <span class="egg-pill egg-pill-gold">{{ data?.counts.currentMaps ?? '—' }} 张当前轮换地图</span>
         <span class="egg-pill">{{ currentLabel.join(' · ') }}</span>
       </div>
     </header>
@@ -124,7 +117,7 @@ const s2Count = computed(() => data.value?.current.filter((map) => map.tide).len
         </ol>
         <button type="button" class="egg-cta" @click="emit('navigate', 'egg-map')">打开抢蛋地图 →</button>
         <p class="egg-guide-stats">
-          当前轮换 {{ data?.current.length ?? '—' }} 张 · 历史 {{ data?.historical.length ?? '—' }} 张 · 共
+          当前轮换 {{ data?.counts.currentMaps ?? '—' }} 张 · 历史 {{ data?.counts.historicalMaps ?? '—' }} 张 · 共
           {{ totalPoints ?? '—' }} 个点位
         </p>
         <p class="egg-guide-note">

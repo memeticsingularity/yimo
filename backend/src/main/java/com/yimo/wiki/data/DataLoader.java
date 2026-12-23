@@ -30,7 +30,7 @@ import java.util.stream.Stream;
  * <p>数据源优先级：</p>
  * <ol>
  *   <li>{@code yimo.data-dir}（默认 {@code ./data}）下的所有 {@code .json}，递归扫描 —— 改完调
- *       {@code POST /api/v1/admin/reload} 即可生效，不必重启；</li>
+ *       {@code POST /api/admin/reload} 即可生效，不必重启；</li>
  *   <li>目录不存在或没有 JSON 时，回落到 jar 内 classpath 下的 data 目录。</li>
  * </ol>
  *

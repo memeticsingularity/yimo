@@ -53,19 +53,19 @@ function Invoke-ApiUtf8 {
 
 Write-Host "冒烟测试 $BaseUrl" -ForegroundColor Cyan
 
-$meta = Invoke-Api '/api/v1/meta'
+$meta = Invoke-Api '/api/meta'
 Assert-That 'meta 返回物品与配方数量' { $meta.itemCount -gt 0 -and $meta.recipeCount -gt 0 }
 Assert-That 'meta 显示数据来源文件' { $meta.dataSources.Count -gt 0 }
 
-$list = Invoke-Api '/api/v1/items?keyword=%E6%9C%A8%E6%9D%BF'
+$list = Invoke-Api '/api/items?keyword=%E6%9C%A8%E6%9D%BF'
 Assert-That '按中文关键字搜到木板' { $list.items.Count -ge 1 -and $list.items[0].id -eq 'plank' }
 
-$detail = Invoke-Api '/api/v1/items/plank'
+$detail = Invoke-Api '/api/items/plank'
 Assert-That '详情包含产出配方' { $detail.producedBy.Count -ge 1 }
-$logDetail = Invoke-Api '/api/v1/items/log'
+$logDetail = Invoke-Api '/api/items/log'
 Assert-That '详情包含用途' { $logDetail.usedBy.Count -ge 1 }
 
-$plan = Invoke-Api '/api/v1/craft/plan' 'POST' @{
+$plan = Invoke-Api '/api/craft/plan' 'POST' @{
     targetId    = 'caramel-nut-slice'
     quantity    = 1
     owned       = @{}
@@ -78,45 +78,66 @@ Assert-That '计划给出合成步骤' { $plan.steps.Count -ge 2 }
 Assert-That '步骤是有序的（最后一个才是目标）' { $plan.steps[-1].outputItemId -eq 'caramel-nut-slice' }
 Assert-That '计划没有数据告警' { $plan.warnings.Count -eq 0 }
 
-$owned = Invoke-Api '/api/v1/craft/plan' 'POST' @{
+$owned = Invoke-Api '/api/craft/plan' 'POST' @{
     targetId = 'plank'
     quantity = 1
     owned    = @{ log = 1 }
 }
 Assert-That '库存抵扣后仍需 1 个原木' { $owned.rawMaterials[0].qty -eq 1 }
 
-$graph = Invoke-Api '/api/v1/graph?rootId=plank&depth=3&direction=both'
+$graph = Invoke-Api '/api/graph?rootId=plank&depth=3&direction=both'
 Assert-That '关系图只包含相关节点' { $graph.nodes.Count -ge 2 -and $graph.nodes.Count -lt $meta.itemCount }
 
-$up = Invoke-Api '/api/v1/graph?rootId=log&direction=up&depth=2'
+$up = Invoke-Api '/api/graph?rootId=log&direction=up&depth=2'
 Assert-That '反向遍历能找到消费方' { @($up.nodes | Where-Object { $_.id -eq 'plank' }).Count -eq 1 }
 
-$egg = Invoke-ApiUtf8 '/api/v1/egg-maps'
-Assert-That '抢蛋地图：当前轮换 35 张' { $egg.current.Count -eq 35 }
-Assert-That '抢蛋地图：历史地图 7 张' { $egg.historical.Count -eq 7 }
-$eggA31 = $egg.current | Where-Object { $_.code -eq 'A31' }
-Assert-That '抢蛋地图：A31 有正/副门点位与门距 107' {
-    $eggA31.points.Count -ge 2 -and
+$eggMeta = Invoke-ApiUtf8 '/api/egg-maps/meta'
+Assert-That '抢蛋地图：元信息显示当前 35 / 历史 7 / 点位 7832' {
+    $eggMeta.counts.currentMaps -eq 35 -and
+    $eggMeta.counts.historicalMaps -eq 7 -and
+    $eggMeta.counts.totalPoints -eq 7832
+}
+$eggPage = Invoke-ApiUtf8 '/api/egg-maps?page=1&pageSize=9'
+Assert-That '抢蛋地图：列表服务端分页且摘要不含点位' {
+    $eggPage.total -eq 42 -and
+    $eggPage.items.Count -eq 9 -and
+    $null -eq $eggPage.items[0].points -and
+    $eggPage.items[0].hasBoss -eq $true
+}
+$eggFiltered = Invoke-ApiUtf8 '/api/egg-maps?scope=all&gate=main&dungeon=s2&boss=all'
+Assert-That '抢蛋地图：服务端按 S2 筛出 10 张' { $eggFiltered.total -eq 10 }
+$eggA31 = Invoke-ApiUtf8 '/api/egg-maps/A31'
+Assert-That '抢蛋地图：A31 详情含正/副门点位与门距 107' {
+    $eggA31.points.Count -eq 278 -and
     @($eggA31.points | Where-Object { $_.category -eq '正门' }).Count -eq 1 -and
     @($eggA31.points | Where-Object { $_.category -eq '副门' }).Count -eq 1 -and
     $eggA31.doorDistance -eq 107
 }
 
-$aniimo = Invoke-ApiUtf8 '/api/v1/aniimo'
+$aniimoMeta = Invoke-ApiUtf8 '/api/creatures/meta'
+Assert-That '伊莫图鉴：元信息给出 139 只 / 342 形态与 9×9 属性克制' {
+    $aniimoMeta.stats.speciesCount -eq 139 -and
+    $aniimoMeta.stats.formCount -eq 342 -and
+    $aniimoMeta.elements.Count -eq 9 -and
+    $aniimoMeta.typeChart.matrix.'火'.'草' -gt 1
+}
+$aniimoPage = Invoke-ApiUtf8 '/api/creatures?page=1&pageSize=9'
 Assert-That '伊莫图鉴：139 只伊莫 / 342 个形态' {
-    $aniimo.stats.speciesCount -eq 139 -and $aniimo.stats.formCount -eq 342
+    $aniimoPage.total -eq 139 -and
+    $aniimoPage.items.Count -eq 9 -and
+    $aniimoPage.items[0].creature.forms.Count -eq 3 -and
+    $null -eq $aniimoPage.items[0].form.skills
 }
-Assert-That '伊莫图鉴：内置 9×9 属性克制矩阵与 9 种元素' {
-    $aniimo.elements.Count -eq 9 -and $aniimo.typeChart.matrix.'火'.'草' -gt 1
-}
-$emberpup = Invoke-ApiUtf8 '/api/v1/aniimo/001'
+$aniimoFiltered = Invoke-ApiUtf8 '/api/creatures?album=prismana&page=1&pageSize=9'
+Assert-That '伊莫图鉴：服务端按虹光形态筛选' { $aniimoFiltered.total -gt 0 }
+$emberpup = Invoke-ApiUtf8 '/api/creatures/001'
 Assert-That '伊莫图鉴：001 小炭犬六维总和 382 且含 3 个形态与推荐装备' {
     $emberpup.name -eq '小炭犬' -and
     $emberpup.totalStats -eq 382 -and
     $emberpup.forms.Count -eq 3 -and
     $emberpup.forms[0].recommendedEquipment.Count -ge 1
 }
-$steamTurtle = Invoke-ApiUtf8 '/api/v1/aniimo/10007291'
+$steamTurtle = Invoke-ApiUtf8 '/api/creatures/10007291'
 Assert-That '伊莫图鉴：10007291 火汽龟展示编号为 121 且含 3 条生态观察' {
     $steamTurtle.name -eq '火汽龟' -and
     $steamTurtle.dexNumber -eq '121' -and
@@ -124,11 +145,34 @@ Assert-That '伊莫图鉴：10007291 火汽龟展示编号为 121 且含 3 条�
     $steamTurtle.forms[0].recommendedEquipment.Count -ge 1
 }
 
-$localConfig = Invoke-Api '/api/v1/local-config'
-Assert-That '本地私有配置接口返回 JSON 对象' { $null -ne $localConfig }
+$eggFilters = Invoke-ApiUtf8 '/api/settings/egg-map-filters'
+Assert-That '抢蛋地图筛选设置响应就是筛选条件本身' {
+    $null -ne $eggFilters.scope -and
+    $null -ne $eggFilters.gate -and
+    $null -ne $eggFilters.difficulty -and
+    $null -ne $eggFilters.direction -and
+    $null -ne $eggFilters.dungeon -and
+    $null -ne $eggFilters.boss
+}
+$eggFiltersSaved = Invoke-Api '/api/settings/egg-map-filters' 'PUT' @{
+    scope      = $eggFilters.scope
+    gate       = $eggFilters.gate
+    difficulty = $eggFilters.difficulty
+    direction  = $eggFilters.direction
+    dungeon    = $eggFilters.dungeon
+    boss       = $eggFilters.boss
+}
+Assert-That '抢蛋地图筛选设置 PUT 原样返回并幂等' {
+    $eggFiltersSaved.scope -eq $eggFilters.scope -and
+    $eggFiltersSaved.gate -eq $eggFilters.gate -and
+    $eggFiltersSaved.difficulty -eq $eggFilters.difficulty -and
+    $eggFiltersSaved.direction -eq $eggFilters.direction -and
+    $eggFiltersSaved.dungeon -eq $eggFilters.dungeon -and
+    $eggFiltersSaved.boss -eq $eggFilters.boss
+}
 
 try {
-    Invoke-Api '/api/v1/items/not-exist' | Out-Null
+    Invoke-Api '/api/items/not-exist' | Out-Null
     Write-Host '  FAIL  未知物品应返回 404' -ForegroundColor Red
     $failures++
 } catch {

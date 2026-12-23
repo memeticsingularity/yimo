@@ -144,4 +144,4 @@
 
 ## 热重载
 
-改完任意 JSON 后 `POST /api/v1/admin/reload`（或前端「重载数据」按钮），不重启生效。
+改完任意 JSON 后 `POST /api/admin/reload`（或前端「重载数据」按钮），不重启生效。

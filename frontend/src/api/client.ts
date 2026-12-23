@@ -1,11 +1,14 @@
-import type { AniimoAtlas, AniimoCreature } from './aniimo'
+import type { AniimoCreature, AniimoList, AniimoMeta, AniimoQuery } from './aniimo'
 import type {
-  EggMapData,
+  EggMap,
+  EggMapFilters,
+  EggMapList,
+  EggMapMeta,
+  EggMapQuery,
   GraphPayload,
   ItemDetail,
   ItemList,
   ItemRequirements,
-  LocalConfig,
   Meta,
   PlanRequest,
   PlanResult,
@@ -61,64 +64,100 @@ function query(params: Record<string, string | number | undefined>): string {
 
 export const api = {
   meta(): Promise<Meta> {
-    return request<Meta>('/api/v1/meta')
+    return request<Meta>('/api/meta')
   },
 
   items(params: { keyword?: string; category?: string; source?: string; limit?: number }): Promise<ItemList> {
-    return request<ItemList>(`/api/v1/items${query(params)}`)
+    return request<ItemList>(`/api/items${query(params)}`)
   },
 
   item(id: string): Promise<ItemDetail> {
-    return request<ItemDetail>(`/api/v1/items/${encodeURIComponent(id)}`)
+    return request<ItemDetail>(`/api/items/${encodeURIComponent(id)}`)
   },
 
   plan(body: PlanRequest): Promise<PlanResult> {
-    return request<PlanResult>('/api/v1/craft/plan', {
+    return request<PlanResult>('/api/craft/plan', {
       method: 'POST',
       body: JSON.stringify(body),
     })
   },
 
   requirements(id: string): Promise<ItemRequirements> {
-    return request<ItemRequirements>(`/api/v1/items/${encodeURIComponent(id)}/requirements`)
+    return request<ItemRequirements>(`/api/items/${encodeURIComponent(id)}/requirements`)
   },
 
   station(id: string): Promise<StationDetail> {
-    return request<StationDetail>(`/api/v1/stations/${encodeURIComponent(id)}`)
+    return request<StationDetail>(`/api/stations/${encodeURIComponent(id)}`)
   },
 
   stations(): Promise<StationDetail[]> {
-    return request<StationDetail[]>('/api/v1/stations')
+    return request<StationDetail[]>('/api/stations')
   },
 
-  eggMaps(): Promise<EggMapData> {
-    return request<EggMapData>('/api/v1/egg-maps')
+  eggMapsMeta(): Promise<EggMapMeta> {
+    return request<EggMapMeta>('/api/egg-maps/meta')
   },
 
-  aniimo(): Promise<AniimoAtlas> {
-    return request<AniimoAtlas>('/api/v1/aniimo')
+  eggMaps(params: EggMapQuery = {}): Promise<EggMapList> {
+    return request<EggMapList>(`/api/egg-maps${query({
+      scope: params.scope,
+      gate: params.gate,
+      difficulty: params.difficulty,
+      direction: params.direction,
+      dungeon: params.dungeon,
+      boss: params.boss,
+      page: params.page,
+      pageSize: params.pageSize,
+    })}`)
+  },
+
+  eggMap(id: string): Promise<EggMap> {
+    return request<EggMap>(`/api/egg-maps/${encodeURIComponent(id)}`)
+  },
+
+  aniimoMeta(): Promise<AniimoMeta> {
+    return request<AniimoMeta>('/api/creatures/meta')
+  },
+
+  aniimoList(params: AniimoQuery = {}): Promise<AniimoList> {
+    return request<AniimoList>(`/api/creatures${query({
+      keyword: params.keyword,
+      album: params.album,
+      element: params.element,
+      role: params.role,
+      stage: params.stage,
+      habitat: params.habitat,
+      form: params.form,
+      home: params.home,
+      traversal: params.traversal,
+      explore: params.explore,
+      sortBy: params.sortBy,
+      viewMode: params.viewMode,
+      page: params.page,
+      pageSize: params.pageSize,
+    })}`)
   },
 
   aniimoCreature(id: string): Promise<AniimoCreature> {
-    return request<AniimoCreature>(`/api/v1/aniimo/${encodeURIComponent(id)}`)
+    return request<AniimoCreature>(`/api/creatures/${encodeURIComponent(id)}`)
   },
 
-  localConfig(): Promise<LocalConfig> {
-    return request<LocalConfig>('/api/v1/local-config')
+  eggMapFilters(): Promise<EggMapFilters> {
+    return request<EggMapFilters>('/api/settings/egg-map-filters')
   },
 
-  patchLocalConfig(patch: LocalConfig): Promise<LocalConfig> {
-    return request<LocalConfig>('/api/v1/local-config', {
-      method: 'PATCH',
-      body: JSON.stringify(patch),
+  saveEggMapFilters(filters: EggMapFilters): Promise<EggMapFilters> {
+    return request<EggMapFilters>('/api/settings/egg-map-filters', {
+      method: 'PUT',
+      body: JSON.stringify(filters),
     })
   },
 
   graph(params: { rootId?: string; depth?: number; direction?: 'down' | 'up' | 'both'; limit?: number }): Promise<GraphPayload> {
-    return request<GraphPayload>(`/api/v1/graph${query(params)}`)
+    return request<GraphPayload>(`/api/graph${query(params)}`)
   },
 
   reload(): Promise<Meta> {
-    return request<Meta>('/api/v1/admin/reload', { method: 'POST' })
+    return request<Meta>('/api/admin/reload', { method: 'POST' })
   },
 }

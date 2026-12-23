@@ -7,7 +7,7 @@
 所以想要的那种 neo4j 效果（只显示相关子图）是接口层面的天然结果，而不是前端 hack。
 
 ```
-后端 Spring Boot 4.1.2 (Java 21 / Jackson 3)   ← REST /api/v1/**  →   前端 Vue 3.5 + Vite 8 + Element Plus + ECharts
+后端 Spring Boot 4.1.2 (Java 21 / Jackson 3)   ← REST /api/**  →   前端 Vue 3.5 + Vite 8 + Element Plus + ECharts
                         ↑                                                    ↑
              backend/data/*.json（唯一数据源）                        依赖树 / 材料清单 / 合成步骤 / 关系图
 ```
@@ -31,6 +31,8 @@ yimo/
 │     ├─ api/                   fetch 封装与 DTO 类型
 │     ├─ components/            依赖树 / 材料表格 / 步骤时间线 / 工作站面板 / ECharts 关系图 / 库存编辑器
 │     └─ App.vue                搜索 + 计划 + 关系图的主界面
+├─ docs/                        设计说明与数据格式
+│  └─ api/                      ★ REST 接口文档，一个接口一个 md（入口 docs/api/README.md）
 └─ scripts/                     启动与冒烟测试脚本
 ```
 
@@ -61,7 +63,7 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-all.ps1
 ```
 
 `start-all.ps1` 会各开一个 PowerShell 窗口跑 `dev-backend.ps1` / `dev-frontend.ps1`，
-并轮询到后端 `/api/v1/meta` 和前端首页都就绪后打印地址（最长约 150 秒）。抢蛋地图入口是
+并轮询到后端 `/api/meta` 和前端首页都就绪后打印地址（最长约 150 秒）。抢蛋地图入口是
 `http://localhost:5201/#egg`。端口已在监听时会自动跳过对应端。
 
 ### 1. 后端
@@ -69,7 +71,7 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-all.ps1
 ```powershell
 cd backend
 mvn spring-boot:run          # 没装 Maven 就用 .\mvnw.cmd spring-boot:run，或直接在 IDEA 里运行 YimoWikiApplication
-# 启动后 http://localhost:8201/api/v1/meta
+# 启动后 http://localhost:8201/api/meta
 ```
 
 仓库里带 Maven Wrapper（`backend/mvnw.cmd`），不装 Maven 也能构建；
@@ -119,13 +121,18 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke-test.ps1
   详情内可切换正/副门，并显示「一路向左，穿厅直达首领」等口诀与双门远近提示。
 - 抢蛋拆成两个页面：`#/egg` 是「抢蛋大作战」说明页（图例、用法、地图入口），
   `#/egg-map` 是「抢蛋大作战 · 地图」——不含说明，只有一行筛选条和结果卡片。
-- 后端接口 `GET /api/v1/egg-maps`；地图页筛选条是 ALL/当前/历史、失落地宫（ALL/S1/S2，S2=晶矿洞/潮汐）、
+- 后端接口拆成三份：`GET /api/egg-maps/meta`（筛选项与统计）、
+  `GET /api/egg-maps`（**服务端筛选 + 分页**，只返回卡片摘要）、
+  `GET /api/egg-maps/{id}`（进入详情页才请求完整点位与首领路线）。地图页筛选条是
+  ALL/当前/历史、失落地宫（ALL/S1/S2，S2=晶矿洞/潮汐）、
   初始位置正门/副门、另一扇门相对位置、难度（默认 ALL）、首领（ALL/有/无），有首领的地图卡片右上角带「首领」标识；
   详情页全屏浅色主题，默认只显示金品质宝箱；宝箱用品质颜色填充（绿/蓝/紫/金）、
   楼层颜色描边（地面白框、楼上橙框）；放大超过底图原始分辨率时切 pixelated 避免插值发糊。
   另有点位图层、品质/楼层筛选、旧版点位切换和本地点位完成标记。
-- 地图筛选条件通过 `PATCH /api/v1/local-config` 自动记到 `backend/local/settings.json`
-  （gitignore 的本地私有目录），下次打开自动恢复；说明页和图例在 [`docs/egg-maps.md`](docs/egg-maps.md)。
+- 地图筛选条件通过 `GET/PUT /api/settings/egg-map-filters` 自动记到
+  `backend/local/settings.json`（gitignore 的本地私有目录），响应体就是筛选条件本身；
+  下次打开自动恢复。说明页和图例在 [`docs/egg-maps.md`](docs/egg-maps.md)，
+  完整接口文档在 [`docs/api/`](docs/api/README.md)。
 
 ## 伊莫图鉴
 
@@ -140,11 +147,13 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke-test.ps1
   九元素、定位（带图标）、阶段、分布区域筛选，并按视口大小动态分页；
   详情页包含多形态切换、六维属性条、推荐装备（稀有/史诗/传说三档）、技能特性、分支进化链跳转、
   共鸣升星、研究手册与生态观察，并内置可交互的 **9×9 属性克制表**。
-- 后端接口：`GET /api/v1/aniimo`（整包）、`GET /api/v1/aniimo/{id}`（单只详情）。
+- 后端接口同样拆成三份：`GET /api/creatures/meta`（筛选项 / 属性克制表 / 索引）、
+  `GET /api/creatures`（**服务端筛选、排序、分页**，只返回卡片摘要）、
+  `GET /api/creatures/{id}`（进入详情弹层才请求技能 / 装备 / 研究等完整资料）。
 
 ## 数据怎么加
 
-改 `backend/data/*.json` → 调一次 `POST /api/v1/admin/reload`（页面上有「重载数据」按钮），**不用重启**。
+改 `backend/data/*.json` → 调一次 `POST /api/admin/reload`（页面上有「重载数据」按钮），**不用重启**。
 JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按主题慢慢补：`items-materials.json`、`recipes-incense.json`……
 
 ```jsonc
@@ -183,7 +192,7 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 字段的完整含义见 [docs/data-format.md](docs/data-format.md)。
 几个约定，写数据时值得知道：
 
-- **`source: "craft"` 却没有配方** → 会被当作基础材料，并在 `/api/v1/meta` 的 `warnings` 里提示；
+- **`source: "craft"` 却没有配方** → 会被当作基础材料，并在 `/api/meta` 的 `warnings` 里提示；
 - **配方引用了不存在的 item** → 只告警不报错，该材料按基础材料处理（方便先写配方后补条目）；
 - **配方成环** → 装载时就检测出来，展开时截断，不会把后端转死；
 - **站台也是物品**：工作站的 cost 要能被算出来，就得在 `items.json` 里也有同 id 的条目，并在 `stations.json` 里登记。
@@ -191,28 +200,33 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 ## 本地私有配置
 
 `backend/local/` 已加入 `.gitignore`，用来存每个 clone 自己的偏好，不进仓库。
-后端用 `GET / PATCH / PUT /api/v1/local-config` 读写 `backend/local/settings.json`；
-抢蛋地图的筛选条件会自动写进 `eggMapFilters`，刷新/重开页面后恢复。
+后端用 `GET / PUT /api/settings/egg-map-filters` 读写 `backend/local/settings.json` 里的
+抢蛋地图筛选条件（响应体直接是筛选对象），刷新/重开页面后恢复。
 接口、字段和重置方式见 [docs/local-config.md](docs/local-config.md)。
 
 ## 接口
 
 | 方法 | 路径 | 作用 |
 | --- | --- | --- |
-| GET | `/api/v1/meta` | 数据版本、物品/配方/工作站数量、分类、数据来源文件、数据告警 |
-| GET | `/api/v1/items?keyword=&category=&source=&limit=` | 搜索 / 浏览（前端输入框的远程数据源） |
-| GET | `/api/v1/items/{id}` | 详情：怎么造出来（producedBy）+ 能用来做什么（usedBy） |
-| GET | `/api/v1/items/{id}/tree?qty=&recipeId=` | 只要依赖树 |
-| POST | `/api/v1/craft/plan` | **核心**：依赖树 + 材料清单 + 有序合成步骤 + 工作站成本 |
-| GET | `/api/v1/graph?rootId=&depth=&direction=down\|up\|both&limit=` | 关系图切片，不带 `rootId` 给全量图 |
-| GET | `/api/v1/items/{id}/requirements` | **反向追溯**：产物 → 设施等级 → 组件等级 → 折算房车等级，附环境 / 耗时 / 能量 |
-| GET | `/api/v1/stations` · `/api/v1/stations/{id}` | 设施与组件详情：每级解锁、所需房车等级、该级可产配方 |
-| GET | `/api/v1/egg-maps` | 抢蛋大作战地图数据：当前轮换 / 历史地图 / 点位 / 类别 |
-| GET | `/api/v1/aniimo` · `/api/v1/aniimo/{id}` | 伊莫图鉴：139 只伊莫 / 342 形态、推荐装备与 9×9 属性克制矩阵；`{id}` 返回单只详情 |
-| GET | `/api/v1/local-config` | 读取本地私有配置；文件不存在时返回 `{}` |
-| PATCH | `/api/v1/local-config` | 递归合并后写回（前端优先用这个） |
-| PUT | `/api/v1/local-config` | 整份替换本地私有配置 |
-| POST | `/api/v1/admin/reload` | 重新装载 `backend/data`（`yimo.allow-reload=true` 时可用） |
+| GET | `/api/meta` | 数据版本、物品/配方/工作站数量、分类、数据来源文件、数据告警 |
+| GET | `/api/items?keyword=&category=&source=&limit=` | 搜索 / 浏览（前端输入框的远程数据源） |
+| GET | `/api/items/{id}` | 详情：怎么造出来（producedBy）+ 能用来做什么（usedBy） |
+| GET | `/api/items/{id}/tree?qty=&recipeId=` | 只要依赖树 |
+| GET | `/api/items/{id}/requirements` | **反向追溯**：产物 → 设施等级 → 组件等级 → 折算房车等级，附环境 / 耗时 / 能量 |
+| POST | `/api/craft/plan` | **核心**：依赖树 + 材料清单 + 有序合成步骤 + 工作站成本 |
+| GET | `/api/graph?rootId=&depth=&direction=down\|up\|both&limit=` | 关系图切片，不带 `rootId` 给全量图 |
+| GET | `/api/stations` · `/api/stations/{id}` | 设施与组件详情：每级解锁、所需房车等级、该级可产配方 |
+| GET | `/api/egg-maps/meta` | 抢蛋地图筛选项、类别与统计 |
+| GET | `/api/egg-maps` | 抢蛋地图列表：服务端筛选 + 分页，返回摘要（不含点位） |
+| GET | `/api/egg-maps/{id}` | 单张抢蛋地图完整点位、旧版点位与首领路线 |
+| GET | `/api/creatures/meta` | 伊莫图鉴筛选项、属性克制表、编号索引与统计 |
+| GET | `/api/creatures` | 伊莫 / 形态列表：服务端筛选、排序、分页，返回卡片摘要 |
+| GET | `/api/creatures/{id}` | 单只伊莫完整资料 |
+| GET | `/api/settings/egg-map-filters` | 读取本机保存的抢蛋地图筛选条件 |
+| PUT | `/api/settings/egg-map-filters` | 整份保存抢蛋地图筛选条件 |
+| POST | `/api/admin/reload` | 重新装载 `backend/data`（`yimo.allow-reload=true` 时可用） |
+
+每个接口的字段、示例与错误码见 [`docs/api/`](docs/api/README.md)（一个接口一个 md）。
 
 合成计划请求体：
 
@@ -239,20 +253,21 @@ JSON 允许拆成任意多个文件，加载器会递归合并，所以可以按
 6. **步骤排序**：对「用到的配方」做拓扑排序（先做底层材料），步骤里的 `runs` 与该配方总需求一致。
 7. **子图切片**：从目标节点做定向 BFS，只返回可达节点与它们的边——这就是「过滤掉不相关内容」。
 
-## 验证记录（2026-12-20 更新）
+## 验证记录（2026-12-24 更新）
 
 | 项目 | 结果 |
 | --- | --- |
-| `mvn test` | 26 个测试全绿（CraftPlanner 8 / GraphService 6 / DataLoader 5 / RequirementsService 3 / AniimoService 2 / LocalConfigService 1 / 上下文 1） |
-| `scripts/smoke-test.ps1` | 22 项接口断言全绿（含抢蛋地图、伊莫图鉴与本地配置接口断言） |
+| `mvn test` | 35 个测试全绿（AniimoService 6 / EggMapService 5 / CraftPlanner 8 / GraphService 6 / DataLoader 5 / RequirementsService 3 / LocalConfigService 1 / 上下文 1） |
+| `scripts/smoke-test.ps1` | 25 项接口断言全绿（新路径 `/api/**`；含抢蛋地图筛选分页 / 详情、伊莫图鉴筛选分页 / 详情、筛选设置 GET/PUT） |
 | 伊莫图鉴导出与无头验收（`node scripts/extract-aniimo.mjs`） | 139 只伊莫 / 342 形态立绘；首页统计 139 伊莫；小炭犬六维 382、3 形态切换与 9×9 克制表通过 |
 | `npm run build`（`vue-tsc -b` + `vite build`） | 通过，产出 `frontend/dist` |
 | `scripts/start-all.ps1` | 后端 8201 / 前端 5201 均就绪，页面与 `/api` 代理可达 |
 | `node scripts/extract-egg-maps.mjs` | 当前 35 张 / 7626 点位，历史 7 张 / 206 点位，底图 65 张，图标 9 个 |
 | 无头 Edge 冒烟（首页 / 顶部导航） | 默认进入首页，统计 7 物品 / 4 配方 / 6 工作站 / 42 地图 / 7832 点位；4 张入口卡片；顶部导航与 tab 条可切换/关闭页面 |
 | 无头 Edge 冒烟（`/#/egg` 说明页） | 9 个点位图例、4 步用法、地图入口按钮；无地图卡片 |
-| 无头 Edge 冒烟（`/#/egg-map` 地图页） | 无说明块；筛选条 6 组同一行；ALL 默认 42/42、失落地宫 S2 10/42、S1 32/42、首领有 13/42、首领无 29/42；首屏 9 张卡片、首领标识 3 个；历史 7/7、新手 7/35、正门+困难 6/35；滚动后顶部 nav + tab 条仍贴着顶部；无页面错误 |
-| 本地配置记忆筛选 | S2 + 混沌后 `eggMapFilters` 写入 `backend/local/settings.json`（gitignored）；刷新后恢复 10/42，当前高亮 S2 / 混沌 |
+| 无头 Edge 冒烟（`/#/egg-map` 地图页） | 无说明块；筛选条 6 组同一行；ALL 默认 42/42、失落地宫 S2 10/42；首屏 9 张卡片；筛选变化后由 `GET /api/egg-maps?...` 服务端筛选分页返回；点卡片才请求 `GET /api/egg-maps/{id}` 并打开详情；刷新后从 `GET /api/settings/egg-map-filters` 恢复 S2 10/42；无页面错误 |
+| 无头 Edge 冒烟（`/#/aniimo` 图鉴页） | 首屏 12 张卡片（6×2）；搜索「小炭犬」由 `GET /api/creatures?keyword=...` 返回 1 张；点卡片才请求 `GET /api/creatures/001` 打开详情；无页面错误 |
+| 列表接口体积 | 抢蛋地图列表 3.6 KB（原整包约 1.6 MB）、伊莫图鉴列表 29 KB（原整包约 2 MB）；首页/说明页只用 `/meta`（约 1.3 KB / 20 KB） |
 
 ## 已知边界
 
