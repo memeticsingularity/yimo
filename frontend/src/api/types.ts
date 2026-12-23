@@ -393,6 +393,16 @@ export interface EggMapList {
   totalPages: number
   /** 仅按 scope 统计的地图数，用于显示「命中 / 总数」。 */
   scopeTotal: number
+  /** 分面计数：各维度选项在「其余条件不变」下的命中数，0 表示该选项当前不可用。 */
+  facets: {
+    scope?: Record<string, number>
+    gate?: Record<string, number>
+    difficulty?: Record<string, number>
+    exitCat?: Record<string, number>
+    exitForm?: Record<string, number>
+    dungeon?: Record<string, number>
+    boss?: Record<string, number>
+  }
   items: EggMapSummary[]
 }
 

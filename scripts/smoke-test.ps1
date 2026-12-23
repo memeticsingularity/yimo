@@ -14,11 +14,19 @@ function Invoke-Api {
         [object]$Body = $null
     )
     $uri = "$BaseUrl$Path"
-    $params = @{ Uri = $uri; Method = $Method; TimeoutSec = 20 }
     if ($Body -ne $null) {
-        $params.Body = ($Body | ConvertTo-Json -Depth 8)
-        $params.ContentType = 'application/json; charset=utf-8'
+        # 带中文的请求体必须按 UTF-8 字节发送；PS 5.1 的 Invoke-RestMethod 会按 Latin-1 编码字符串体，
+        # 响应也没有 charset，双向都会乱码。WebClient + UTF8 编码两侧都正确。
+        $client = New-Object System.Net.WebClient
+        $client.Encoding = [System.Text.Encoding]::UTF8
+        $client.Headers.Add('Content-Type', 'application/json; charset=utf-8')
+        try {
+            return ($client.UploadString($uri, $Method, ($Body | ConvertTo-Json -Depth 8)) | ConvertFrom-Json)
+        } finally {
+            $client.Dispose()
+        }
     }
+    $params = @{ Uri = $uri; Method = $Method; TimeoutSec = 20 }
     return Invoke-RestMethod @params
 }
 
@@ -113,6 +121,12 @@ Assert-That '抢蛋地图：A31 详情含正/副门点位与门距 107' {
     @($eggA31.points | Where-Object { $_.category -eq '副门' }).Count -eq 1 -and
     $eggA31.doorDistance -eq 107
 }
+$eggNovice = Invoke-ApiUtf8 '/api/egg-maps?difficulty=novice&pageSize=1'
+Assert-That '抢蛋地图：分面计数标记互斥选项（新手图无首领、S2 无单通）' {
+    $eggNovice.facets.boss.yes -eq 0 -and $eggNovice.facets.boss.no -gt 0
+}
+$eggS2 = Invoke-ApiUtf8 '/api/egg-maps?dungeon=s2&pageSize=1'
+Assert-That '抢蛋地图：S2 分面计数中单通为 0' { $eggS2.facets.exitCat.single -eq 0 }
 
 $aniimoMeta = Invoke-ApiUtf8 '/api/creatures/meta'
 Assert-That '伊莫图鉴：元信息给出 139 只 / 342 形态与 9×9 属性克制' {

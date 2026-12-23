@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ApiError, api } from '@/api/client'
-import type { EggMap, EggMapFilters, EggMapMeta, EggMapSummary } from '@/api/types'
+import type { EggMap, EggMapFilters, EggMapList, EggMapMeta, EggMapSummary } from '@/api/types'
 import EggFilterBar from '@/components/EggFilterBar.vue'
 import EggMapCard from '@/components/EggMapCard.vue'
 import EggMapDetail from '@/components/EggMapDetail.vue'
@@ -15,14 +15,16 @@ import EggMapDetail from '@/components/EggMapDetail.vue'
  * backend/local/settings.json（该目录已 .gitignore），下次打开自动恢复。
  */
 
-/** 每页 9 张，和千岛小抄的 3×3 栅格一致。 */
-const PAGE_SIZE = 9
 /** 上次查看的地图 id，按浏览器保存，不属于仓库级配置。 */
 const LAST_MAP_KEY = 'yimo:egg:last-map'
 
 const meta = ref<EggMapMeta | null>(null)
 const maps = ref<EggMapSummary[]>([])
 const pageInfo = ref({ total: 0, totalPages: 1, scopeTotal: 0 })
+/** 每页条数（9 与千岛小抄的 3×3 栅格一致），切换后立即重新请求。 */
+const pageSize = ref(9)
+/** 分面计数：零命中的筛选项禁用置灰。 */
+const facets = ref<EggMapList['facets']>({})
 const loading = ref(true)
 const listLoading = ref(false)
 const errorMessage = ref('')
@@ -96,7 +98,7 @@ async function fetchMaps() {
       dungeon: dungeonFilter.value,
       boss: bossFilter.value,
       page: page.value,
-      pageSize: PAGE_SIZE,
+      pageSize: pageSize.value,
     })
     if (sequence !== fetchSequence) {
       return
@@ -107,6 +109,7 @@ async function fetchMaps() {
       totalPages: result.totalPages,
       scopeTotal: result.scopeTotal,
     }
+    facets.value = result.facets ?? {}
     if (page.value > result.totalPages) {
       page.value = result.totalPages
     }
@@ -139,6 +142,11 @@ watch([scope, gate, difficulty, exitCat, exitForm, dungeonFilter, bossFilter], (
 })
 
 watch(page, () => {
+  scheduleFetch()
+})
+
+watch(pageSize, () => {
+  page.value = 1
   scheduleFetch()
 })
 
@@ -282,6 +290,7 @@ onBeforeUnmount(() => {
       v-if="meta"
       v-model="filters"
       :data="meta"
+      :facets="facets"
       :matched-count="pageInfo.total"
       :total-count="pageInfo.scopeTotal"
     />
@@ -316,19 +325,29 @@ onBeforeUnmount(() => {
         <button type="button" class="egg-reset-button" @click="resetFilters">清除筛选</button>
       </div>
 
-      <div v-if="pageInfo.totalPages > 1" class="egg-pager" aria-label="地图分页">
-        <button
-          v-for="index in pageInfo.totalPages"
-          :key="index"
-          type="button"
-          class="egg-page-button"
-          :class="{ 'egg-page-button-active': page === index }"
-          :aria-label="`第${index}页`"
-          :aria-current="page === index ? 'page' : undefined"
-          @click="page = index"
-        >
-          {{ index }}
-        </button>
+      <!-- 分页信息条常驻：共 N 条 + 每页条数，页码按钮仅在多页时出现 -->
+      <div class="egg-pager-bar">
+        <span class="egg-pager-total">共 {{ pageInfo.total }} 条</span>
+        <label class="egg-pager-size">
+          每页
+          <select v-model.number="pageSize" class="egg-pager-select" aria-label="每页条数">
+            <option v-for="size in [9, 18, 36, 60]" :key="size" :value="size">{{ size }} 条</option>
+          </select>
+        </label>
+        <div v-if="pageInfo.totalPages > 1" class="egg-pager" aria-label="地图分页">
+          <button
+            v-for="index in pageInfo.totalPages"
+            :key="index"
+            type="button"
+            class="egg-page-button"
+            :class="{ 'egg-page-button-active': page === index }"
+            :aria-label="`第${index}页`"
+            :aria-current="page === index ? 'page' : undefined"
+            @click="page = index"
+          >
+            {{ index }}
+          </button>
+        </div>
       </div>
     </template>
 
@@ -444,11 +463,51 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
+.egg-pager-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 18px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(23, 63, 75, 0.14);
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.egg-pager-total {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e4a55;
+  white-space: nowrap;
+}
+
+.egg-pager-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #48656d;
+  white-space: nowrap;
+}
+
+.egg-pager-select {
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(23, 63, 75, 0.2);
+  background: #ffffff;
+  color: #1e4a55;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .egg-pager {
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
   gap: 8px;
-  margin-top: 20px;
+  margin-left: auto;
 }
 
 .egg-page-button {

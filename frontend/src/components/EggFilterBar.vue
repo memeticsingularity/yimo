@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { EggMapFilters, EggMapMeta } from '@/api/types'
+import type { EggMapFilters, EggMapList, EggMapMeta } from '@/api/types'
 
 /**
  * 抢蛋地图的筛选条。
@@ -14,6 +14,8 @@ const props = defineProps<{
   data: EggMapMeta | null
   matchedCount: number
   totalCount: number
+  /** 分面计数：选项在其余条件不变时的命中数，0 命中的选项禁用置灰。 */
+  facets?: EggMapList['facets']
 }>()
 
 const emit = defineEmits<{ 'update:modelValue': [value: EggMapFilters] }>()
@@ -63,6 +65,17 @@ const exitFormOptions = computed<{ value: string; label: string }[]>(() => {
   }
 })
 
+type FacetDim = 'scope' | 'gate' | 'difficulty' | 'exitCat' | 'exitForm' | 'dungeon' | 'boss'
+
+/** 零命中且未选中的选项禁用置灰；没有分面数据时一律可用。 */
+function optionDisabled(dim: FacetDim, value: string): boolean {
+  const count = props.facets?.[dim]?.[value]
+  if (count === undefined) {
+    return false
+  }
+  return count === 0 && (props.modelValue[dim] as string) !== value
+}
+
 /** 统一更新一个字段：浅拷贝一个新对象，避免子组件直接修改 props。 */
 function setFilter<K extends keyof EggMapFilters>(key: K, value: EggMapFilters[K]) {
   emit('update:modelValue', { ...props.modelValue, [key]: value })
@@ -84,6 +97,7 @@ function setExitCat(value: EggMapFilters['exitCat']) {
         class="egg-filter-chip egg-scope-chip"
         :class="{ 'egg-filter-chip-active': modelValue.scope === option.value }"
         :aria-pressed="modelValue.scope === option.value"
+        :disabled="optionDisabled('scope', option.value)"
         @click="setFilter('scope', option.value)"
       >
         {{ option.label }}
@@ -100,6 +114,7 @@ function setExitCat(value: EggMapFilters['exitCat']) {
         :class="{ 'egg-filter-chip-active': modelValue.dungeon === option.value }"
         :aria-pressed="modelValue.dungeon === option.value"
         :title="option.value === 's2' ? 'S2：晶矿洞（潮汐图）' : undefined"
+        :disabled="optionDisabled('dungeon', option.value)"
         @click="setFilter('dungeon', option.value)"
       >
         {{ option.label }}
@@ -113,6 +128,7 @@ function setExitCat(value: EggMapFilters['exitCat']) {
         class="egg-filter-chip"
         :class="{ 'egg-filter-chip-active': modelValue.gate === 'main' }"
         :aria-pressed="modelValue.gate === 'main'"
+        :disabled="optionDisabled('gate', 'main')"
         @click="setFilter('gate', 'main')"
       >
         正门
@@ -122,6 +138,7 @@ function setExitCat(value: EggMapFilters['exitCat']) {
         class="egg-filter-chip"
         :class="{ 'egg-filter-chip-active': modelValue.gate === 'sub' }"
         :aria-pressed="modelValue.gate === 'sub'"
+        :disabled="optionDisabled('gate', 'sub')"
         @click="setFilter('gate', 'sub')"
       >
         副门
@@ -137,6 +154,7 @@ function setExitCat(value: EggMapFilters['exitCat']) {
         class="egg-filter-chip"
         :class="{ 'egg-filter-chip-active': modelValue.exitCat === option.value }"
         :aria-pressed="modelValue.exitCat === option.value"
+        :disabled="optionDisabled('exitCat', option.value)"
         @click="setExitCat(option.value)"
       >
         {{ option.label }}
@@ -152,6 +170,7 @@ function setExitCat(value: EggMapFilters['exitCat']) {
         class="egg-filter-chip"
         :class="{ 'egg-filter-chip-active': modelValue.exitForm === option.value }"
         :aria-pressed="modelValue.exitForm === option.value"
+        :disabled="optionDisabled('exitForm', option.value)"
         @click="setFilter('exitForm', option.value)"
       >
         {{ option.label }}
@@ -167,6 +186,7 @@ function setExitCat(value: EggMapFilters['exitCat']) {
         class="egg-filter-chip"
         :class="{ 'egg-filter-chip-active': modelValue.difficulty === option.value }"
         :aria-pressed="modelValue.difficulty === option.value"
+        :disabled="optionDisabled('difficulty', option.value)"
         @click="setFilter('difficulty', option.value)"
       >
         {{ option.label }}
@@ -182,6 +202,7 @@ function setExitCat(value: EggMapFilters['exitCat']) {
         class="egg-filter-chip"
         :class="{ 'egg-filter-chip-active': modelValue.boss === option.value }"
         :aria-pressed="modelValue.boss === option.value"
+        :disabled="optionDisabled('boss', option.value)"
         @click="setFilter('boss', option.value)"
       >
         {{ option.label }}
@@ -237,6 +258,15 @@ function setExitCat(value: EggMapFilters['exitCat']) {
 
 .egg-filter-chip:hover {
   background: rgba(255, 255, 255, 0.1);
+}
+
+.egg-filter-chip:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.egg-filter-chip:disabled:hover {
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .egg-filter-chip-active {

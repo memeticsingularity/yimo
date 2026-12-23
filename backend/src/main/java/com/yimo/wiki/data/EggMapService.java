@@ -133,30 +133,13 @@ public class EggMapService {
         int size = Math.min(pageSize, MAX_PAGE_SIZE);
 
         List<JsonNode> source = sourceMaps(root, scopeValue);
+        Filters active = new Filters(gateValue, difficultyValue, exitCatValue, exitFormValue,
+                dungeonValue, bossValue);
         List<JsonNode> matched = new ArrayList<>();
         for (JsonNode map : source) {
-            if (!difficultyValue.isEmpty() && !containsText(map.path("difficulties"), difficultyValue)) {
-                continue;
+            if (matches(map, active)) {
+                matched.add(map);
             }
-            if (!exitCatValue.isEmpty()) {
-                JsonNode exit = map.path("gateExits").path(gateValue);
-                if (!exitCatValue.equals(exit.path("cat").asText(""))) {
-                    continue;
-                }
-                if (!exitFormValue.isEmpty() && !exitFormValue.equals(exit.path("form").asText(""))) {
-                    continue;
-                }
-            }
-            if (!"all".equals(dungeonValue) && !dungeonSeason(map).equals(dungeonValue)) {
-                continue;
-            }
-            if ("yes".equals(bossValue) && !hasBoss(map)) {
-                continue;
-            }
-            if ("no".equals(bossValue) && hasBoss(map)) {
-                continue;
-            }
-            matched.add(map);
         }
 
         int total = matched.size();
@@ -170,11 +153,106 @@ public class EggMapService {
         out.put("total", total);
         out.put("totalPages", totalPages);
         out.put("scopeTotal", source.size());
+        out.set("facets", facets(root, scopeValue, source, active));
         ArrayNode items = out.putArray("items");
         for (int i = from; i < to; i++) {
             items.add(summary(matched.get(i)));
         }
         return out;
+    }
+
+    /** 除 scope 外全部筛选条件的快照，用于命中判断与分面计数。 */
+    private record Filters(String gate, String difficulty, String exitCat, String exitForm,
+                           String dungeon, String boss) {
+    }
+
+    private static boolean matches(JsonNode map, Filters f) {
+        if (!f.difficulty().isEmpty() && !containsText(map.path("difficulties"), f.difficulty())) {
+            return false;
+        }
+        if (!f.exitCat().isEmpty()) {
+            JsonNode exit = map.path("gateExits").path(f.gate());
+            if (!f.exitCat().equals(exit.path("cat").asText(""))) {
+                return false;
+            }
+            if (!f.exitForm().isEmpty() && !f.exitForm().equals(exit.path("form").asText(""))) {
+                return false;
+            }
+        }
+        if (!"all".equals(f.dungeon()) && !dungeonSeason(map).equals(f.dungeon())) {
+            return false;
+        }
+        if ("yes".equals(f.boss()) && !hasBoss(map)) {
+            return false;
+        }
+        return !"no".equals(f.boss()) || !hasBoss(map);
+    }
+
+    /**
+     * 分面计数：对每个维度的每个选项，统计「其余条件不变、仅该维度换成此选项」的命中数。
+     * 前端据此禁用（或隐藏）零命中的选项；exitForm 仅在出口类别选中时返回。
+     */
+    private ObjectNode facets(JsonNode root, String scope, List<JsonNode> source, Filters active) {
+        ObjectNode facets = Json.mapper().createObjectNode();
+
+        ObjectNode scopeF = facets.putObject("scope");
+        for (String sv : List.of("all", "current", "historical")) {
+            scopeF.put(sv, countMatching(sourceMaps(root, sv), active));
+        }
+        ObjectNode gateF = facets.putObject("gate");
+        gateF.put("main", countMatching(source, new Filters("main", active.difficulty(), active.exitCat(),
+                active.exitForm(), active.dungeon(), active.boss())));
+        gateF.put("sub", countMatching(source, new Filters("sub", active.difficulty(), active.exitCat(),
+                active.exitForm(), active.dungeon(), active.boss())));
+        ObjectNode difficultyF = facets.putObject("difficulty");
+        for (JsonNode option : root.path("difficultyOptions")) {
+            String v = option.path("value").asText();
+            if (!v.isEmpty()) {
+                difficultyF.put(v, countMatching(source, new Filters(active.gate(), v, active.exitCat(),
+                        active.exitForm(), active.dungeon(), active.boss())));
+            }
+        }
+        ObjectNode exitCatF = facets.putObject("exitCat");
+        for (String cat : List.of("single", "singleBlocked", "double", "quad")) {
+            exitCatF.put(cat, countMatching(source, new Filters(active.gate(), active.difficulty(), cat, "",
+                    active.dungeon(), active.boss())));
+        }
+        if (!active.exitCat().isEmpty()) {
+            ObjectNode formF = facets.putObject("exitForm");
+            for (String v : exitFormValues(active.exitCat())) {
+                formF.put(v, countMatching(source, new Filters(active.gate(), active.difficulty(),
+                        active.exitCat(), v, active.dungeon(), active.boss())));
+            }
+        }
+        ObjectNode dungeonF = facets.putObject("dungeon");
+        dungeonF.put("s1", countMatching(source, new Filters(active.gate(), active.difficulty(), active.exitCat(),
+                active.exitForm(), "s1", active.boss())));
+        dungeonF.put("s2", countMatching(source, new Filters(active.gate(), active.difficulty(), active.exitCat(),
+                active.exitForm(), "s2", active.boss())));
+        ObjectNode bossF = facets.putObject("boss");
+        bossF.put("yes", countMatching(source, new Filters(active.gate(), active.difficulty(), active.exitCat(),
+                active.exitForm(), active.dungeon(), "yes")));
+        bossF.put("no", countMatching(source, new Filters(active.gate(), active.difficulty(), active.exitCat(),
+                active.exitForm(), active.dungeon(), "no")));
+        return facets;
+    }
+
+    private static List<String> exitFormValues(String cat) {
+        return switch (cat) {
+            case "single", "singleBlocked" -> List.of("上", "右", "下", "左");
+            case "double" -> List.of("ud", "lr", "ul", "ur", "dl", "dr");
+            default -> List.of();
+        };
+    }
+
+    private static long countMatching(List<JsonNode> source, Filters f) {
+        long count = 0;
+        for (JsonNode map : source) {
+            if (matches(map, f)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /**
@@ -256,7 +334,7 @@ public class EggMapService {
         return null;
     }
 
-    private boolean hasBoss(JsonNode map) {
+    private static boolean hasBoss(JsonNode map) {
         for (JsonNode point : map.path("points")) {
             if ("首领".equals(point.path("category").asText())) {
                 return true;
@@ -265,7 +343,7 @@ public class EggMapService {
         return false;
     }
 
-    private String dungeonSeason(JsonNode map) {
+    private static String dungeonSeason(JsonNode map) {
         return map.path("tide").asBoolean(false) ? "s2" : "s1";
     }
 

@@ -96,6 +96,9 @@ python -X utf8 scripts/build-egg-boss-routes.py
 
 - `EggMapService`：读取 `yimo.data-dir` 下的 `egg-maps.json`（按 mtime 缓存），
   找不到文件时回落到 classpath（`mvn package` 已把 `backend/data` 打进 jar）。
+  列表接口 `GET /api/egg-maps` 在筛选分页的同时返回 `facets` 分面计数——
+  每个维度选项在「其余条件不变、仅该维度换成此选项」时的命中数，前端据此把
+  零命中的筛选项禁用置灰（互斥逻辑，如 难度=新手→首领·有=0、S2→单通=0）。
 - `GET /api/egg-maps/meta`：筛选项、类别与统计（不含地图明细）。
 - `GET /api/egg-maps`：**服务端筛选 + 分页**，只返回卡片摘要（门坐标、首领路线概要，不含点位）；
   参数：`scope` / `gate` / `difficulty` / `direction` / `dungeon` / `boss` / `page` / `pageSize`。
