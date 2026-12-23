@@ -49,6 +49,9 @@ curl.exe -X PATCH http://localhost:8201/api/v1/local-config `
   - `boss`: `all | yes | no`
 - 上次查看的地图 id、点位完成标记仍然在浏览器 `localStorage`（`yimo:egg:last-map` /
   `yimo:egg:progress`），按浏览器保存，不跟仓库走。
+- 伊莫图鉴的筛选条件（关键词/图鉴册/属性/定位/阶段/分布区域/形态/家园/移动/探索技能/排序）
+  记在浏览器 `localStorage` 的 `yimo:aniimo:filters`，恢复时逐项对照当前数据校验，
+  非法值自动忽略；每页行数与视图模式仍在 `yimo:aniimo:rows-per-page` / `yimo:aniimo:view-mode`。
 
 ## 重置
 

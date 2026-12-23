@@ -9,10 +9,38 @@ import { elementColor, elementSoftBg } from '@/utils/aniimo'
 
 const ROWS_KEY = 'yimo:aniimo:rows-per-page'
 const VIEW_KEY = 'yimo:aniimo:view-mode'
+const FILTER_KEY = 'yimo:aniimo:filters'
 const savedRows = (() => {
   const raw = window.localStorage.getItem(ROWS_KEY)
   return raw === '2' || raw === '3' || raw === '4' ? Number(raw) : ('auto' as const)
 })()
+
+/** 本地记忆的图鉴筛选条件（浏览器级；损坏或缺失时返回 null，用默认值）。 */
+interface SavedAtlasFilters {
+  keyword: string
+  album: string
+  element: string
+  role: string
+  stage: string
+  habitat: string
+  form: string
+  home: number | ''
+  traversal: string
+  explore: string
+  sortBy: string
+}
+
+function loadSavedFilters(): SavedAtlasFilters | null {
+  try {
+    const raw: unknown = JSON.parse(window.localStorage.getItem(FILTER_KEY) ?? 'null')
+    if (raw && typeof raw === 'object') {
+      return raw as SavedAtlasFilters
+    }
+  } catch {
+    // localStorage 不可用或内容损坏时从头开始
+  }
+  return null
+}
 
 interface CardItem {
   key: string
@@ -38,6 +66,10 @@ const selectedHome = ref<number | '' | undefined>('')
 const selectedTraversal = ref<'fly' | 'swim' | 'climb' | ''>('')
 const selectedExplore = ref('')
 const sortBy = ref<'number' | 'stats' | 'forms' | 'homeLevel' | 'traversalLevel'>('number')
+
+/** 数据恢复完再允许写回，避免初始化阶段把上次保存的筛选覆盖掉。 */
+const filtersReady = ref(false)
+let filterSaveTimer: number | undefined
 
 // Element Plus 的 el-select 清空时会赋 undefined，统一转成 '' 避免严格比较把全部数据过滤掉
 const activeHomeId = computed(() => (typeof selectedHome.value === 'number' ? selectedHome.value : null))
@@ -261,9 +293,14 @@ onMounted(async () => {
     atlas.value = await api.aniimo()
     await nextTick()
     updateLayout()
+    const saved = loadSavedFilters()
+    if (saved) {
+      restoreFilters(saved)
+    }
   } catch (error) {
     errorMessage.value = describeError(error)
   } finally {
+    filtersReady.value = true
     loading.value = false
   }
   if (gridEl.value) {
@@ -275,10 +312,86 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  window.clearTimeout(filterSaveTimer)
+  writeFilters()
   resizeObserver?.disconnect()
   window.removeEventListener('resize', updateLayout)
   if (carouselTimer) window.clearInterval(carouselTimer)
 })
+
+/** 立即把当前筛选写进 localStorage（定时器与卸载时共用）。 */
+function writeFilters() {
+  if (!filtersReady.value) return
+  const payload: SavedAtlasFilters = {
+    keyword: keyword.value,
+    album: selectedAlbum.value,
+    element: selectedElement.value,
+    role: selectedRole.value,
+    stage: selectedStage.value,
+    habitat: selectedHabitat.value,
+    form: selectedForm.value,
+    home: activeHomeId.value ?? '',
+    traversal: selectedTraversal.value,
+    explore: selectedExplore.value,
+    sortBy: sortBy.value,
+  }
+  window.localStorage.setItem(FILTER_KEY, JSON.stringify(payload))
+}
+
+/** 把上次保存的筛选恢复到各 ref；逐项对照当前数据校验，非法值直接忽略。 */
+function restoreFilters(saved: SavedAtlasFilters) {
+  const data = atlas.value
+  if (!data) return
+  if (typeof saved.keyword === 'string' && saved.keyword.length <= 50) {
+    keyword.value = saved.keyword
+  }
+  const albums = ['风吻平原', '潮音群岛', 'prismana', 'prismana-S1', 'prismana-S2', 'event-S1', 'event-S2']
+  if (albums.includes(saved.album)) {
+    selectedAlbum.value = saved.album
+  }
+  if (data.elements.some((el) => el.name === saved.element)) {
+    selectedElement.value = saved.element
+  }
+  if (data.roles.some((r) => r.name === saved.role)) {
+    selectedRole.value = saved.role
+  }
+  if (data.stages.includes(saved.stage)) {
+    selectedStage.value = saved.stage
+  }
+  if (data.habitats.includes(saved.habitat)) {
+    selectedHabitat.value = saved.habitat
+  }
+  if (data.creatures.some((c) => c.forms.some((f) => f.name === saved.form))) {
+    selectedForm.value = saved.form
+  }
+  // 家园 / 移动技能互斥，先恢复家园（它的 watcher 会清掉移动技能并设 sortBy）
+  if (typeof saved.home === 'number' && data.homeAbilities.some((a) => a.id === saved.home)) {
+    selectedHome.value = saved.home
+  } else if (
+    (saved.traversal === 'fly' || saved.traversal === 'swim' || saved.traversal === 'climb') &&
+    data.traversalAbilities.some((a) => a.id === saved.traversal)
+  ) {
+    selectedTraversal.value = saved.traversal
+  }
+  if (data.creatures.some((c) => c.forms.some((f) => f.explorationSkills.some((e) => e.name === saved.explore)))) {
+    selectedExplore.value = saved.explore
+  }
+  // 排序依赖当前选中的技能，没选中对应技能时退回编号排序
+  if (saved.sortBy === 'stats' || saved.sortBy === 'forms') {
+    sortBy.value = saved.sortBy
+  } else if (saved.sortBy === 'homeLevel' && activeHomeId.value !== null) {
+    sortBy.value = 'homeLevel'
+  } else if (saved.sortBy === 'traversalLevel' && selectedTraversal.value) {
+    sortBy.value = 'traversalLevel'
+  }
+}
+
+/** 筛选变化后 300ms 再写 localStorage，避免连点/连续打字刷写。 */
+function scheduleFilterSave() {
+  if (!filtersReady.value) return
+  window.clearTimeout(filterSaveTimer)
+  filterSaveTimer = window.setTimeout(writeFilters, 300)
+}
 
 const filtered = computed(() => {
   if (!atlas.value) return []
@@ -411,6 +524,7 @@ watch(
   [keyword, selectedAlbum, selectedElement, selectedRole, selectedStage, selectedHabitat, selectedForm, selectedHome, selectedTraversal, selectedExplore, sortBy],
   () => {
     currentPage.value = 1
+    scheduleFilterSave()
   },
 )
 watch(selectedHome, (id) => {
