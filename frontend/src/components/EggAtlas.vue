@@ -138,11 +138,6 @@ watch([scope, gate, difficulty, exitCat, exitForm, dungeonFilter, bossFilter], (
   scheduleFetch()
 })
 
-/** 切换出口类别后，上一类别的形态不再适用，回到「不限形态」。 */
-watch(exitCat, () => {
-  exitForm.value = ''
-})
-
 watch(page, () => {
   scheduleFetch()
 })

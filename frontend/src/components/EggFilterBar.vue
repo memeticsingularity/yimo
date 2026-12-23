@@ -67,6 +67,11 @@ const exitFormOptions = computed<{ value: string; label: string }[]>(() => {
 function setFilter<K extends keyof EggMapFilters>(key: K, value: EggMapFilters[K]) {
   emit('update:modelValue', { ...props.modelValue, [key]: value })
 }
+
+/** 切换出口类别时同步清空形态：一次 emit 完成，避免依赖副作用监听器（刷新恢复时才不会误清）。 */
+function setExitCat(value: EggMapFilters['exitCat']) {
+  emit('update:modelValue', { ...props.modelValue, exitCat: value, exitForm: '' })
+}
 </script>
 
 <template>
@@ -132,7 +137,7 @@ function setFilter<K extends keyof EggMapFilters>(key: K, value: EggMapFilters[K
         class="egg-filter-chip"
         :class="{ 'egg-filter-chip-active': modelValue.exitCat === option.value }"
         :aria-pressed="modelValue.exitCat === option.value"
-        @click="setFilter('exitCat', option.value)"
+        @click="setExitCat(option.value)"
       >
         {{ option.label }}
       </button>
