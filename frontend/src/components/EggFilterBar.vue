@@ -48,17 +48,27 @@ const exitCatOptions: { value: EggMapFilters['exitCat']; label: string }[] = [
 const exitFormOptions = computed<{ value: string; label: string }[]>(() => {
   switch (props.modelValue.exitCat) {
     case 'single':
-      return ['上', '右', '下', '左'].map((d) => ({ value: d, label: `${d}通` }))
+      return [
+        { value: 'up', label: '上通' },
+        { value: 'right', label: '右通' },
+        { value: 'down', label: '下通' },
+        { value: 'left', label: '左通' },
+      ]
     case 'singleBlocked':
-      return ['上', '右', '下', '左'].map((d) => ({ value: d, label: `${d}禁` }))
+      return [
+        { value: 'up', label: '上禁' },
+        { value: 'right', label: '右禁' },
+        { value: 'down', label: '下禁' },
+        { value: 'left', label: '左禁' },
+      ]
     case 'double':
       return [
-        { value: 'ud', label: '上下' },
-        { value: 'lr', label: '左右' },
-        { value: 'ul', label: '上左' },
-        { value: 'ur', label: '上右' },
-        { value: 'dl', label: '下左' },
-        { value: 'dr', label: '下右' },
+        { value: 'up_down', label: '上下' },
+        { value: 'left_right', label: '左右' },
+        { value: 'up_left', label: '上左' },
+        { value: 'up_right', label: '上右' },
+        { value: 'down_left', label: '下左' },
+        { value: 'down_right', label: '下右' },
       ]
     default:
       return []

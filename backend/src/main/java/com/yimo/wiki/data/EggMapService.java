@@ -43,7 +43,8 @@ public class EggMapService {
     private static final int MAX_PAGE_SIZE = 60;
     private static final Set<String> EXIT_CATS = Set.of("", "single", "singleBlocked", "double", "quad");
     private static final Set<String> EXIT_FORMS =
-            Set.of("", "上", "下", "左", "右", "ud", "lr", "ul", "ur", "dl", "dr");
+            Set.of("", "up", "down", "left", "right",
+                    "up_down", "left_right", "up_left", "up_right", "down_left", "down_right");
 
     private final YimoProperties properties;
     private volatile Snapshot cache;
@@ -239,8 +240,8 @@ public class EggMapService {
 
     private static List<String> exitFormValues(String cat) {
         return switch (cat) {
-            case "single", "singleBlocked" -> List.of("上", "右", "下", "左");
-            case "double" -> List.of("ud", "lr", "ul", "ur", "dl", "dr");
+            case "single", "singleBlocked" -> List.of("up", "right", "down", "left");
+            case "double" -> List.of("up_down", "left_right", "up_left", "up_right", "down_left", "down_right");
             default -> List.of();
         };
     }

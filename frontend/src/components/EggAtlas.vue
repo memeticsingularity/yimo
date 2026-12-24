@@ -199,7 +199,16 @@ function restoreFilters(saved: Partial<EggMapFilters>) {
   if (exitCatValues.includes(saved.exitCat as EggMapFilters['exitCat'])) {
     exitCat.value = saved.exitCat as EggMapFilters['exitCat']
   }
-  if (typeof saved.exitForm === 'string') {
+  const exitFormValues: Record<string, string[]> = {
+    single: ['up', 'right', 'down', 'left'],
+    singleBlocked: ['up', 'right', 'down', 'left'],
+    double: ['up_down', 'left_right', 'up_left', 'up_right', 'down_left', 'down_right'],
+    quad: [],
+  }
+  if (
+    typeof saved.exitForm === 'string' &&
+    exitFormValues[exitCat.value]?.includes(saved.exitForm)
+  ) {
     exitForm.value = saved.exitForm
   }
   if (saved.dungeon === 'all' || saved.dungeon === 's1' || saved.dungeon === 's2') {

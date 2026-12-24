@@ -30,7 +30,8 @@ public class SettingsController {
     private static final Set<String> BOSSES = Set.of("all", "yes", "no");
     private static final Set<String> EXIT_CATS = Set.of("", "single", "singleBlocked", "double", "quad");
     private static final Set<String> EXIT_FORMS =
-            Set.of("", "上", "下", "左", "右", "ud", "lr", "ul", "ur", "dl", "dr");
+            Set.of("", "up", "down", "left", "right",
+                    "up_down", "left_right", "up_left", "up_right", "down_left", "down_right");
 
     private final LocalConfigService configService;
     private final EggMapService eggMapService;

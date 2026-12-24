@@ -43,12 +43,12 @@ python -X utf8 scripts/build-egg-boss-routes.py
 `bossRoutes.main / bossRoutes.sub`（含平滑折线 `path`、分段 `steps`、距离对比与
 「开局往左到第一个大房间后，一路往上到底」式口诀 `tip`）。
 
-`scripts/build-egg-gate-exits.py` 用同样的严格亮地板做限步 BFS（半径 280px），统计每个入口房间
-上下左右四个方向的真实连通情况，归并为两级筛选维度写回 `gateExits.main / sub`：
-`cat` = single(单通) / singleBlocked(单禁，即三岔) / double(双通) / quad(四方厅)，
-`form` = 单通的通路方向 / 单禁的被挡方向 / 双通的方向组合（ud/lr/ul/ur/dl/dr）。
-列表页「出口方向」筛选条按当前视角门（正门/副门）服务端过滤；旧「副门相对位置」筛选已隐藏
-（方位在战争迷雾中不可见，出口方向才是进图第一眼能确认的信息）。
+`scripts/build-egg-gate-exits.py` 计算每个入口房间上下左右四个方向的出门通路，归并为两级筛选
+维度写回 `gateExits.main / sub`：`cat` = single(单通) / singleBlocked(单禁，三岔) / double(双通) /
+quad(四方厅)，`form` = 英文方向码（单通 up/down/left/right，单禁为被挡方向，双通 up_down 等组合）。
+**底图无法区分门洞图标与高墙**（40px 暗块两者相同），自动识别仅作占位（verified=false），
+权威值来自 `scripts/gate-exits-override.json` 的人工标注（verified=true），改标注后重跑本脚本即可。
+列表页「出口方向」筛选条按当前视角门（正门/副门）服务端过滤；旧「副门相对位置」筛选已隐藏。
 
 ## 2. 数据模型
 

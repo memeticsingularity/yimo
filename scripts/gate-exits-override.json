@@ -1,0 +1,12 @@
+{
+  "_说明": "人工标注的入口出门方向（覆盖自动识别）。code -> main/sub -> {cat, form}。cat: single(单通)/singleBlocked(单禁)/double(双通)/quad(四方厅)；form: 单通=up/down/left/right，单禁=被挡方向，双通=up_down/left_right/up_left/up_right/down_left/down_right，quad 留空串。标了的入口 verified=true。",
+  "A33": { "sub": { "cat": "single", "form": "down" } },
+  "A34": { "sub": { "cat": "single", "form": "down" } },
+  "A35": { "sub": { "cat": "singleBlocked", "form": "left" } },
+  "A38": { "sub": { "cat": "single", "form": "right" } },
+  "A39": { "sub": { "cat": "single", "form": "right" } },
+  "A40": { "sub": { "cat": "single", "form": "down" } },
+  "A74": { "sub": { "cat": "single", "form": "down" } },
+  "A75": { "sub": { "cat": "singleBlocked", "form": "down" } },
+  "A76": { "sub": { "cat": "singleBlocked", "form": "right" } }
+}
