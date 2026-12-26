@@ -36,24 +36,40 @@ function Test-HttpReady([string]$Url) {
 $logDir = Join-Path $root 'work\logs'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
+# 与万象手账 launch-wiki.ps1 同款隐藏启动：.NET ProcessStartInfo + cmd 重定向日志，
+# 不出现任何窗口（嵌套 powershell -WindowStyle Hidden 会触发杀软启发式，这个写法不会）。
+function Start-HiddenProcess {
+    param(
+        [string]$FilePath,
+        [string]$Arguments,
+        [string]$WorkingDirectory
+    )
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $FilePath
+    $startInfo.Arguments = $Arguments
+    $startInfo.WorkingDirectory = $WorkingDirectory
+    $startInfo.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    [System.Diagnostics.Process]::Start($startInfo) | Out-Null
+}
+
 if (Test-TcpPort 8201) {
     Write-Host '后端 8201 已在监听，跳过启动' -ForegroundColor Yellow
 } else {
-    Write-Host '启动后端（隐藏窗口，日志见 work\logs\dev-backend.*.log）……' -ForegroundColor Cyan
-    $backendArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$backendScript`""
-    Start-Process -FilePath $hostExe -WorkingDirectory $root -ArgumentList $backendArgs `
-        -WindowStyle Hidden -RedirectStandardOutput (Join-Path $logDir 'dev-backend.out.log') `
-        -RedirectStandardError (Join-Path $logDir 'dev-backend.err.log')
+    Write-Host '启动后端（隐藏，日志见 work\logs\dev-backend.log）……' -ForegroundColor Cyan
+    $apiLog = Join-Path $logDir 'dev-backend.log'
+    $apiCommand = '/d /s /c ""' + $hostExe + '" -NoProfile -ExecutionPolicy Bypass -File "' + $backendScript + '" >> "' + $apiLog + '" 2>&1"'
+    Start-HiddenProcess -FilePath $env:ComSpec -Arguments $apiCommand -WorkingDirectory $root
 }
 
 if (Test-TcpPort 5201) {
     Write-Host '前端 5201 已在监听，跳过启动' -ForegroundColor Yellow
 } else {
-    Write-Host '启动前端（隐藏窗口，日志见 work\logs\dev-frontend.*.log）……' -ForegroundColor Cyan
-    $frontendArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$frontendScript`""
-    Start-Process -FilePath $hostExe -WorkingDirectory $root -ArgumentList $frontendArgs `
-        -WindowStyle Hidden -RedirectStandardOutput (Join-Path $logDir 'dev-frontend.out.log') `
-        -RedirectStandardError (Join-Path $logDir 'dev-frontend.err.log')
+    Write-Host '启动前端（隐藏，日志见 work\logs\dev-frontend.log）……' -ForegroundColor Cyan
+    $webLog = Join-Path $logDir 'dev-frontend.log'
+    $webCommand = '/d /s /c ""' + $hostExe + '" -NoProfile -ExecutionPolicy Bypass -File "' + $frontendScript + '" >> "' + $webLog + '" 2>&1"'
+    Start-HiddenProcess -FilePath $env:ComSpec -Arguments $webCommand -WorkingDirectory $root
 }
 
 Write-Host '等待后端 / 前端就绪（最长约 150 秒）……' -ForegroundColor Cyan
