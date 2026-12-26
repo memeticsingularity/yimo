@@ -1,4 +1,4 @@
-﻿# 一键启动站点：后端 8201 + 前端 5201（各开一个 PowerShell 窗口）
+﻿# 一键启动站点：后端 8201 + 前端 5201（均为隐藏窗口，输出重定向到 work\logs\dev-*.log）
 # 用法： powershell -ExecutionPolicy Bypass -File scripts\start-all.ps1 [-Open]
 param([switch]$Open)
 
@@ -33,20 +33,27 @@ function Test-HttpReady([string]$Url) {
     }
 }
 
+$logDir = Join-Path $root 'work\logs'
+New-Item -ItemType Directory -Force -Path $logDir | Out-Null
+
 if (Test-TcpPort 8201) {
     Write-Host '后端 8201 已在监听，跳过启动' -ForegroundColor Yellow
 } else {
-    Write-Host '启动后端（新窗口）……' -ForegroundColor Cyan
-    $backendArgs = "-NoExit -ExecutionPolicy Bypass -File `"$backendScript`""
-    Start-Process -FilePath $hostExe -WorkingDirectory $root -ArgumentList $backendArgs
+    Write-Host '启动后端（隐藏窗口，日志见 work\logs\dev-backend.*.log）……' -ForegroundColor Cyan
+    $backendArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$backendScript`""
+    Start-Process -FilePath $hostExe -WorkingDirectory $root -ArgumentList $backendArgs `
+        -WindowStyle Hidden -RedirectStandardOutput (Join-Path $logDir 'dev-backend.out.log') `
+        -RedirectStandardError (Join-Path $logDir 'dev-backend.err.log')
 }
 
 if (Test-TcpPort 5201) {
     Write-Host '前端 5201 已在监听，跳过启动' -ForegroundColor Yellow
 } else {
-    Write-Host '启动前端（新窗口）……' -ForegroundColor Cyan
-    $frontendArgs = "-NoExit -ExecutionPolicy Bypass -File `"$frontendScript`""
-    Start-Process -FilePath $hostExe -WorkingDirectory $root -ArgumentList $frontendArgs
+    Write-Host '启动前端（隐藏窗口，日志见 work\logs\dev-frontend.*.log）……' -ForegroundColor Cyan
+    $frontendArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$frontendScript`""
+    Start-Process -FilePath $hostExe -WorkingDirectory $root -ArgumentList $frontendArgs `
+        -WindowStyle Hidden -RedirectStandardOutput (Join-Path $logDir 'dev-frontend.out.log') `
+        -RedirectStandardError (Join-Path $logDir 'dev-frontend.err.log')
 }
 
 Write-Host '等待后端 / 前端就绪（最长约 150 秒）……' -ForegroundColor Cyan
